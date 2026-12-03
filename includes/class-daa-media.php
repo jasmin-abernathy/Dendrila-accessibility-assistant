@@ -17,6 +17,7 @@ final class DAA_Media
         add_action('add_attachment', array(__CLASS__, 'new_attachment'));
         add_filter('attachment_fields_to_edit', array(__CLASS__, 'help_fields'), 10, 2);
         add_action('admin_post_daa_media_review', array(__CLASS__, 'save_review'));
+        add_action('wp_ajax_daa_native_media_review', array(__CLASS__, 'native_review'));
         add_action('admin_enqueue_scripts', array(__CLASS__, 'enqueue'));
     }
 
@@ -97,11 +98,25 @@ final class DAA_Media
             $fields['post_content']['helps'] =
                 'La description peut apporter des détails complémentaires. Elle ne remplace pas le texte alternatif.';
         }
-        if (current_user_can('manage_options') && current_user_can('edit_post', (int) $attachment->ID)) {
-            $url = add_query_arg(array('page' => 'dendrila-accessibility-assistant', 'daa_media' => (int) $attachment->ID), admin_url('admin.php'));
-            $fields['daa_accessibility'] = array('label' => 'Accessibilité', 'input' => 'html',
-                'html' => '<a href="' . esc_url($url . '#daa-media-editor') . '" class="button" target="_blank" rel="noopener">Vérifier cette image (nouvel onglet)</a>',
-                'helps' => 'Enregistrez d’abord les changements en cours. Choisissez ensuite si l’image est informative ou décorative, puis confirmez son alternative.');
+        $id = (int) $attachment->ID;
+        if (current_user_can('edit_post', $id)) {
+            $purpose = (string) get_post_meta($id, self::META, true);
+            $state = self::status($id);
+            $html = '<div class="daa-native-review" data-id="' . esc_attr((string) $id) .
+                '" data-nonce="' . esc_attr(wp_create_nonce('daa_native_review_' . $id)) .
+                '" data-url="' . esc_url(admin_url('admin-ajax.php')) . '">';
+            $html .= '<label>Usage par défaut de cette image<select class="daa-native-purpose"><option value="">Choisir son rôle</option>' .
+                '<option value="informative" ' . selected($purpose, 'informative', false) . '>Informative</option>' .
+                '<option value="decorative" ' . selected($purpose, 'decorative', false) . '>Décorative</option></select></label>';
+            $html .= '<p class="description">Enregistrez le texte alternatif dans le champ natif avant de confirmer. Une image informative doit avoir une alternative ; une décoration peut rester vide. Le rôle peut changer selon la page.</p>';
+            $html .= '<button type="button" class="button daa-native-confirm">Valider l’accessibilité de cette image</button>';
+            $html .= '<p class="daa-native-status" role="status">' .
+                esc_html(in_array($state, array('informative','decorative'), true) ? 'Rôle déjà validé ; à vérifier dans chaque usage.' : 'À vérifier.') . '</p></div>';
+            if (current_user_can('manage_options')) {
+                $url = add_query_arg(array('page' => 'dendrila-accessibility-assistant', 'daa_media' => $id), admin_url('admin.php'));
+                $html .= '<p><a href="' . esc_url($url . '#daa-media-editor') . '" target="_blank" rel="noopener">Ouvrir l’assistant complet (nouvel onglet)</a></p>';
+            }
+            $fields['daa_accessibility'] = array('label' => 'Accessibilité', 'input' => 'html', 'html' => $html);
         }
         return $fields;
     }
@@ -112,9 +127,29 @@ final class DAA_Media
             wp_enqueue_script(
                 'daa-media-help',
                 plugins_url('assets/media-help.js', DAA_FILE),
-                array(), DAA_VERSION, true
+                array(), DAA_VERSION . '-native2', true
             );
         }
+    }
+
+    /** Explicit native review: validate the saved alt without overwriting it or blocking uploads. */
+    public static function native_review(): void
+    {
+        $id = isset($_POST['id']) && is_scalar($_POST['id']) ? absint($_POST['id']) : 0;
+        if (!$id || !self::is_image($id) || !current_user_can('edit_post', $id)) {
+            wp_send_json_error(array('message' => 'Accès refusé.'), 403);
+        }
+        check_ajax_referer('daa_native_review_' . $id, 'nonce');
+        $purpose = isset($_POST['purpose']) && is_string($_POST['purpose']) ? sanitize_key(wp_unslash($_POST['purpose'])) : '';
+        $alt = (string) get_post_meta($id, '_wp_attachment_image_alt', true);
+        if (!self::reviewed($purpose, $alt)) {
+            wp_send_json_error(array('message' => 'Enregistrez d’abord une alternative si l’image est informative, ou videz-la volontairement si elle est décorative.'), 422);
+        }
+        update_post_meta($id, self::META, $purpose);
+        if (self::status($id) !== $purpose) {
+            wp_send_json_error(array('message' => 'La validation n’a pas été enregistrée ; réessayez.'), 409);
+        }
+        wp_send_json_success(array('message' => 'Usage par défaut validé. Vérifiez aussi l’usage de cette image dans chaque page.'));
     }
 
     public static function save_review(): void

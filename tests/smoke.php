@@ -42,6 +42,7 @@ function parse_blocks($content) {
     if ($content === 'Un bloc Gutenberg') { return array(array('blockName' => 'divi/contact-form', 'innerBlocks' => array())); }
     return array();
 }
+require dirname(__DIR__) . '/includes/class-daa-rules.php';
 require dirname(__DIR__) . '/includes/class-daa-analyzer.php';
 require dirname(__DIR__) . '/includes/class-daa-builders.php';
 require dirname(__DIR__) . '/includes/class-daa-blocks.php';
@@ -202,4 +203,18 @@ verify(count(array_filter($g['issues'], static fn($issue) => $issue['rule'] === 
 verify(in_array('control_name', array_column($g['issues'],'rule'), true), 'composition imbriquée analysée');
 verify(!str_contains(json_encode($g), 'private-never-read'), 'aucune lecture du contenu privé dans le rapport');
 unset($GLOBALS['blocks_by_content'], $GLOBALS['posts'][107], $GLOBALS['posts'][200], $GLOBALS['posts'][201], $GLOBALS['posts'][202]);
+// Divi 5 native paths documented for 5.9+ (synthetic fixtures).
+$GLOBALS['blocks_fixture'] = array(array('blockName'=>'divi/placeholder','innerBlocks'=>array(
+    array('blockName'=>'divi/image','attrs'=>array('image'=>array('innerContent'=>array('desktop'=>array('value'=>array('src'=>'demo.jpg','alt'=>''))))),'innerBlocks'=>array()),
+    array('blockName'=>'divi/button','attrs'=>array('button'=>array('innerContent'=>array('desktop'=>array('value'=>array('text'=>'','linkUrl'=>'/contact'))))),'innerBlocks'=>array()),
+    array('blockName'=>'divi/contact-form','attrs'=>array(),'innerBlocks'=>array(
+        array('blockName'=>'divi/contact-field','attrs'=>array('fieldItem'=>array('innerContent'=>array('desktop'=>array('value'=>'')))),'innerBlocks'=>array())
+    ))
+)));
+$native = DAA_Builders::divi('<!-- wp:divi/image /-->');
+$nativeRules = array_column($native['issues'],'rule');
+verify(in_array('divi5_image_alt',$nativeRules,true) && in_array('divi5_button_text',$nativeRules,true) && in_array('divi5_field_label',$nativeRules,true), 'Divi 5 image, bouton et contact natifs');
+verify($native['partial'], 'les valeurs héritées et le rendu doivent rester à vérifier');
+verify(DAA_Rules::references('img_alt')['wcag'] === '1.1.1', 'références de critères pour les images');
+unset($GLOBALS['blocks_fixture']);
 echo "Dendrila Accessibility Assistant : contrats OK\n";

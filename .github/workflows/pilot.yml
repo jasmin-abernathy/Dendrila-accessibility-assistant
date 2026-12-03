@@ -1,0 +1,95 @@
+name: WordPress pilote et ZIP alpha
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '*.php'
+      - 'includes/**'
+      - 'assets/**'
+      - 'tests/**'
+      - '.github/workflows/pilot.yml'
+permissions:
+  contents: read
+concurrency:
+  group: daa-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root-pilot
+          MYSQL_DATABASE: wordpress
+          MYSQL_USER: wp
+          MYSQL_PASSWORD: wp
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost --silent"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: dom, libxml, mbstring, mysqli
+          tools: wp-cli
+      - name: Tests isolés et ZIP du commit
+        run: |
+          set -euo pipefail
+          find . -name '*.php' -print0 | xargs -0 -n1 php -l
+          php tests/smoke.php
+          php tests/media.php
+          php tests/job.php
+          for script in assets/*.js; do node --check "$script"; done
+          node tests/render-unit.cjs
+          mkdir -p dist/dendrila-accessibility-assistant
+          cp dendrila-accessibility-assistant.php readme.txt LICENSE dist/dendrila-accessibility-assistant/
+          cp -R includes assets dist/dendrila-accessibility-assistant/
+          (cd dist && zip -q -r dendrila-accessibility-assistant.zip dendrila-accessibility-assistant)
+      - name: Installer WordPress et le ZIP dans un environnement isolé
+        env:
+          DAA_PILOT_PASSWORD: daa-pilot-only-2026
+        run: |
+          set -euo pipefail
+          WP="$RUNNER_TEMP/daa-wp"
+          mkdir -p "$WP"
+          wp core download --path="$WP"
+          wp config create --path="$WP" --dbname=wordpress --dbuser=wp --dbpass=wp --dbhost=127.0.0.1:3306
+          wp core install --path="$WP" --url=http://127.0.0.1:8765 --title='DAA pilot' --admin_user=pilot --admin_password="$DAA_PILOT_PASSWORD" --admin_email=pilot@example.test --skip-email
+          wp plugin install "$GITHUB_WORKSPACE/dist/dendrila-accessibility-assistant.zip" --path="$WP" --activate
+          wp core version --path="$WP"
+          ID=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title='DAA fixture' --post_content="$(cat tests/pilot-fixture.html)" --porcelain)
+          wp option update show_on_front page --path="$WP"
+          wp option update page_on_front "$ID" --path="$WP"
+          for i in $(seq 1 13); do wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title="Fixture $i" --post_content='<p>Exemple</p>' --porcelain; done
+          php -S 127.0.0.1:8765 -t "$WP" >"$RUNNER_TEMP/daa-php.log" 2>&1 &
+          for n in $(seq 1 30); do if curl -fsS http://127.0.0.1:8765/wp-login.php >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:8765/wp-login.php >/dev/null
+      - name: Chromium et validation des parcours
+        env:
+          DAA_PILOT_URL: http://127.0.0.1:8765
+          DAA_PILOT_PASSWORD: daa-pilot-only-2026
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node tests/pilot.cjs
+      - name: Captures du pilote
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daa-pilot-screenshots
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: ZIP pilote validé
+        uses: actions/upload-artifact@v4
+        with:
+          name: dendrila-accessibility-assistant-0.1.0-alpha-pilot
+          path: dist/dendrila-accessibility-assistant.zip
+          if-no-files-found: error
+          retention-days: 14

@@ -39,6 +39,11 @@ final class DAA_Builders
                 $widgetId = is_string($nodes['id'] ?? null) ? preg_replace('/[^a-zA-Z0-9_-]/', '', substr($nodes['id'], 0, 40)) : '';
                 $source = 'Elementor · ' . $kind . ($widgetId ? ' #' . $widgetId : '');
                 if (!empty($settings['__dynamic__'])) { $partial = true; }
+                // Template/global widgets are resolved in the rendered browser audit.
+                if (in_array($kind, array('global','template','loop-grid','loop-carousel','shortcode'), true)) {
+                    $notes[] = $source . ' : modèle/contenu dynamique ; analyser le rendu de la page pour voir ses éléments effectifs.';
+                    $partial = true;
+                }
                 if (!in_array($kind, array('text-editor','heading','image','button','html','icon-box','image-box','accordion','toggle','tabs','form'), true)) { $partial = true; }
                 if ($kind === 'html') {
                     self::fragment($settings['html'] ?? null, $source . ' · HTML', $issues, $notes, $partial);
@@ -61,6 +66,9 @@ final class DAA_Builders
                     $partial = true; // Keyboard, ARIA and alternate widget schemas remain unverified.
                 }
                 if ($kind === 'form') {
+                    if (isset($settings['button_text']) && self::blank($settings['button_text'])) {
+                        $issues[] = DAA_Analyzer::issue('elementor_button_text', 'review', $source . ' · bouton Envoyer', 'Libellé du bouton de formulaire vide.', 'Renseigner le texte du bouton et vérifier le rendu.');
+                    }
                     $fields = $settings['form_fields'] ?? null;
                     foreach (array_slice(is_array($fields) ? $fields : array(), 0, 60) as $index => $field) {
                         if (!is_array($field)) { continue; }
@@ -235,6 +243,8 @@ final class DAA_Builders
                                     self::fragment($value, $source . ' · ' . $device, $issues, $notes, $partial);
                                 }
                             }
+                        } elseif (in_array($name, array('divi/image','divi/button','divi/contact-field','divi/contact-form','divi/heading','divi/blurb'), true)) {
+                            self::divi_native($name, is_array($node['attrs'] ?? null) ? $node['attrs'] : array(), $source, $issues, $notes, $partial);
                         } elseif (!in_array($name, array('divi/placeholder','divi/section','divi/row','divi/column'), true)) {
                             $partial = true; // Never guess unverified native module attributes.
                         }
@@ -246,7 +256,7 @@ final class DAA_Builders
             }
             if ($stack || $steps > 500) { $partial = $partial || $detected; }
             if ($found > 0) {
-                $notes[] = 'Divi 5 : texte natif reconnu via content.innerContent.desktop.value ; les autres modules, presets et composants dynamiques ne sont pas validés.';
+                $notes[] = 'Divi 5 : texte, image, bouton, titres, blurb et champs Contact analysés sur réglages connus ; presets, modules inconnus et rendu restent à contrôler.';
             } elseif (preg_match('/<!--\s+wp:(?:divi|et)\//i', $content)) { $partial = true; }
         } elseif ($detected) { $partial = true; }
         if ($detected && ($partial || count($issues) >= 60)) {
@@ -255,6 +265,61 @@ final class DAA_Builders
         }
         return array('detected' => $detected, 'issues' => array_slice($issues, 0, 60),
             'notes' => array_slice($notes, 0, 12), 'partial' => $partial);
+    }
+
+    /** Known Divi 5 native paths; absence/defaults are review items, never automatic failures. */
+    private static function divi_native(string $name, array $attrs, string $source, array &$issues, array &$notes, bool &$partial): void
+    {
+        $label = $attrs['module']['meta']['adminLabel']['desktop']['value'] ?? null;
+        if (is_string($label) && trim($label) !== '') { $source .= ' (' . substr(wp_strip_all_tags($label), 0, 60) . ')'; }
+        $groups = match ($name) {
+            'divi/image' => array('image' => 'image'),
+            'divi/button' => array('button' => 'button'),
+            'divi/contact-field' => array('fieldItem' => 'label'),
+            'divi/contact-form' => array('button' => 'submit'),
+            'divi/heading' => array('title' => 'title'),
+            'divi/blurb' => array('imageIcon' => 'image', 'title' => 'title', 'content' => 'html'),
+            default => array(),
+        };
+        // Always indicate context-dependent coverage; presets can supply missing values.
+        $partial = true;
+        foreach ($groups as $group => $kind) {
+            $breakpoints = $attrs[$group]['innerContent'] ?? null;
+            if (!is_array($breakpoints)) {
+                if ($kind !== 'submit') { $notes[] = $source . ' : réglage ' . $group . ' absent ou hérité.'; }
+                continue;
+            }
+            $seen = array();
+            foreach ($breakpoints as $device => $entry) {
+                if (!is_string($device) || !is_array($entry) || !array_key_exists('value', $entry)) { continue; }
+                $value = $entry['value'];
+                $key = hash('sha256', serialize($value));
+                if (isset($seen[$key])) { continue; }
+                $seen[$key] = true;
+                $where = $source . ' · ' . $group . ' · ' . substr($device, 0, 30);
+                if ($kind === 'html') {
+                    self::fragment($value, $where, $issues, $notes, $partial);
+                } elseif ($kind === 'image' && is_array($value)) {
+                    if (($value['useIcon'] ?? '') === 'on') { continue; }
+                    if (!array_key_exists('alt', $value) || self::blank($value['alt'])) {
+                        $issues[] = DAA_Analyzer::issue('divi5_image_alt', 'review', $where,
+                            'Alternative explicite absente ou vide dans les réglages natifs.',
+                            'Dans Contenu > Image, vérifier le texte alternatif et le média associé. Une image décorative peut avoir une alternative vide ; vérifier le DOM publié.');
+                    }
+                } elseif (in_array($kind, array('button','submit','title','label'), true)) {
+                    $text = is_array($value) ? ($value['text'] ?? null) : $value;
+                    if (self::blank($text)) {
+                        $rule = $kind === 'label' ? 'divi5_field_label' : ($kind === 'title' ? 'divi5_title' : 'divi5_button_text');
+                        $issues[] = DAA_Analyzer::issue($rule, 'review', $where, 'Libellé ou titre vide dans les réglages natifs.',
+                            'Dans Contenu, renseigner un intitulé explicite et vérifier son nom accessible dans le rendu.');
+                    }
+                } else { $notes[] = $where . ' : structure non reconnue.'; }
+                if (count($issues) >= 60) { return; }
+            }
+        }
+        if ($name === 'divi/contact-form') {
+            $notes[] = $source . ' : vérifier les champs, erreurs et annonces dynamiques dans le rendu.';
+        }
     }
 
     /** Actual Divi export: responsive HTML serializes attribute delimiters as %22. */

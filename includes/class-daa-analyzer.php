@@ -15,7 +15,9 @@ final class DAA_Analyzer
 
     public static function issue(string $rule, string $severity, string $source, string $detail, string $help): array
     {
-        return compact('rule', 'severity', 'source', 'detail', 'help');
+        // References describe the relevant test families, not a conformity verdict.
+        $references = class_exists('DAA_Rules') ? DAA_Rules::references($rule) : array();
+        return compact('rule', 'severity', 'source', 'detail', 'help', 'references');
     }
 
     public static function analyze(string $html, string $source = 'Contenu WordPress'): array

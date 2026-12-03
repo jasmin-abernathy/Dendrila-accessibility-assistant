@@ -7,9 +7,9 @@ Extension WordPress libre qui aide à **repérer et corriger** certains problèm
 ## Première version
 
 - Analyse locale du HTML enregistré : images sans `alt`, alternatives ressemblant à un nom de fichier, titres vides ou sauts de niveau, liens/boutons sans nom apparent, champs sans étiquette ou nom accessible.
-- **Elementor** : lecture seule des widgets Image, Texte, Titre et Bouton, HTML, descriptions de blocs, onglets/accordéons/toggles et libellés de formulaires ; identifiants de widgets pour le repérage. Pas de modification du JSON, pas de validation du rendu.
+- **Elementor** : lecture seule des widgets Image, Texte, Titre et Bouton, HTML, descriptions de blocs, onglets/accordéons/toggles et libellés de formulaires ; identifiants de widgets pour le repérage. Aucune modification du JSON ; compléter par l’audit du DOM dans le navigateur.
 - **Divi 4** : lecture des modules Image, Texte, Bouton, Blurb, Toggle, Accordéon, Onglet et libellés Contact ; les observations de réglages restent à confirmer dans le rendu.
-- **Divi 5** : analyse des modules Texte via le chemin natif documenté par Dendrila Privacy, y compris les variantes responsives distinctes ; les autres modules restent à vérifier.
+- **Divi 5** : analyse des modules Texte via le chemin natif documenté par Dendrila Privacy, y compris les variantes responsives distinctes ; lecture des réglages natifs Image, Bouton, Titre, Blurb et Contact.
 - Diagnostic directement dans un panneau de l'éditeur WordPress (sur le **dernier enregistrement**, pas sur les changements en cours). Une analyse limitée ou illisible est explicitement signalée, jamais assimilée à un résultat sain.
 - Tableau de bord : parcours des contenus publics publiés et des médias éligibles par lots de 10 contenus puis 40 images ; progression estimée, reprise après interruption, résultats paginés (cache de sept jours au maximum). Les échecs individuels sont comptés et le parcours continue. Le 100 % signifie seulement que les lots sont terminés.
 - **Médiathèque** : explications sous les champs « texte alternatif », « légende » et « description » lorsque l’interface native le permet. Les nouvelles images sont marquées « à compléter » après leur import. Depuis le tableau de bord ou le lien de vérification proposé dans les champs natifs compatibles, la validation des informations impose de choisir « image informative » avec un texte utile, ou « décorative » avec une alternative volontairement vide.
@@ -18,13 +18,23 @@ Extension WordPress libre qui aide à **repérer et corriger** certains problèm
 
 **Le « 100 % » indique uniquement que le contrôle demandé est terminé, jamais que toutes les pages sont accessibles.** Les analyses partielles, erreurs et contenus hors limite sont présentés séparément.
 
-Les résultats sont des **observations**, pas un score de conformité. Les gros contenus Divi (plus de 1,5 Mo), les JSON Elementor illisibles et les fragments HTML inanalysables sont marqués comme analyses incomplètes. L'absence d'observations ne signifie pas « page accessible » ; le thème, les CSS, les contenus dynamiques, les interactions clavier, les lecteurs d'écran, les contrastes réellement calculés et les pages finales doivent être audités séparément.
+Les résultats sont des **observations**, pas un score de conformité. Les gros contenus Divi (plus de 1,5 Mo), les JSON Elementor illisibles et les fragments HTML inanalysables sont marqués comme analyses incomplètes. L'absence d'observations ne signifie pas « page accessible » ; le thème, les CSS, les contenus dynamiques, les interactions clavier, les lecteurs d'écran, les contrastes réellement calculés et les pages finales sont à vérifier dans le navigateur ou manuellement selon les cas.
 
-Le panneau d'édition permet de déplier les observations supplémentaires jusqu'au plafond conservé. Le bilan média est actualisé après validation guidée ; les plafonds combinés, widgets non couverts et références ARIA non résolues dans le fragment sont signalés. Aucun rendu public ni conformité certifiée.
+Le panneau d'édition permet de déplier les observations supplémentaires jusqu'au plafond conservé. Le bilan média est actualisé après validation guidée ; les plafonds combinés, widgets non couverts et références ARIA non résolues dans le fragment sont signalés. Aucune conformité certifiée.
 
 Le parcours avance pendant que le tableau de bord reste ouvert ; le bouton de pause arrête le prochain lot. Fermer la page conserve le dernier lot enregistré. Sans JavaScript, le bouton Reprendre traite le lot suivant. Les nouvelles publications créées pendant le passage ne sont pas incluses ; un cache externe peut expirer avant sept jours. Aucun calcul de conformité.
 
 Le scanner résout aussi les compositions Gutenberg synchronisées publiques, y compris les références imbriquées, dans des limites explicites. Les cycles, références privées/absentes et blocs dynamiques sont signalés. Les variantes Divi 4 encodées comme dans l'export réel d'août sont décodées en mémoire ; les observations du HTML desktop ne sont pas comptées deux fois.
+
+## Audit du rendu et correction guidée
+
+- Depuis le tableau de bord, les résultats ou la barre d’administration, ouvrir « Auditer le rendu » : contrôle du DOM affiché, images, titres, libellés, noms accessibles apparents, références ARIA, cadres, tableaux, zones principales, liens d’évitement et risques de navigation.
+- Contrastes calculés sur fonds unis (avec traitement prudent des fonds translucides), signalement des fonds indéterminés et petits contrôles. Contrôle du défilement horizontal à largeur étroite ; pas de verdict automatique sur les exceptions.
+- Repérage dans la page avec contexte Gutenberg/Divi/Elementor, actualisation après ouverture de composants ou changement de largeur, filtrage et export JSON local.
+- Parcours clavier réel : observer Tab/Maj+Tab, indices visuels et masquage possible du focus. Checklist humaine pour les pièges clavier, lecteur d’écran, zoom, formulaires, multimédia et contrastes complexes. Références WCAG 2.2 et RGAA 4.1.2 comme repères, jamais comme score.
+- L’assistant est chargé seulement sur une visite explicite d’un administrateur authentifié avec nonce. Aucun résultat n’est transmis à un service, ni sauvegardé automatiquement. La vue connectée peut différer de la vue anonyme.
+- Gutenberg : conseils liés au bloc sélectionné ; Elementor et Divi Visual Builder : aide au niveau des champs reconnus et liens vers l’éditeur. Les variations d’interface inconnues restent couvertes par l’audit du rendu.
+- Médias : validation explicite du rôle dans les interfaces natives compatibles après sauvegarde de l’alternative, sans réécriture automatique ni blocage d’import. Le rôle d’une image dans chaque page doit rester contextualisé.
 
 ## Installer sur un WordPress de test
 
@@ -35,7 +45,7 @@ WordPress 6.5+ et PHP 8.1+ (extension DOM/XML requise pour l'analyse HTML).
 3. Ouvrir **Accessibilité** dans l'administration, cliquer sur **Analyser maintenant**.
 4. Ouvrir une page avec observations ; consulter le panneau **Dendrila · Aide accessibilité**.
 5. Corriger dans l'éditeur ou dans le constructeur concerné, enregistrer puis relancer l'analyse. Dans la section **Médiathèque : images à compléter**, choisir une image, préciser son rôle, puis valider son texte alternatif. Les anciennes images ne sont pas bloquées.
-6. Vérifier le rendu réellement publié et l'utilisation au clavier et avec les aides techniques.
+6. Ouvrir « Auditer le rendu », repérer les éléments, effectuer le parcours clavier, compléter les vérifications humaines et relancer après correction.
 
 La fabrication du ZIP de test dépend des contrôles PHP, **pas** de la conformité des métadonnées à WordPress.org. Le workflow indépendant « WordPress Plugin Check » vérifie les règles de publication et peut rester en échec tant que la version est expérimentale. Cela ne signifie pas que le ZIP est prêt pour la production.
 

@@ -17,7 +17,7 @@ final class DAA_Admin
     {
         if ($hook === 'toplevel_page_dendrila-accessibility-assistant' ||
             str_contains($hook, 'post.php') || str_contains($hook, 'post-new.php')) {
-            wp_enqueue_style('daa-admin', plugins_url('assets/admin.css', DAA_FILE), array(), DAA_VERSION);
+            wp_enqueue_style('daa-admin', plugins_url('assets/admin.css', DAA_FILE), array(), DAA_VERSION . '-render1');
             if ($hook === 'toplevel_page_dendrila-accessibility-assistant') {
                 wp_enqueue_script('daa-scan', plugins_url('assets/scan.js', DAA_FILE), array(), DAA_VERSION . '-scan1', true);
             }
@@ -97,7 +97,12 @@ final class DAA_Admin
             return;
         }
         echo '<div class="daa-editor">';
-        echo '<p><strong>Diagnostic du dernier contenu enregistré</strong> — les changements non sauvegardés ne sont pas analysés.</p>';
+        echo '<p><strong>Diagnostic du dernier contenu enregistré</strong> — les changements non sauvegardés ne sont pas analysés ici.</p>';
+        $render = get_post_status((int) $post->ID) === 'publish' && !post_password_required((int) $post->ID)
+            ? DAA_Render::url((string) get_permalink((int) $post->ID)) : '';
+        if ($render) {
+            echo '<p><a class="button" href="' . esc_url($render) . '" target="_blank" rel="noopener noreferrer">Auditer le rendu publié (nouvel onglet)</a></p>';
+        }
         if (!empty($audit['incomplete'])) {
             echo '<p class="daa-note" role="status"><strong>Analyse incomplète :</strong> certains éléments n’ont pas pu être examinés. Aucun résultat nul ne doit être interprété comme une validation.</p>';
         }
@@ -127,6 +132,12 @@ final class DAA_Admin
             esc_html((string) ($issue['source'] ?? 'Contenu'));
         echo '<p>' . esc_html((string) ($issue['detail'] ?? '')) . '</p>';
         echo '<p class="daa-help">' . esc_html((string) ($issue['help'] ?? '')) . '</p>';
+        $refs = DAA_Rules::references((string) ($issue['rule'] ?? ''));
+        if ($refs) {
+            echo '<p class="daa-meta">Repères : <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">WCAG ' .
+                esc_html($refs['wcag']) . '</a> · <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/" target="_blank" rel="noopener noreferrer">RGAA ' .
+                esc_html($refs['rgaa']) . '</a></p>';
+        }
         echo '</div>';
     }
 
@@ -176,8 +187,13 @@ final class DAA_Admin
             <div class="daa-caution" role="note">
                 <strong>Ce n’est pas un audit RGAA/WCAG.</strong>
                 Les vérifications portent sur du contenu enregistré et quelques paramètres de constructeurs.
-                Les couleurs calculées, contrastes réels, interactions clavier, lecteurs d’écran, scripts et rendu public nécessitent des tests distincts.
+                Le diagnostic enregistré et le diagnostic du rendu sont distincts. Ouvrez « Auditer le rendu » pour contrôler le DOM, les contrastes sur fonds unis et suivre le clavier ; vérifiez manuellement les autres états et les aides techniques.
             </div>
+            <section class="daa-panel">
+                <h2>Auditer la page réellement affichée</h2>
+                <p>Ouvrez une page publique et choisissez « Auditer ce rendu » dans la barre d’administration, ou utilisez le lien dans les résultats ci-dessous. Le navigateur mesure les contrastes simples, repère les éléments concernés et propose un parcours clavier et des vérifications humaines.</p>
+                <a class="button button-secondary" href="<?php echo esc_url(DAA_Render::url(home_url('/'))); ?>" target="_blank" rel="noopener noreferrer">Auditer l’accueil (nouvel onglet)</a>
+            </section>
             <section class="daa-panel daa-first">
                 <div><h2>Analyser les contenus publiés</h2>
                     <p>Parcourt les contenus publics publiés et les images de la médiathèque par petits lots, du plus récent au plus ancien. L’analyse peut être reprise après avoir quitté cette page.</p>
@@ -254,7 +270,17 @@ final class DAA_Admin
                                         echo esc_html($builders ? implode(' + ', $builders) : 'WordPress');
                                         ?>
                                     </p>
-                                </div><a class="button button-secondary" href="<?php echo esc_url(get_edit_post_link($id, '')); ?>">Ouvrir pour corriger</a></div>
+                                </div><div class="daa-result-actions">
+                                    <?php if (current_user_can('edit_post', $id)) : ?>
+                                        <a class="button button-secondary" href="<?php echo esc_url(get_edit_post_link($id, '')); ?>">Ouvrir pour corriger</a>
+                                    <?php endif; ?>
+                                    <?php $builder = DAA_Editor::builder_link($id, $row['builders'] ?? array()); if ($builder) : ?>
+                                        <a class="button" href="<?php echo esc_url($builder['url']); ?>"><?php echo esc_html($builder['label']); ?></a>
+                                    <?php endif; ?>
+                                    <?php $render = get_post_status($id) === 'publish' && !post_password_required($id) ? DAA_Render::url((string) get_permalink($id)) : ''; if ($render) : ?>
+                                        <a class="button" href="<?php echo esc_url($render); ?>" target="_blank" rel="noopener noreferrer">Auditer le rendu (nouvel onglet)</a>
+                                    <?php endif; ?>
+                                </div></div>
                                 <?php if (empty($row['issues'])) : ?>
                                     <?php if (!empty($row['incomplete'])) : ?>
                                     <p class="daa-note" role="status">Analyse incomplète : certains contenus ou réglages du constructeur n’ont pas pu être lus.</p>

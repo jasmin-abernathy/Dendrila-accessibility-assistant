@@ -1,0 +1,15 @@
+:host{all:initial;position:fixed;right:12px;bottom:12px;z-index:2147483646;color:#25382b;font:15px/1.5 system-ui,-apple-system,sans-serif;max-width:calc(100vw - 24px);color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+#panel{width:min(440px,calc(100vw - 24px));max-height:min(78vh,720px);overflow:auto;overscroll-behavior:contain;background:#fff;border:2px solid #396749;border-radius:12px;box-shadow:0 6px 26px #15251a33;padding:16px;scrollbar-color:#65856d #f3f6f3;overflow-wrap:anywhere}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h2,h3{font-weight:700;line-height:1.3;margin:0}h2{font-size:20px}h3{font-size:15px}p{margin:8px 0}
+button,select{font:inherit;min-height:44px;max-width:100%;border:1px solid #4b7255;border-radius:6px;padding:8px 12px;color:#213b2a;background:#f4f8f4;cursor:pointer}
+button:hover{background:#dcebdd}button:disabled{opacity:.55;cursor:not-allowed;background:#eee}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #125bb0;outline-offset:3px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.controls button:first-child{background:#285b38;color:white}
+label{display:block;font-weight:600;margin:12px 0 6px}label select{display:block;width:100%;margin-top:5px}
+.finding{border:1px solid #e0d4c2;border-left:4px solid #956018;background:#fffaf2;padding:11px;margin:9px 0;border-radius:6px}
+.finding.problem{border-left-color:#a13028;background:#fff5f4}.help{font-weight:500}.locator,.references,small{font-size:12px;display:block;color:#405648}
+a{color:#14539a;text-decoration:underline}details{border:1px solid #b8cdbb;border-radius:6px;padding:10px;margin:12px 0}summary{cursor:pointer;min-height:44px;line-height:1.5;padding:8px 0;font-weight:600}
+.review{font-weight:400;border-top:1px solid #dae5dc;padding:8px 0}.keyboard-list{max-height:180px;overflow:auto;padding-left:24px}.keyboard-list:empty{display:none}
+.marker{position:fixed;pointer-events:none;border:4px solid #c83415;box-shadow:0 0 0 3px #fff;z-index:2147483647}
+@media(max-width:480px){:host{right:6px;bottom:6px;max-width:calc(100vw - 12px)}#panel{width:calc(100vw - 12px);max-height:72vh;padding:12px}.controls button{flex:1 1 100%}}

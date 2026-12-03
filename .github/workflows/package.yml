@@ -23,7 +23,8 @@ jobs:
           php tests/smoke.php
           php tests/media.php
           php tests/job.php
-          node --check assets/scan.js
+          for script in assets/*.js; do node --check "$script"; done
+          node tests/render-unit.cjs
       - name: Préparer le ZIP
         run: |
           mkdir -p dist/dendrila-accessibility-assistant
