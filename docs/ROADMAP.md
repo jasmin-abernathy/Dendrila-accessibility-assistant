@@ -15,7 +15,7 @@
 
 ## Validation et limites avant distribution stable
 
-- [ ] Confirmer l'installation, activation, rôles, nonces et parcours dans WordPress pilote et navigateur réel ; automatisation CI prévue.
+- [x] Pilote automatisé WordPress 7.1.5 / PHP 8.3 / MySQL et Chromium ; activation, contrôles du rendu, parcours clavier, export et lots validés (run 47112842026). Les extensions propriétaires restent à tester.
 - [ ] Vérifier versions réelles d'Elementor Free/Pro et Divi 4/5, interfaces natives et modèles dynamiques ; les deux derniers nécessitent les extensions propriétaires/licences.
 - [ ] Vérifier visuellement les états desktop, 320/390/430 px, les aides techniques et le lecteur d'écran ; l'automatisation ne remplace pas un test humain.
 - [ ] Contraste sur fonds complexes, composants fermés, contenu encapsulé et interactions : contrôle manuel guidé, pas de verdict automatique.

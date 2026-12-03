@@ -18,6 +18,12 @@ final class DAA_Render
     public static function url(string $url): string
     {
         if ($url === '' || !current_user_can('manage_options')) { return ''; }
+        $target = wp_parse_url($url);
+        $home = wp_parse_url(home_url('/'));
+        if (!is_array($target) || !is_array($home) || isset($target['user']) || isset($target['pass'])
+            || strtolower((string) ($target['host'] ?? '')) !== strtolower((string) ($home['host'] ?? ''))
+            || ($target['scheme'] ?? '') !== ($home['scheme'] ?? '')
+            || ($target['port'] ?? null) !== ($home['port'] ?? null)) { return ''; }
         return add_query_arg(array('daa_render' => '1', 'daa_token' => wp_create_nonce('daa_render')), $url);
     }
 
@@ -60,6 +66,7 @@ final class DAA_Render
             elseif (is_post_type_archive()) { $url = get_post_type_archive_link((string) get_query_var('post_type')); }
         }
         if (!is_string($url) || $url === '') { return; }
-        $bar->add_node(array('id'=>'daa_render', 'title'=>'Auditer ce rendu', 'href'=>self::url($url)));
+        $audit = self::url($url);
+        if ($audit !== '') { $bar->add_node(array('id'=>'daa_render', 'title'=>'Auditer ce rendu', 'href'=>$audit)); }
     }
 }

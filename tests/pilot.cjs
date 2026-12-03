@@ -67,13 +67,44 @@ async function main(){
     assert.equal(report.manual[0].status,'problem');
     assert.ok(report.keyboard.length);
     assert.ok(!raw.includes('never-export-this-synthetic-value'));
+    const mediaId=process.env.DAA_PILOT_MEDIA_ID;
+    assert.ok(mediaId,'Real attachment seeded');
+    await page.goto(base+'/wp-admin/upload.php?item='+mediaId);
+    let native=page.locator('.daa-native-review').first();
+    if(!(await native.isVisible())) {
+      try { await native.waitFor({timeout:8000}); }
+      catch (_) { await page.goto(base+'/wp-admin/post.php?post='+mediaId+'&action=edit'); }
+    }
+    await native.waitFor({timeout:15000});
+    const info=await native.evaluate(e=>({id:e.dataset.id,url:e.dataset.url,nonce:e.dataset.nonce}));
+    assert.equal(info.id,mediaId);
+    const denied=await page.request.post(info.url,{form:{action:'daa_native_media_review',id:mediaId,nonce:'invalid',purpose:'decorative'}});
+    assert.equal(denied.status(),403,'Invalid media nonce rejected');
+    await native.locator('select').selectOption('informative');
+    await native.getByRole('button',{name:'Valider l’accessibilité de cette image'}).click();
+    await native.locator('[role=status]').filter({hasText:'Enregistrez d’abord'}).waitFor();
+    await native.locator('select').selectOption('decorative');
+    await native.getByRole('button',{name:'Valider l’accessibilité de cette image'}).click();
+    await native.locator('[role=status]').filter({hasText:'Usage par défaut validé'}).waitFor();
     await page.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant');
     await page.getByRole('button',{name:'Analyser maintenant'}).click();
     await page.getByRole('heading',{name:'Analyse terminée : 100 %'}).waitFor({timeout:60000});
     assert.ok(await page.locator('.daa-result').count()>0);
     assert.ok(await page.getByRole('link',{name:'Auditer le rendu (nouvel onglet)'}).count()>0);
     await page.screenshot({path:'test-results/admin-dashboard.png',fullPage:false});
-    console.log('WordPress pilote : activation, accès, DOM, contraste, clavier, export, lots et 5 largeurs OK');
+    const restricted=await browser.newContext();
+    const viewer=await restricted.newPage();
+    await viewer.goto(base+'/wp-login.php');
+    await viewer.locator('#user_login').fill('viewer');
+    await viewer.locator('#user_pass').fill(password);
+    await viewer.locator('#wp-submit').click();
+    await viewer.waitForURL(/wp-admin/);
+    await viewer.goto(auditLink);
+    assert.equal(await viewer.locator('script[src*="render-audit.js"]').count(),0,'Subscriber cannot audit');
+    await viewer.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant');
+    assert.equal(await viewer.locator('.daa-result').count(),0,'Subscriber cannot view reports');
+    await restricted.close();
+    console.log('WordPress pilote : activation, accès, DOM, contraste, clavier, export, lots, média natif, abonné et 5 largeurs OK');
     await context.close();
   }finally{await browser.close();}
 }

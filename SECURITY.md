@@ -1,17 +1,15 @@
 # Sécurité et limites — Dendrila Accessibility Assistant
 
-**Alpha expérimentale — pas de promesse d'audit exhaustif ni de conformité réglementaire.**
+**Alpha expérimentale — aucune promesse de conformité RGAA/WCAG ni de couverture exhaustive.**
 
-- Scanner entièrement local. Aucun appel HTTP, aucune API externe ni modification automatique des contenus ou métadonnées Divi/Elementor.
-- Analyse HTML bornée à 160 Ko par fragment ; Elementor limité à 1,5 Mo de JSON, 500 éléments et 18 niveaux ; analyse Divi limitée à 1,5 Mo de contenu ; inventaire global limité à 100 publications. Les analyses volumineuses sont signalées comme limitées, pas « conformes ».
-- Seuls les administrateurs ayant `manage_options` peuvent lancer l'analyse globale. POST protégé par nonce. Le panneau d'article nécessite `edit_post`.
-- Le rapport global conserve des observations avec titres et IDs de contenus publiés. Aucun formulaire, e-mail, compte ou secret personnel n'est collecté. Eviter d'y faire figurer des URLs d'images avec query strings.
-- Aucun scan de pages privées dans le tableau de bord (l'éditeur peut toutefois montrer un diagnostic du contenu courant à son auteur autorisé).
-- Aucune correction automatique ou modification silencieuse ; accès à l'éditeur existant.
-- La médiathèque enregistre uniquement le choix de l’éditeur (image informative ou décorative) et le texte alternatif dans les métadonnées WordPress. Une ancienne image sans choix demeure utilisable ; les images ajoutées après activation sont marquées « à compléter ». Le téléversement brut n’est pas bloqué, ce qui protège les imports et les constructeurs. Les informations ne sont enregistrées comme **validées** que lorsque le choix et le texte concordent.
-- Une erreur de lecture d’une page ne bloque pas l’analyse globale. Le compteur 100 % décrit l’achèvement du passage et ne doit jamais être interprété comme un indicateur de conformité ou de couverture complète.
-- Les contenus HTML stockés ne reflètent pas toujours le DOM réel après rendu, les widgets externes, les styles ou les composants chargés dynamiquement.
+- Aucun service externe d'audit, aucune télémétrie, aucune IA distante. L'inventaire et les contrôles stockés sont exécutés dans WordPress ; les contrôles du rendu sont exécutés dans le navigateur.
+- Les contrôles HTML et des constructeurs sont bornés et en lecture seule. Les contenus publiés sans mot de passe et les images éligibles sont parcourus par lots de 10 et 40, avec reprise. Les rapports par lot peuvent expirer avant sept jours si un cache externe les évince ; la progression ne constitue pas un score de conformité.
+- Le scan global nécessite manage_options, POST et nonce ; l'AJAX vérifie la capacité, le nonce et la session d'analyse. L'édition locale nécessite edit_post. Aucun rendu privé n'est automatiquement parcouru.
+- Le panneau du rendu est réservé à une visite explicite par un administrateur authentifié, avec nonce et lien de même origine ; page non mise en cache par WordPress, noindex et Referrer-Policy no-referrer. Les caches tiers doivent respecter les en-têtes et exclure les sessions connectées. Aucun rapport n'est transmis ni enregistré automatiquement. L'export JSON local contient des observations et repères d'éléments, pas les valeurs des formulaires.
+- Le parcours clavier écoute Tab et Maj+Tab et les déplacements de focus ; ne collecte ni caractères saisis ni valeurs. Il ne prouve pas l'absence de piège clavier, de problème d'ordre ou de masquage.
+- Les contrastes sont des estimations sur fonds simples ; les fonds complexes, interactions, cadres, composants encapsulés et états non visibles nécessitent des tests séparés.
+- Les actions explicites de validation média nécessitent edit_post sur l'image et un nonce. Le choix du rôle n'écrase pas l'alternative native ; l'assistant complet peut modifier l'alternative uniquement sur demande. Le rôle dépend de chaque usage. Les imports et anciens médias ne sont pas bloqués.
+- Les conseils d'édition n'écrivent pas dans les données Divi, Elementor ou Gutenberg. Ils ne s'affichent que dans les interfaces d'édition reconnues, et l'audit du rendu sert de repli.
+- Les rapports du site contiennent titres/IDs des contenus et observations ; ne pas partager de rapports issus de pages sensibles sans revue. L'installation sur un site contenant des données réglementées reste soumise aux obligations propres à ce site ; aucun hébergement supplémentaire n'est requis par le plugin.
 
-Pour signaler une vulnérabilité, utiliser un avis GitHub Security Advisory privé si disponible ; ne pas joindre de données utilisateurs dans une issue publique.
-
-Avant publication générale : tests WordPress réels, PHP DOM, Elementor/Divi 4/5, audit de permissions, accessibilité clavier/lecteur d'écran, tests mobile et Plugin Check.
+Le pilote automatisé utilise exclusivement un WordPress éphémère, des comptes et des données fictives. Voir docs/TEST-PILOTE.md. Pour signaler une vulnérabilité, utiliser un avis GitHub Security Advisory privé si disponible ; ne pas joindre de données utilisateurs à une issue publique.

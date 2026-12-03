@@ -36,7 +36,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: dom, libxml, mbstring, mysqli
+          extensions: dom, libxml, mbstring, mysqli, gd
           tools: wp-cli
       - name: Tests isolés et ZIP du commit
         run: |
@@ -67,6 +67,11 @@ jobs:
           wp option update show_on_front page --path="$WP"
           wp option update page_on_front "$ID" --path="$WP"
           for i in $(seq 1 13); do wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title="Fixture $i" --post_content='<p>Exemple</p>' --porcelain; done
+          php -r '$im=imagecreatetruecolor(32,32); imagepng($im,$argv[1]);' "$RUNNER_TEMP/daa-pilot.png"
+          MEDIA=$(wp media import "$RUNNER_TEMP/daa-pilot.png" --path="$WP" --title='Image fictive DAA' --porcelain)
+          echo "DAA_PILOT_MEDIA_ID=$MEDIA" >> "$GITHUB_ENV"
+          wp user create viewer viewer@example.test --path="$WP" --role=subscriber --user_pass="$DAA_PILOT_PASSWORD"
+          wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_password=fixture-only --post_title='Protected fixture' --post_content='<img src="private-fixture.jpg">' --porcelain
           php -S 127.0.0.1:8765 -t "$WP" >"$RUNNER_TEMP/daa-php.log" 2>&1 &
           for n in $(seq 1 30); do if curl -fsS http://127.0.0.1:8765/wp-login.php >/dev/null; then break; fi; sleep 1; done
           curl -fsS http://127.0.0.1:8765/wp-login.php >/dev/null
@@ -78,6 +83,19 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.51.1
           npx playwright install --with-deps chromium
           node tests/pilot.cjs
+      - name: Elementor Free réel dans le même pilote
+        env:
+          DAA_PILOT_URL: http://127.0.0.1:8765
+          DAA_PILOT_PASSWORD: daa-pilot-only-2026
+        run: |
+          set -euo pipefail
+          WP="$RUNNER_TEMP/daa-wp"
+          wp plugin install elementor --activate --path="$WP"
+          wp plugin get elementor --field=version --path="$WP"
+          wp eval-file "$GITHUB_WORKSPACE/tests/pilot-elementor.php" --path="$WP" --user=pilot
+          export DAA_ELEMENTOR_ID=$(wp post list --path="$WP" --post_type=page --name=daa-elementor-pilot --field=ID)
+          test -n "$DAA_ELEMENTOR_ID"
+          node tests/pilot-elementor.cjs
       - name: Captures du pilote
         if: always()
         uses: actions/upload-artifact@v4

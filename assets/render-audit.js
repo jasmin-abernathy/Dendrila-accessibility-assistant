@@ -209,7 +209,8 @@
         if(control&&!hidden&&el.tabIndex<0&&!el.matches('input,button,summary')&&!(tag==='a'&&el.hasAttribute('href')))add('keyboard_role','review',el,'Contrôle personnalisé hors tabulation ; vérifier le clavier, y compris les groupes composites.');
         if((control||isField)&&!hidden){
           const r=el.getBoundingClientRect();
-          if(r.width>0&&r.height>0&&(r.width<24||r.height<24)&&!el.closest('p,li,label'))add('target','review',el,'Petite cible ('+Math.round(r.width)+' × '+Math.round(r.height)+' px) ; vérifier espacement et exceptions.');
+          // Screen-reader-only skip links may be clipped to 1px until focused.
+          if(r.width>1&&r.height>1&&(r.width<24||r.height<24)&&!el.closest('p,li,label'))add('target','review',el,'Petite cible ('+Math.round(r.width)+' × '+Math.round(r.height)+' px) ; vérifier espacement et exceptions.');
         }
       }
       if(!disabled&&!el.matches('script,style,svg,option,textarea,input,select')&&Array.from(el.childNodes).some(n=>n.nodeType===3&&clean(n.nodeValue))){
@@ -246,7 +247,7 @@
     const x=Math.max(0,Math.min(win.innerWidth-1,(r.left+r.right)/2)),y=Math.max(0,Math.min(win.innerHeight-1,(r.top+r.bottom)/2));
     const top=el.ownerDocument.elementFromPoint(x,y);
     const blocked=r.bottom<=0||r.top>=win.innerHeight||r.right<=0||r.left>=win.innerWidth||!!(top&&!el.contains(top)&&!top.contains(el));
-    return {locator:locator(el),source:context(el),cue:!!(styleCue||changed),blocked};
+    return {locator:locator(el),source:context(el),cue:!!(before===null?styleCue:changed),blocked};
   }
   const api={audit,parseColor,composite,luminance,ratio,contrast,focusSignature,assessFocus,locator,context,RULES};
   global.DAAAudit=api;

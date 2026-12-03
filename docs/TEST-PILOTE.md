@@ -58,3 +58,7 @@ Un résultat « 100 % » décrit uniquement la fin des contrôles programmés. I
 
 - Tester l'export Divi 4 anonymisé reproduisant les attributs de plus de 1200 octets et les variantes encodées en %22 ; contrôler les doublons desktop et téléphone/tablette.
 - Créer une composition synchronisée Gutenberg publique, l'imbriquer dans une autre, vérifier le repérage par ID et les limites sur les références privées ou invalides. Vérifier les surcharges et le rendu public séparément.
+
+## Résultat de référence — 3 décembre 2026
+
+Le run 47112842026 a construit et installé le ZIP dans WordPress 7.1.5 / PHP 8.3 avec MySQL. Chromium a validé : accès administrateur et refus d'un nonce invalide/visiteur, DOM rendu, contraste faible sur fond uni, fond complexe indéterminé, repérage de contextes Elementor/Divi sur fixtures DOM, navigation clavier observée, export JSON sans valeur de champ, scan multi-lots et géométrie à 320/390/430/768/1280 px. Captures inspectées à 390 et 1280 px et tableau de bord. Voir https://github.com/jasmin-abernathy/Dendrila-accessibility-assistant/actions/runs/47112842026. Ce pilote ne contient pas les extensions propriétaires ni une validation lecteur d'écran humaine.

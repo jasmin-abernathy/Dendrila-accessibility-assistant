@@ -30,7 +30,13 @@ final class DAA_Editor
         $id = get_queried_object_id();
         if (!$id || !current_user_can('edit_post', $id)) { return; }
         // Visual Builder only, never on a normal public page.
-        if (function_exists('et_fb_is_enabled') && et_fb_is_enabled()) {
+        $active = function_exists('et_fb_is_enabled') && et_fb_is_enabled();
+        // Divi 5 may expose the Visual Builder before legacy helper functions.
+        // This is a read-only UI flag, gated by edit_post above.
+        if (!$active && isset($_GET['et_fb']) && is_string($_GET['et_fb']) && $_GET['et_fb'] === '1') {
+            $active = strtolower((string) get_template()) === 'divi' || class_exists('ET_Builder_Module');
+        }
+        if ($active) {
             self::guide();
             DAA_Media::enqueue('post.php');
         }

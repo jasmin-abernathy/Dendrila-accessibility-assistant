@@ -20,7 +20,7 @@ Les constructeurs sont lus, jamais réécrits. Aucun shortcode ni rendu dynamiqu
 ## Divi 5
 
 - Lecture des blocs natifs divi/text ; chemin content.innerContent.desktop.value utilisé dans la méthode divi5_legal_page_content de Dendrila Privacy (fichier dendrila-privacy.php). Les variantes tablet/phone au même chemin sont lues quand présentes.
-- Les conteneurs sont parcourus ; les autres modules natifs (dont Image, Bouton et Contact) restent à valider avec des fixtures réelles. Un namespace seul ne prouve pas une compatibilité.
+- Les conteneurs sont parcourus ; les réglages natifs Image, Bouton, Titre, Blurb et Contact sont également lus sur chemins documentés, avec fixtures fictives. Les versions propriétaires restent à valider sur leur installation réelle. Un namespace seul ne prouve pas une compatibilité.
 - Limites d'analyse explicites, aucune réécriture.
 
 ## Gutenberg

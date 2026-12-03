@@ -55,7 +55,7 @@ Voir le [protocole de test pilote](docs/TEST-PILOTE.md) avant d'annoncer une com
 
 ## Développement
 
-Exécuter `php tests/smoke.php`, `php tests/media.php` et `php tests/job.php` avec DOM/XML, puis `find . -name '*.php' -print0 | xargs -0 -n1 php -l`. La CI vérifie PHP 8.1 et 8.3. Les tests isolés ne remplacent pas une installation WordPress.
+Exécuter `php tests/smoke.php`, `php tests/media.php` et `php tests/job.php` avec DOM/XML, puis `find . -name '*.php' -print0 | xargs -0 -n1 php -l`. La CI vérifie PHP 8.1 et 8.3. Les tests isolés ne remplacent pas une installation WordPress. Le workflow WordPress pilote et ZIP alpha installe le paquet construit, utilise Chromium sur cinq largeurs et produit un ZIP après réussite des parcours. Premier pilote réussi : WordPress 7.1.5, PHP 8.3, run 47112842026.
 
 Avant de rendre le dépôt public, consulter [docs/PUBLICATION.md](docs/PUBLICATION.md) et [CONTRIBUTING.md](CONTRIBUTING.md).
 

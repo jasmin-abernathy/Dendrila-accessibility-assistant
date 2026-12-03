@@ -8,7 +8,7 @@ final class DAA_Inventory
     public static function posts_query(): array
     {
         $types = array_values(array_diff((array) get_post_types(array('public' => true), 'names'), array('attachment')));
-        return array('post_type' => $types, 'post_status' => 'publish');
+        return array('post_type' => $types, 'post_status' => 'publish', 'has_password' => false);
     }
 
     public static function media_query(): array
