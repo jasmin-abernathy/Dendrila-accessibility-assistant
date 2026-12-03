@@ -52,22 +52,12 @@ final class DAA_Media
         return trim($alt) === '' ? 'legacy_missing' : 'legacy_described';
     }
 
-    public static function library(): array
+    public static function library(int $before = 0, int $limit = self::MAX_MEDIA): array
     {
-        $ids = get_posts(array(
-            'post_type' => 'attachment',
-            'post_mime_type' => 'image',
-            'post_status' => 'inherit',
-            'numberposts' => self::MAX_MEDIA + 1,
-            'orderby' => 'ID', 'order' => 'DESC',
-            'fields' => 'ids',
-        ));
-        if (!is_array($ids)) {
-            throw new RuntimeException('La médiathèque ne peut pas être parcourue.');
-        }
-        $partial = count($ids) > self::MAX_MEDIA;
+        $page = DAA_Inventory::page(DAA_Inventory::media_query(), $before, $limit);
+        $partial = $page['more'];
         $rows = array();
-        foreach (array_slice($ids, 0, self::MAX_MEDIA) as $id) {
+        foreach ($page['ids'] as $id) {
             $id = (int) $id;
             try {
                 if (!self::is_image($id)) { continue; }
@@ -85,6 +75,7 @@ final class DAA_Media
         return array(
             'items' => $rows, 'pending' => $pending, 'scanned' => count($rows),
             'partial' => $partial, 'progress' => 100, 'completed' => true,
+            'next_cursor' => $page['next'],
         );
     }
 
@@ -105,6 +96,12 @@ final class DAA_Media
         if (isset($fields['post_content'])) {
             $fields['post_content']['helps'] =
                 'La description peut apporter des détails complémentaires. Elle ne remplace pas le texte alternatif.';
+        }
+        if (current_user_can('manage_options') && current_user_can('edit_post', (int) $attachment->ID)) {
+            $url = add_query_arg(array('page' => 'dendrila-accessibility-assistant', 'daa_media' => (int) $attachment->ID), admin_url('admin.php'));
+            $fields['daa_accessibility'] = array('label' => 'Accessibilité', 'input' => 'html',
+                'html' => '<a href="' . esc_url($url . '#daa-media-editor') . '" class="button" target="_blank" rel="noopener">Vérifier cette image (nouvel onglet)</a>',
+                'helps' => 'Enregistrez d’abord les changements en cours. Choisissez ensuite si l’image est informative ou décorative, puis confirmez son alternative.');
         }
         return $fields;
     }
@@ -127,6 +124,8 @@ final class DAA_Media
             wp_die('Vous ne pouvez pas modifier cette image.', 'Accès refusé', array('response' => 403));
         }
         check_admin_referer('daa_media_review_' . $id);
+        $mediaPage = isset($_POST['daa_media_page']) && is_scalar($_POST['daa_media_page']) ? max(1, absint($_POST['daa_media_page'])) : 1;
+        $postPage = isset($_POST['daa_post_page']) && is_scalar($_POST['daa_post_page']) ? max(1, absint($_POST['daa_post_page'])) : 1;
         $purpose = isset($_POST['daa_purpose']) && is_string($_POST['daa_purpose'])
             ? sanitize_key(wp_unslash($_POST['daa_purpose'])) : '';
         $alt = isset($_POST['daa_alt']) && is_string($_POST['daa_alt'])
@@ -135,7 +134,7 @@ final class DAA_Media
             wp_safe_redirect(add_query_arg(array(
                 'page' => 'dendrila-accessibility-assistant',
                 'daa_media' => $id,
-                'daa_media_error' => '1',
+                'daa_media_error' => '1', 'daa_media_page' => $mediaPage, 'daa_post_page' => $postPage,
             ), admin_url('admin.php')));
             exit;
         }
@@ -157,12 +156,12 @@ final class DAA_Media
         wp_safe_redirect(add_query_arg(array(
             'page' => 'dendrila-accessibility-assistant',
             'daa_media' => $id,
-            'daa_media_saved' => '1',
+            'daa_media_saved' => '1', 'daa_media_page' => $mediaPage, 'daa_post_page' => $postPage,
         ), admin_url('admin.php')));
         exit;
     }
 
-    public static function editor(int $id): void
+    public static function editor(int $id, int $mediaPage = 1, int $postPage = 1): void
     {
         if (!self::is_image($id) || !current_user_can('edit_post', $id)) {
             echo '<p>Cette image ne peut pas être modifiée ici.</p>';
@@ -184,6 +183,7 @@ final class DAA_Media
         }
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="daa_media_review"><input type="hidden" name="daa_id" value="' . esc_attr((string) $id) . '">';
+        echo '<input type="hidden" name="daa_media_page" value="' . esc_attr((string) $mediaPage) . '"><input type="hidden" name="daa_post_page" value="' . esc_attr((string) $postPage) . '">';
         wp_nonce_field('daa_media_review_' . $id);
         echo '<fieldset><legend><strong>Cette image sert à…</strong></legend>';
         echo '<label class="daa-choice"><input type="radio" name="daa_purpose" value="informative" ' .

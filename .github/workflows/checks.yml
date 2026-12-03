@@ -4,12 +4,14 @@ on:
     paths:
       - '*.php'
       - 'includes/**'
+      - 'assets/**'
       - 'tests/**'
       - '.github/workflows/checks.yml'
   pull_request:
     paths:
       - '*.php'
       - 'includes/**'
+      - 'assets/**'
       - 'tests/**'
       - '.github/workflows/checks.yml'
 permissions:
@@ -38,3 +40,5 @@ jobs:
         run: |
           php tests/smoke.php
           php tests/media.php
+          php tests/job.php
+          node --check assets/scan.js

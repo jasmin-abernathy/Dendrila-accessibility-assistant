@@ -12,9 +12,9 @@ Aide à la correction éditoriale d'accessibilité sur WordPress, Elementor et D
 
 Dendrila Accessibility Assistant analyse en lecture seule des contenus WordPress enregistrés et fournit des conseils concrets en français.
 
-La première version détecte certains attributs alt absents, textes alternatifs semblables à des fichiers, champs sans nom accessible apparent, titres vides, sauts de niveaux, et liens/boutons sans libellé. Un panneau dans l'éditeur et un tableau de bord permettent d'ouvrir rapidement les contenus à revoir. Chaque passage va jusqu'à 100 % même si une page échoue ; un bilan séparé précise ce qui a été vérifié ou non.
+La première version détecte certains attributs alt absents, textes alternatifs semblables à des fichiers, champs sans nom accessible apparent, titres vides, sauts de niveaux, et liens/boutons sans libellé. Un panneau dans l'éditeur et un tableau de bord permettent d'ouvrir rapidement les contenus à revoir. Les contenus publics et images sont parcourus par lots (10 contenus ou 40 images), avec progression estimée, pause, reprise et pagination des résultats conservés au maximum sept jours. Les échecs individuels ne bloquent pas le reste ; un bilan distinct précise les limites. Le 100 % signifie uniquement que les lots prévus sont terminés.
 
-**Médiathèque** : explications supplémentaires pour texte alternatif, légende et description, et liste des images à compléter. Les nouvelles photos restent à vérifier après leur import ; la validation guidée oblige à choisir entre informative (texte alternatif requis) et décorative (texte vide accepté). Les anciens médias ne sont pas bloqués et peuvent être complétés progressivement. Les analyses incomplètes (fichier de constructeur trop volumineux ou illisible) sont explicitement signalées.
+**Médiathèque** : explications supplémentaires pour texte alternatif, légende et description, et liste des images à compléter. Les nouvelles photos restent à vérifier après leur import ; un lien de validation est proposé aux administrateurs dans les champs natifs compatibles ; la validation guidée oblige à choisir entre informative (texte alternatif requis) et décorative (texte vide accepté). Les anciens médias ne sont pas bloqués et peuvent être complétés progressivement. Les analyses incomplètes (fichier de constructeur trop volumineux ou illisible) sont explicitement signalées.
 
 **Elementor** : diagnostic partiel des widgets Image, Texte, Titre, Bouton, HTML, descriptions de blocs, onglets/accordéons et libellés de formulaires ; repérage par identifiant de widget (sans réécriture du JSON).
 **Divi 4** : lecture des modules Image, Texte, Bouton, Blurb, Toggle, Accordéon, Onglet et libellés Contact. **Divi 5** : analyse du texte natif au chemin documenté par Dendrila Privacy, avec déduplication des variantes responsives identiques. Les autres modules et le rendu public restent à vérifier.
@@ -44,4 +44,4 @@ Non. Le plugin lit certaines données enregistrées et n'écrit ni dans les cont
 * Diagnostics Elementor et Divi 4/5, avec périmètre limité.
 * Tableau de bord et panneau d'aide en édition.
 * Contrôle tolérant aux erreurs, progression terminée à 100 % avec couverture précisée.
-* Aide à la médiathèque et validation guidée des images récentes ; anciennes images préservées.
+* Aide à la médiathèque et validation guidée des images parcourues ; anciennes images préservées.

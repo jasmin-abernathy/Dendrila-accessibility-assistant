@@ -43,6 +43,7 @@ function parse_blocks($content) {
 }
 require dirname(__DIR__) . '/includes/class-daa-analyzer.php';
 require dirname(__DIR__) . '/includes/class-daa-builders.php';
+require dirname(__DIR__) . '/includes/class-daa-inventory.php';
 require dirname(__DIR__) . '/includes/class-daa-scanner.php';
 
 verify(DAA_Analyzer::available(), 'extension DOM obligatoire dans le test');

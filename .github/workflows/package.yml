@@ -22,6 +22,8 @@ jobs:
           find . -name '*.php' -print0 | xargs -0 -n1 php -l
           php tests/smoke.php
           php tests/media.php
+          php tests/job.php
+          node --check assets/scan.js
       - name: Préparer le ZIP
         run: |
           mkdir -p dist/dendrila-accessibility-assistant

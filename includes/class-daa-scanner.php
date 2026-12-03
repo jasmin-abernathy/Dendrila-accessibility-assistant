@@ -71,21 +71,10 @@ final class DAA_Scanner
         );
     }
 
-    public static function batch(): array
+    public static function batch(int $before = 0, int $limit = self::MAX_POSTS): array
     {
-        $types = get_post_types(array('public' => true), 'names');
-        $types = array_values(array_diff((array) $types, array('attachment')));
-        if (!$types) {
-            return array('posts' => array(), 'partial' => false, 'total_checked' => 0,
-                'failed' => 0, 'incomplete' => 0, 'outside_limit' => 'none', 'progress' => 100, 'completed' => true);
-        }
         try {
-            $ids = get_posts(array(
-                'post_type' => $types, 'post_status' => 'publish',
-                'numberposts' => self::MAX_POSTS + 1,
-                'orderby' => 'ID', 'order' => 'DESC',
-                'fields' => 'ids',
-            ));
+            $page = DAA_Inventory::page(DAA_Inventory::posts_query(), $before, $limit);
         } catch (Throwable $error) {
             return array(
                 'posts' => array(), 'partial' => true, 'total_checked' => 0,
@@ -93,15 +82,8 @@ final class DAA_Scanner
                 'progress' => 100, 'completed' => true, 'scan_error' => true,
             );
         }
-        if (!is_array($ids)) {
-            return array(
-                'posts' => array(), 'partial' => true, 'total_checked' => 0,
-                'failed' => 1, 'incomplete' => 0, 'outside_limit' => 'unknown',
-                'progress' => 100, 'completed' => true, 'scan_error' => true,
-            );
-        }
-        $partial = count($ids) > self::MAX_POSTS;
-        $checked = array_slice($ids, 0, self::MAX_POSTS);
+        $partial = $page['more'];
+        $checked = $page['ids'];
         $rows = array();
         $failed = 0;
         $incomplete = 0;
@@ -141,6 +123,7 @@ final class DAA_Scanner
             'failed' => $failed,
             'incomplete' => $incomplete,
             'outside_limit' => $partial ? 'at_least_one' : 'none',
+            'next_cursor' => $page['next'],
             'progress' => 100,
             'completed' => true,
         );

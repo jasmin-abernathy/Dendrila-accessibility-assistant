@@ -16,6 +16,8 @@
 - [ ] Essai sur un WordPress pilote réel.
 
 ## Lot 1 — Couverture et fiabilité
+- [x] Parcours par curseur des contenus et médias au-delà de 100, pause et reprise, progression estimée et lots paginés (tests isolés ; pilote à effectuer).
+- [x] Lien vers la validation média depuis les champs natifs compatibles pour les administrateurs, actualisation des états du lot consulté.
 - [x] Première lecture du texte Divi 5 selon le chemin utilisé par Dendrila Privacy ; Divi 4 Texte/Bouton/Contact et widgets Elementor supplémentaires (fixtures anonymisées, pas de test pilote).
 - [x] Signalement des limites combinées et Divi ; accès aux observations locales conservées ; signalement des labels vides et références ARIA non résolues dans le fragment.
 - [ ] Prise en charge des blocs Gutenberg et motifs synchronisés avec résolution de contexte.

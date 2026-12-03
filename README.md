@@ -11,9 +11,9 @@ Extension WordPress libre qui aide à **repérer et corriger** certains problèm
 - **Divi 4** : lecture des modules Image, Texte, Bouton, Blurb, Toggle, Accordéon, Onglet et libellés Contact ; les observations de réglages restent à confirmer dans le rendu.
 - **Divi 5** : analyse des modules Texte via le chemin natif documenté par Dendrila Privacy, y compris les variantes responsives distinctes ; les autres modules restent à vérifier.
 - Diagnostic directement dans un panneau de l'éditeur WordPress (sur le **dernier enregistrement**, pas sur les changements en cours). Une analyse limitée ou illisible est explicitement signalée, jamais assimilée à un résultat sain.
-- Tableau de bord : analyse volontaire des 100 contenus publics publiés les plus récents, liens pour corriger, observations avec explications en français. Une page impossible à examiner ne bloque pas la suite : elle est comptée comme échec. L’affichage atteint **100 % quand le passage est terminé**, même si certains contenus ne sont pas couverts.
-- **Médiathèque** : explications sous les champs « texte alternatif », « légende » et « description » lorsque l’interface native le permet. Les nouvelles images sont marquées « à compléter » après leur import. Depuis le tableau de bord, la validation des informations impose de choisir « image informative » avec un texte utile, ou « décorative » avec une alternative volontairement vide.
-- **Photos déjà présentes** : aucun blocage rétroactif. Les 100 images les plus récentes peuvent être contrôlées depuis le tableau de bord, avec un lien direct pour compléter les anciennes sans alternative. L’import initial WordPress reste possible : le contrôle obligatoire concerne la **validation guidée de l’image**, et non tous les modes de sauvegarde des médias.
+- Tableau de bord : parcours des contenus publics publiés et des médias éligibles par lots de 10 contenus puis 40 images ; progression estimée, reprise après interruption, résultats paginés (cache de sept jours au maximum). Les échecs individuels sont comptés et le parcours continue. Le 100 % signifie seulement que les lots sont terminés.
+- **Médiathèque** : explications sous les champs « texte alternatif », « légende » et « description » lorsque l’interface native le permet. Les nouvelles images sont marquées « à compléter » après leur import. Depuis le tableau de bord ou le lien de vérification proposé dans les champs natifs compatibles, la validation des informations impose de choisir « image informative » avec un texte utile, ou « décorative » avec une alternative volontairement vide.
+- **Photos déjà présentes** : aucun blocage rétroactif. Toutes les images parcourues peuvent être retrouvées dans les lots depuis le tableau de bord, avec un lien direct pour compléter les anciennes sans alternative. L’import initial WordPress reste possible : le contrôle obligatoire concerne la **validation guidée de l’image**, et non tous les modes de sauvegarde des médias.
 - Aucun service tiers, aucune requête HTTP extérieure, aucune modification automatique de contenu, aucun nouveau rôle.
 
 **Le « 100 % » indique uniquement que le contrôle demandé est terminé, jamais que toutes les pages sont accessibles.** Les analyses partielles, erreurs et contenus hors limite sont présentés séparément.
@@ -21,6 +21,8 @@ Extension WordPress libre qui aide à **repérer et corriger** certains problèm
 Les résultats sont des **observations**, pas un score de conformité. Les gros contenus Divi (plus de 1,5 Mo), les JSON Elementor illisibles et les fragments HTML inanalysables sont marqués comme analyses incomplètes. L'absence d'observations ne signifie pas « page accessible » ; le thème, les CSS, les contenus dynamiques, les interactions clavier, les lecteurs d'écran, les contrastes réellement calculés et les pages finales doivent être audités séparément.
 
 Le panneau d'édition permet de déplier les observations supplémentaires jusqu'au plafond conservé. Le bilan média est actualisé après validation guidée ; les plafonds combinés, widgets non couverts et références ARIA non résolues dans le fragment sont signalés. Aucun rendu public ni conformité certifiée.
+
+Le parcours avance pendant que le tableau de bord reste ouvert ; le bouton de pause arrête le prochain lot. Fermer la page conserve le dernier lot enregistré. Sans JavaScript, le bouton Reprendre traite le lot suivant. Les nouvelles publications créées pendant le passage ne sont pas incluses ; un cache externe peut expirer avant sept jours. Aucun calcul de conformité.
 
 ## Installer sur un WordPress de test
 
@@ -41,7 +43,7 @@ Voir le [protocole de test pilote](docs/TEST-PILOTE.md) avant d'annoncer une com
 
 ## Développement
 
-Exécuter `php tests/smoke.php` et `php tests/media.php` avec DOM/XML, puis `find . -name '*.php' -print0 | xargs -0 -n1 php -l`. La CI vérifie PHP 8.1 et 8.3. Les tests isolés ne remplacent pas une installation WordPress.
+Exécuter `php tests/smoke.php`, `php tests/media.php` et `php tests/job.php` avec DOM/XML, puis `find . -name '*.php' -print0 | xargs -0 -n1 php -l`. La CI vérifie PHP 8.1 et 8.3. Les tests isolés ne remplacent pas une installation WordPress.
 
 Avant de rendre le dépôt public, consulter [docs/PUBLICATION.md](docs/PUBLICATION.md) et [CONTRIBUTING.md](CONTRIBUTING.md).
 

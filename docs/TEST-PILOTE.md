@@ -46,3 +46,12 @@ Ne pas envoyer de captures de contenus clients, de jetons WordPress, ni d'extrai
 - **Publication WordPress.org** : ne pas confondre résultats PHP, test de pilote, Plugin Check et revue humaine ; la licence, les métadonnées de répertoire, les traductions et le support restent à finaliser.
 
 Un résultat « 100 % » décrit uniquement la fin des contrôles programmés. Il n'indique ni pourcentage de pages accessibles, ni score de conformité.
+
+## Parcours supplémentaire à valider (lot décembre)
+
+- Créer au moins 125 contenus publiés et 85 images de test ; vérifier que le parcours traite tous les lots, affiche une progression avant 100 %, et que chaque ID apparaît une seule fois.
+- Fermer la page ou mettre en pause pendant un lot, revenir et reprendre ; couper la connexion, vérifier le message de reprise et les résultats antérieurs. Sans JavaScript, cliquer sur Reprendre pour chaque lot.
+- Faire échouer une requête d'inventaire, puis la rétablir : le curseur du dernier lot réussi doit rester inchangé. Vérifier deux onglets concurrents, le rejet d'une session ancienne et les erreurs individuelles.
+- Consulter les lots précédents/suivants de contenus et d'images, corriger une image du dernier lot et vérifier son retrait de la liste sans relancer l'analyse. Simuler l'expiration du cache et vérifier le message explicite.
+- Vérifier le bouton de validation dans les interfaces natives de média, la conservation de la position de navigation et l'absence de blocage des imports.
+- Tester sur mobile et au clavier : progression annoncée, pause, reprise, navigation par lots et états d'erreur. Non testé sur pilote à ce jour.
