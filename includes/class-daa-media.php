@@ -143,6 +143,17 @@ final class DAA_Media
         // explicitly requested accessibility metadata.
         update_post_meta($id, '_wp_attachment_image_alt', $alt);
         update_post_meta($id, self::META, $purpose);
+        // Keep the latest inventory consistent with the explicit review.
+        $audit = get_option('daa_last_media_audit', array());
+        if (is_array($audit) && is_array($audit['items'] ?? null)) {
+            foreach ($audit['items'] as &$item) {
+                if ((int) ($item['id'] ?? 0) === $id) { $item['status'] = self::status($id); }
+            }
+            unset($item);
+            $audit['pending'] = count(array_filter($audit['items'], static fn($item) =>
+                in_array($item['status'] ?? '', array('pending','needs_review','legacy_missing','error'), true)));
+            update_option('daa_last_media_audit', $audit, false);
+        }
         wp_safe_redirect(add_query_arg(array(
             'page' => 'dendrila-accessibility-assistant',
             'daa_media' => $id,

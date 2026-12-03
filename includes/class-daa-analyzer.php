@@ -73,8 +73,22 @@ final class DAA_Analyzer
         }
 
         $labels = array();
+        $namedIds = array();
+        foreach ($xpath->query('.//*[@id]', $root) as $node) {
+            if ($node instanceof DOMElement && self::nodeName($node) !== '') {
+                $namedIds[$node->getAttribute('id')] = true;
+            }
+        }
+        $hasAriaName = static function (DOMElement $node) use ($namedIds): bool {
+            if (trim($node->getAttribute('aria-label')) !== '') { return true; }
+            $ids = preg_split('/\s+/u', trim($node->getAttribute('aria-labelledby')), -1, PREG_SPLIT_NO_EMPTY);
+            foreach ($ids ?: array() as $id) {
+                if (isset($namedIds[$id])) { return true; }
+            }
+            return false;
+        };
         foreach ($xpath->query('.//label[@for]', $root) as $label) {
-            if ($label instanceof DOMElement && $label->getAttribute('for') !== '') {
+            if ($label instanceof DOMElement && $label->getAttribute('for') !== '' && self::nodeName($label) !== '') {
                 $labels[$label->getAttribute('for')] = true;
             }
         }
@@ -88,13 +102,12 @@ final class DAA_Analyzer
             $id = $field->getAttribute('id');
             $nested = false;
             for ($node = $field->parentNode; $node instanceof DOMElement; $node = $node->parentNode) {
-                if (strtolower($node->tagName) === 'label') { $nested = true; break; }
+                if (strtolower($node->tagName) === 'label') { $nested = self::nodeName($node) !== ''; break; }
                 if ($node->isSameNode($root)) { break; }
             }
             if (!$nested && ($id === '' || !isset($labels[$id]))
-                && trim($field->getAttribute('aria-label')) === ''
-                && trim($field->getAttribute('aria-labelledby')) === '') {
-                $add(self::issue('field_label', 'problem', $source,
+                && !$hasAriaName($field)) {
+                $add(self::issue('field_label', $field->hasAttribute('aria-labelledby') ? 'review' : 'problem', $source,
                     'Champ de formulaire sans nom accessible détecté dans le fragment.',
                     'Ajouter un label associé à son id, un label englobant ou un nom accessible pertinent.'));
             }
@@ -103,12 +116,12 @@ final class DAA_Analyzer
         foreach ($xpath->query('.//a[@href]|.//button', $root) as $link) {
             if (!$link instanceof DOMElement) { continue; }
             $name = trim(preg_replace('/\s+/u', ' ', $link->textContent ?? '') ?? '');
-            $aria = trim($link->getAttribute('aria-label') . $link->getAttribute('aria-labelledby'));
+            $aria = $hasAriaName($link);
             $imageName = '';
             foreach ($xpath->query('.//img[@alt]', $link) as $image) {
                 if ($image instanceof DOMElement) { $imageName .= trim($image->getAttribute('alt')); }
             }
-            if ($name === '' && $aria === '' && $imageName === '') {
+            if ($name === '' && !$aria && $imageName === '') {
                 $add(self::issue('control_name', 'review', $source,
                     'Lien ou bouton sans nom accessible apparent.',
                     'Vérifier le nom annoncé au lecteur d’écran ; ajouter un libellé, une alternative d’image ou un attribut ARIA adapté.'));
@@ -131,6 +144,18 @@ final class DAA_Analyzer
             $lastHeading = $level;
         }
         return array('status' => $truncated ? 'limited' : 'ok', 'issues' => $issues);
+    }
+
+    private static function nodeName(DOMElement $node): string
+    {
+        $name = trim($node->textContent ?? '');
+        if ($name !== '') { return $name; }
+        foreach ($node->getElementsByTagName('img') as $image) {
+            if ($image instanceof DOMElement && trim($image->getAttribute('alt')) !== '') {
+                return trim($image->getAttribute('alt'));
+            }
+        }
+        return '';
     }
 
     private static function excerpt(string $value): string

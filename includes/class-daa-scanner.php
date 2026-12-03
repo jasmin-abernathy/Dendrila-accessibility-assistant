@@ -30,7 +30,12 @@ final class DAA_Scanner
         } else {
             $notes[] = 'Contenu WordPress : une partie du texte n’a pas pu être examinée. Aucun verdict possible.';
         }
-        $elementor = DAA_Builders::elementor($id);
+        // Isolate builder failures: keep already collected HTML observations.
+        try {
+            $elementor = DAA_Builders::elementor($id);
+        } catch (Throwable $error) {
+            $elementor = array('detected' => true, 'issues' => array(), 'notes' => array('Elementor : lecture impossible, vérification manuelle nécessaire.'), 'partial' => true);
+        }
         if ($elementor['detected']) {
             foreach ($elementor['issues'] as $issue) {
                 if (count($issues) >= 100) { break; }
@@ -38,7 +43,11 @@ final class DAA_Scanner
             }
             $notes = array_merge($notes, $elementor['notes']);
         }
-        $divi = DAA_Builders::divi($content);
+        try {
+            $divi = DAA_Builders::divi($content);
+        } catch (Throwable $error) {
+            $divi = array('detected' => true, 'issues' => array(), 'notes' => array('Divi : lecture impossible, vérification manuelle nécessaire.'), 'partial' => true);
+        }
         if ($divi['detected']) {
             foreach ($divi['issues'] as $issue) {
                 if (count($issues) >= 100) { break; }
@@ -49,9 +58,13 @@ final class DAA_Scanner
         if (!$elementor['detected'] && !$divi['detected']) {
             $notes[] = 'Contenu stocké examiné ; le thème, le rendu public et les composants dynamiques ne sont pas couverts.';
         }
+        $capped = count($html['issues']) + count($elementor['issues']) + count($divi['issues']) > 100;
+        if ($capped) {
+            array_unshift($notes, 'Observations cumulées limitées à 100 : corrigez puis relancez le diagnostic.');
+        }
         return array(
             'status' => $html['status'],
-            'incomplete' => $html['status'] !== 'ok' || !empty($elementor['partial']) || !empty($divi['partial']),
+            'incomplete' => $capped || $html['status'] !== 'ok' || !empty($elementor['partial']) || !empty($divi['partial']),
             'issues' => array_slice($issues, 0, 100),
             'notes' => array_slice($notes, 0, 12),
             'builders' => array('elementor' => $elementor['detected'], 'divi' => $divi['detected']),

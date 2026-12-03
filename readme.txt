@@ -16,10 +16,12 @@ La première version détecte certains attributs alt absents, textes alternatifs
 
 **Médiathèque** : explications supplémentaires pour texte alternatif, légende et description, et liste des images à compléter. Les nouvelles photos restent à vérifier après leur import ; la validation guidée oblige à choisir entre informative (texte alternatif requis) et décorative (texte vide accepté). Les anciens médias ne sont pas bloqués et peuvent être complétés progressivement. Les analyses incomplètes (fichier de constructeur trop volumineux ou illisible) sont explicitement signalées.
 
-**Elementor** : diagnostic partiel des widgets Image, Texte, Titre et Bouton (sans réécriture de son JSON).
-**Divi 4** : diagnostic prudent des modules Image dans les shortcodes. **Divi 5** : repérage expérimental de certains blocs natifs, sans revendiquer l'analyse de leurs attributs.
+**Elementor** : diagnostic partiel des widgets Image, Texte, Titre, Bouton, HTML, descriptions de blocs, onglets/accordéons et libellés de formulaires ; repérage par identifiant de widget (sans réécriture du JSON).
+**Divi 4** : lecture des modules Image, Texte, Bouton, Blurb, Toggle, Accordéon, Onglet et libellés Contact. **Divi 5** : analyse du texte natif au chemin documenté par Dendrila Privacy, avec déduplication des variantes responsives identiques. Les autres modules et le rendu public restent à vérifier.
 
 **Attention : alpha uniquement.** Ce plugin n'effectue pas d'audit complet RGAA/WCAG, ne vérifie pas le rendu public ni les contrastes calculés et ne garantit pas l'accessibilité d'un site. Aucun service distant nécessaire.
+
+Le panneau d’édition affiche toutes les observations conservées dans une liste dépliable. Le bilan média est actualisé après validation guidée ; les limites et références ARIA non résolues sont signalées.
 
 == Installation ==
 

@@ -7,9 +7,9 @@ Extension WordPress libre qui aide à **repérer et corriger** certains problèm
 ## Première version
 
 - Analyse locale du HTML enregistré : images sans `alt`, alternatives ressemblant à un nom de fichier, titres vides ou sauts de niveau, liens/boutons sans nom apparent, champs sans étiquette ou nom accessible.
-- **Elementor** : lecture seule des widgets Image, Texte, Titre et Bouton dans `_elementor_data`; vérification prudente de l'alternative des images liées à la médiathèque WordPress. Pas de modification du JSON.
-- **Divi 4** : repérage des modules Image via `et_pb_image` et indication de l'absence d'alternative **explicite** comme élément à vérifier, pas comme défaut confirmé.
-- **Divi 5** : identification exploratoire de blocs de namespace Divi dans `parse_blocks()`, sans supposer la structure de leurs attributs ni revendiquer l'analyse de leurs modules.
+- **Elementor** : lecture seule des widgets Image, Texte, Titre et Bouton, HTML, descriptions de blocs, onglets/accordéons/toggles et libellés de formulaires ; identifiants de widgets pour le repérage. Pas de modification du JSON, pas de validation du rendu.
+- **Divi 4** : lecture des modules Image, Texte, Bouton, Blurb, Toggle, Accordéon, Onglet et libellés Contact ; les observations de réglages restent à confirmer dans le rendu.
+- **Divi 5** : analyse des modules Texte via le chemin natif documenté par Dendrila Privacy, y compris les variantes responsives distinctes ; les autres modules restent à vérifier.
 - Diagnostic directement dans un panneau de l'éditeur WordPress (sur le **dernier enregistrement**, pas sur les changements en cours). Une analyse limitée ou illisible est explicitement signalée, jamais assimilée à un résultat sain.
 - Tableau de bord : analyse volontaire des 100 contenus publics publiés les plus récents, liens pour corriger, observations avec explications en français. Une page impossible à examiner ne bloque pas la suite : elle est comptée comme échec. L’affichage atteint **100 % quand le passage est terminé**, même si certains contenus ne sont pas couverts.
 - **Médiathèque** : explications sous les champs « texte alternatif », « légende » et « description » lorsque l’interface native le permet. Les nouvelles images sont marquées « à compléter » après leur import. Depuis le tableau de bord, la validation des informations impose de choisir « image informative » avec un texte utile, ou « décorative » avec une alternative volontairement vide.
@@ -19,6 +19,8 @@ Extension WordPress libre qui aide à **repérer et corriger** certains problèm
 **Le « 100 % » indique uniquement que le contrôle demandé est terminé, jamais que toutes les pages sont accessibles.** Les analyses partielles, erreurs et contenus hors limite sont présentés séparément.
 
 Les résultats sont des **observations**, pas un score de conformité. Les gros contenus Divi (plus de 1,5 Mo), les JSON Elementor illisibles et les fragments HTML inanalysables sont marqués comme analyses incomplètes. L'absence d'observations ne signifie pas « page accessible » ; le thème, les CSS, les contenus dynamiques, les interactions clavier, les lecteurs d'écran, les contrastes réellement calculés et les pages finales doivent être audités séparément.
+
+Le panneau d'édition permet de déplier les observations supplémentaires jusqu'au plafond conservé. Le bilan média est actualisé après validation guidée ; les plafonds combinés, widgets non couverts et références ARIA non résolues dans le fragment sont signalés. Aucun rendu public ni conformité certifiée.
 
 ## Installer sur un WordPress de test
 

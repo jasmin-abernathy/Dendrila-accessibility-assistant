@@ -37,8 +37,9 @@ function get_posts($args) { return array_slice(array_keys($GLOBALS['posts']), 0,
 function get_the_title($id) { return 'Article ' . $id; }
 function get_post_mime_type_placeholder() { return ''; }
 function parse_blocks($content) {
-    if (str_contains($content, 'et_pb_image')) { return array(); }
-    return array(array('blockName' => 'divi/contact-form', 'innerBlocks' => array()));
+    if (isset($GLOBALS['blocks_fixture'])) { return $GLOBALS['blocks_fixture']; }
+    if ($content === 'Un bloc Gutenberg') { return array(array('blockName' => 'divi/contact-form', 'innerBlocks' => array())); }
+    return array();
 }
 require dirname(__DIR__) . '/includes/class-daa-analyzer.php';
 require dirname(__DIR__) . '/includes/class-daa-builders.php';
@@ -129,4 +130,37 @@ verify(DAA_Builders::elementor(104)['partial'] === true,
     'arborescence Elementor trop profonde signalée incomplète');
 unset($GLOBALS['meta'][103], $GLOBALS['meta'][104]);
 
+// Sanitized structural fixtures based on Dendrila Privacy adapters and August exports.
+$fixture = '[et_pb_section][et_pb_row][et_pb_column][et_pb_text]<img src="a.jpg"><h2>Texte</h2>[/et_pb_text][et_pb_button button_text=""][/et_pb_button][et_pb_contact_form][et_pb_contact_field field_title=""][/et_pb_contact_field][/et_pb_contact_form][/et_pb_column][/et_pb_row][/et_pb_section]';
+$d4More = DAA_Builders::divi($fixture);
+$rules4 = array_column($d4More['issues'], 'rule');
+verify(in_array('img_alt', $rules4, true) && in_array('divi_button_text', $rules4, true) && in_array('divi_contact_label', $rules4, true), 'Divi 4 texte, bouton et contact');
+verify($d4More['partial'], 'formulaire Divi à vérifier dans le rendu');
+$GLOBALS['blocks_fixture'] = array(array('blockName' => 'divi/placeholder', 'innerBlocks' => array(
+    array('blockName' => 'divi/text', 'attrs' => array('content' => array('innerContent' => array(
+        'desktop' => array('value' => '<img src="b.jpg">'),
+        'phone' => array('value' => '<img src="b.jpg">')
+    ))), 'innerBlocks' => array()),
+    array('blockName' => 'divi/image', 'attrs' => array(), 'innerBlocks' => array())
+)));
+$d5More = DAA_Builders::divi('<!-- wp:divi/text /-->');
+verify(count(array_filter($d5More['issues'], static fn($i) => $i['rule'] === 'img_alt')) === 1, 'Divi 5 texte natif et copies responsive dédupliquées');
+verify($d5More['partial'], 'Divi 5 module inconnu signalé');
+unset($GLOBALS['blocks_fixture']);
+verify(DAA_Builders::divi(str_repeat('[et_pb_image src="a.jpg" /]', 80))['partial'], 'plafond Divi signalé');
+$GLOBALS['meta'][105] = array('_elementor_data' => json_encode(array(
+    array('elType'=>'section','elements'=>array(array('elType'=>'column','elements'=>array(
+        array('id'=>'abc123','widgetType'=>'html','settings'=>array('html'=>'<button></button>')),
+        array('id'=>'tabs123','widgetType'=>'tabs','settings'=>array('tabs'=>array(array('tab_title'=>'','tab_content'=>'<img src="c.jpg">')))),
+        array('id'=>'form123','widgetType'=>'form','settings'=>array('form_fields'=>array(array('field_type'=>'text','field_label'=>''))))
+    ))))
+)));
+$eMore = DAA_Builders::elementor(105);
+$eRules = array_column($eMore['issues'], 'rule');
+verify(in_array('control_name', $eRules, true) && in_array('elementor_item_title', $eRules, true) && in_array('elementor_form_label', $eRules, true), 'Elementor structure historique, HTML, onglets, formulaire');
+verify(str_contains(implode(' ', array_column($eMore['issues'], 'source')), '#abc123'), 'identifiant widget');
+verify($eMore['partial'], 'comportements dynamiques non couverts');
+unset($GLOBALS['meta'][105]);
+$labels = DAA_Analyzer::analyze('<label for="blank"></label><input id="blank"><input aria-labelledby="absent"><span id="okname">Nom</span><input aria-labelledby="okname">');
+verify(count(array_filter($labels['issues'], static fn($i) => $i['rule'] === 'field_label')) === 2, 'labels vides et références ARIA inexistantes signalés');
 echo "Dendrila Accessibility Assistant : contrats OK\n";

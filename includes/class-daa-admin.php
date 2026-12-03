@@ -74,7 +74,9 @@ final class DAA_Admin
                 self::issue($issue);
             }
             if (count($audit['issues']) > 15) {
-                echo '<p>Observations supplémentaires : ouvrez la synthèse ou sauvegardez le contenu et réexaminez-le.</p>';
+                echo '<details><summary>Afficher les autres observations (' . esc_html((string) (count($audit['issues']) - 15)) . ')</summary>';
+                foreach (array_slice($audit['issues'], 15) as $issue) { self::issue($issue); }
+                echo '</details>';
             }
         } else {
             echo '<p>Aucune observation détectée dans les éléments examinés. Le rendu réel reste à tester.</p>';

@@ -16,6 +16,8 @@
 - [ ] Essai sur un WordPress pilote réel.
 
 ## Lot 1 — Couverture et fiabilité
+- [x] Première lecture du texte Divi 5 selon le chemin utilisé par Dendrila Privacy ; Divi 4 Texte/Bouton/Contact et widgets Elementor supplémentaires (fixtures anonymisées, pas de test pilote).
+- [x] Signalement des limites combinées et Divi ; accès aux observations locales conservées ; signalement des labels vides et références ARIA non résolues dans le fragment.
 - [ ] Prise en charge des blocs Gutenberg et motifs synchronisés avec résolution de contexte.
 - [ ] Analyse précise des réglages Elementor Pro, templates, image alt réellement rendue.
 - [ ] Fixtures de Divi 5 et de Divi 4 ; contrôles sur modules Texte, Bouton, Image et Contact.

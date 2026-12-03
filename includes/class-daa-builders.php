@@ -36,7 +36,45 @@ final class DAA_Builders
             if (isset($nodes['widgetType']) && is_string($nodes['widgetType'])) {
                 $kind = $nodes['widgetType'];
                 $settings = is_array($nodes['settings'] ?? null) ? $nodes['settings'] : array();
-                $source = 'Elementor · ' . $kind;
+                $widgetId = is_string($nodes['id'] ?? null) ? preg_replace('/[^a-zA-Z0-9_-]/', '', substr($nodes['id'], 0, 40)) : '';
+                $source = 'Elementor · ' . $kind . ($widgetId ? ' #' . $widgetId : '');
+                if (!empty($settings['__dynamic__'])) { $partial = true; }
+                if (!in_array($kind, array('text-editor','heading','image','button','html','icon-box','image-box','accordion','toggle','tabs','form'), true)) { $partial = true; }
+                if ($kind === 'html') {
+                    self::fragment($settings['html'] ?? null, $source . ' · HTML', $issues, $notes, $partial);
+                }
+                if (in_array($kind, array('icon-box','image-box'), true)) {
+                    self::fragment($settings['description_text'] ?? null, $source . ' · description', $issues, $notes, $partial);
+                    $partial = true; // Icons, images and links need rendered context.
+                }
+                if (in_array($kind, array('accordion','toggle','tabs'), true)) {
+                    $items = $settings['tabs'] ?? null;
+                    foreach (array_slice(is_array($items) ? $items : array(), 0, 60) as $index => $item) {
+                        if (!is_array($item)) { continue; }
+                        $itemSource = $source . ' · élément ' . ($index + 1);
+                        if (isset($item['tab_title']) && self::blank($item['tab_title'])) {
+                            $issues[] = DAA_Analyzer::issue('elementor_item_title', 'review', $itemSource, 'Intitulé vide.', 'Donner un intitulé explicite à cet onglet ou panneau.');
+                        }
+                        self::fragment($item['tab_content'] ?? null, $itemSource, $issues, $notes, $partial);
+                        if (count($issues) >= 60) { break; }
+                    }
+                    $partial = true; // Keyboard, ARIA and alternate widget schemas remain unverified.
+                }
+                if ($kind === 'form') {
+                    $fields = $settings['form_fields'] ?? null;
+                    foreach (array_slice(is_array($fields) ? $fields : array(), 0, 60) as $index => $field) {
+                        if (!is_array($field)) { continue; }
+                        $type = $field['field_type'] ?? '';
+                        if (in_array($type, array('hidden','html','step','recaptcha','recaptcha_v3','honeypot'), true)) { continue; }
+                        if (self::blank($field['field_label'] ?? '') || ($settings['show_labels'] ?? null) === '') {
+                            $issues[] = DAA_Analyzer::issue('elementor_form_label', 'review', $source . ' · champ ' . ($index + 1),
+                                'Libellé de champ absent ou potentiellement masqué dans les réglages.',
+                                'Vérifier le nom accessible dans le formulaire rendu ; un placeholder seul ne suffit pas.');
+                        }
+                        if (count($issues) >= 60) { break; }
+                    }
+                    $partial = true;
+                }
                 if ($kind === 'text-editor' && is_string($settings['editor'] ?? null)) {
                     $fragment = DAA_Analyzer::analyze($settings['editor'], $source);
                     self::append($issues, $fragment['issues']);
@@ -91,68 +129,147 @@ final class DAA_Builders
                 }
             }
         }
-        array_unshift($notes, 'Elementor : seuls certains réglages des widgets Image, Texte, Titre et Bouton sont examinés. Aucun rendu public calculé.');
+        array_unshift($notes, 'Elementor : réglages éditoriaux connus (image, texte, titre, bouton, HTML, blocs, onglets et formulaire). Les modèles, comportements et données dynamiques nécessitent une vérification du rendu.');
         if ($stack || $partial || count($issues) >= 60) {
-            $notes[] = 'Elementor : l’analyse est incomplète (taille du texte, observations, profondeur ou nombre d’éléments limités).';
+            $notes[] = 'Elementor : l’analyse est incomplète (widget ou réglage non couvert, taille, observations, profondeur ou nombre d’éléments limités).';
         }
         return array('detected' => true, 'issues' => array_slice($issues, 0, 60),
             'notes' => array_slice($notes, 0, 12), 'partial' => $partial || (bool) $stack || count($issues) >= 60);
     }
 
+    /** Read known D4 module syntax and D5 text attributes used by Dendrila Privacy. */
     public static function divi(string $content): array
     {
-        $issues = array(); $notes = array(); $detected = false;
+        $issues = array(); $notes = array(); $partial = false;
+        $detected = (bool) preg_match('/\[et_pb_|<!--\s+wp:(?:divi|et)\//i', $content);
         if (strlen($content) > 1500000) {
-            return array(
-                'detected' => str_contains($content, '[et_pb_') || str_contains($content, 'wp:divi/'),
-                'issues' => array(),
-                'notes' => array('Divi : contenu trop volumineux, diagnostic ignoré pour éviter une analyse coûteuse.'),
-                'partial' => true,
-            );
+            return array('detected' => $detected, 'issues' => array(),
+                'notes' => array('Divi : contenu trop volumineux.'), 'partial' => true);
         }
-        // Legacy Divi 4 shortcodes. Missing explicit alt is a manual check because
-        // Divi can derive alt through media/theme code: never claim a definite defect.
-        if (preg_match_all('/(?<!\[)\[et_pb_image\b([^\]\r\n]{0,1200})\]/i', $content, $matches)) {
+        // Parse attributes without executing any shortcode. Quoted ']' is accepted.
+        $pattern = '~(?<!\[)\[(et_pb_[a-z0-9_]+)\b((?:"[^"]*"|\'[^\']*\'|[^\]"\'])*)\]~i';
+        $count = preg_match_all($pattern, $content, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        if ($count === false) { $partial = $detected; }
+        if ($count) {
             $detected = true;
-            foreach (array_slice($matches[1], 0, 35) as $attrsText) {
-                $attrs = shortcode_parse_atts($attrsText);
-                if (!is_array($attrs)) { continue; }
-                $explicit = array_key_exists('alt', $attrs) && is_string($attrs['alt']);
-                if (!$explicit || trim($attrs['alt']) === '') {
-                    $issues[] = DAA_Analyzer::issue('divi_image_alt', 'review', 'Divi 4 · image',
-                        'Module Image sans texte alternatif explicite dans le shortcode.',
-                        'Contrôler le rendu réel et le média utilisé ; l’alternative peut provenir de WordPress. Si l’image est informative, renseigner une description adaptée.');
+            $notes[] = 'Divi 4 : modules Image, Texte, Bouton, Blurb, Toggle, Accordéon, Onglet et Contact (repérage partiel).';
+            $structural = array('et_pb_section','et_pb_row','et_pb_row_inner','et_pb_column','et_pb_column_inner','et_pb_accordion','et_pb_tabs');
+            $bodyTags = array('et_pb_text','et_pb_blurb','et_pb_toggle','et_pb_accordion_item','et_pb_tab','et_pb_code');
+            foreach (array_slice($matches, 0, 350) as $index => $match) {
+                if (count($issues) >= 60) { $partial = true; break; }
+                $tag = strtolower($match[1][0]);
+                if (in_array($tag, $structural, true)) { continue; }
+                $source = 'Divi 4 · ' . substr($tag, 6) . ' #' . ($index + 1);
+                $attrs = shortcode_parse_atts($match[2][0]);
+                if (!is_array($attrs)) { $partial = true; continue; }
+                if (isset($attrs['module_id']) && is_string($attrs['module_id']) && $attrs['module_id'] !== '') {
+                    $source .= ' (' . substr($attrs['module_id'], 0, 60) . ')';
                 }
+                if ($tag === 'et_pb_image') {
+                    if (self::blank($attrs['alt'] ?? '')) {
+                        $issues[] = DAA_Analyzer::issue('divi_image_alt', 'review', $source,
+                            'Module Image sans texte alternatif explicite dans le shortcode.',
+                            'Vérifier le rendu réel et le média utilisé : Divi peut récupérer son alternative depuis WordPress.');
+                    }
+                } elseif ($tag === 'et_pb_button') {
+                    if (self::blank($attrs['button_text'] ?? '')) {
+                        $issues[] = DAA_Analyzer::issue('divi_button_text', 'review', $source, 'Libellé du bouton absent dans les réglages.', 'Vérifier le texte et le nom accessible du bouton.');
+                    }
+                } elseif ($tag === 'et_pb_contact_field') {
+                    if (self::blank($attrs['field_title'] ?? '')) {
+                        $issues[] = DAA_Analyzer::issue('divi_contact_label', 'review', $source, 'Intitulé du champ absent dans les réglages.', 'Vérifier le nom accessible et le libellé visible du champ.');
+                    }
+                    $partial = true;
+                } elseif ($tag === 'et_pb_contact_form') {
+                    $partial = true;
+                } elseif (in_array($tag, $bodyTags, true)) {
+                    $start = $match[0][1] + strlen($match[0][0]);
+                    $end = stripos($content, '[/' . $tag . ']', $start);
+                    $seen = array();
+                    if ($end !== false && !str_ends_with(rtrim($match[2][0]), '/')) {
+                        $body = substr($content, $start, $end - $start);
+                        $seen[hash('sha256', $body)] = true;
+                        self::fragment($body, $source, $issues, $notes, $partial);
+                    } else { $partial = true; }
+                    foreach (array('content_tablet','content_phone') as $key) {
+                        $variant = $attrs[$key] ?? null;
+                        if (!is_string($variant) || isset($seen[hash('sha256', $variant)])) { continue; }
+                        $seen[hash('sha256', $variant)] = true;
+                        self::fragment($variant, $source . ' · ' . $key, $issues, $notes, $partial);
+                    }
+                    if (in_array($tag, array('et_pb_toggle','et_pb_accordion_item','et_pb_tab'), true) && self::blank($attrs['title'] ?? '')) {
+                        $issues[] = DAA_Analyzer::issue('divi_panel_title', 'review', $source, 'Intitulé de panneau absent dans les réglages.', 'Donner un intitulé descriptif et vérifier le comportement au clavier.');
+                    }
+                    if ($tag !== 'et_pb_text') { $partial = true; }
+                } else { $partial = true; }
             }
-            $notes[] = 'Divi 4 : les modules Image sont inspectés en lecture seule ; les autres modules ne sont pas couverts.';
-        }
-        // Divi 5 may use native block attributes. Never guess its schema nor write into it.
+            if ($count > 350) { $partial = true; }
+        } elseif ($detected && str_contains(strtolower($content), '[et_pb_')) { $partial = true; }
+
         if (function_exists('parse_blocks')) {
             $blocks = parse_blocks($content);
             $found = 0; $stack = array(array($blocks, 0)); $steps = 0;
-            while ($stack && $steps < 350) {
+            while ($stack && $steps < 500 && count($issues) < 60) {
                 [$nodes, $depth] = array_pop($stack);
-                if (!is_array($nodes) || $depth > 18) { continue; }
-                ++$steps;
+                if (!is_array($nodes) || $depth > 18) { $partial = $partial || $detected; continue; }
                 foreach ($nodes as $node) {
+                    if (++$steps > 500 || count($issues) >= 60) { $partial = $partial || $detected; break; }
                     if (!is_array($node)) { continue; }
                     $name = is_string($node['blockName'] ?? null) ? $node['blockName'] : '';
-                    if (str_starts_with($name, 'divi/') || str_starts_with($name, 'et/')) { ++$found; }
-                    if (is_array($node['innerBlocks'] ?? null) && $depth < 18) {
+                    if (str_starts_with($name, 'divi/') || str_starts_with($name, 'et/')) {
+                        ++$found; $detected = true;
+                        $source = 'Divi 5 · ' . $name . ' #' . $found;
+                        if ($name === 'divi/text') {
+                            $variants = $node['attrs']['content']['innerContent'] ?? null;
+                            if (!is_array($variants) || !is_string($variants['desktop']['value'] ?? null)) {
+                                $partial = true;
+                                $notes[] = $source . ' : structure de texte non reconnue.';
+                            } else {
+                                $seen = array();
+                                foreach (array('desktop','tablet','phone') as $device) {
+                                    $value = $variants[$device]['value'] ?? null;
+                                    if (!is_string($value) || isset($seen[hash('sha256', $value)])) { continue; }
+                                    $seen[hash('sha256', $value)] = true;
+                                    self::fragment($value, $source . ' · ' . $device, $issues, $notes, $partial);
+                                }
+                            }
+                        } elseif (!in_array($name, array('divi/placeholder','divi/section','divi/row','divi/column'), true)) {
+                            $partial = true; // Never guess unverified native module attributes.
+                        }
+                    }
+                    if (!empty($node['innerBlocks']) && is_array($node['innerBlocks'])) {
                         $stack[] = array($node['innerBlocks'], $depth + 1);
                     }
                 }
             }
+            if ($stack || $steps > 500) { $partial = $partial || $detected; }
             if ($found > 0) {
-                $detected = true;
-                $notes[] = 'Divi 5 : ' . $found . ' bloc(s) de namespace probable détecté(s). Les attributs natifs, presets et composants dynamiques exigent un contrôle sur pilote.';
-            }
+                $notes[] = 'Divi 5 : texte natif reconnu via content.innerContent.desktop.value ; les autres modules, presets et composants dynamiques ne sont pas validés.';
+            } elseif (preg_match('/<!--\s+wp:(?:divi|et)\//i', $content)) { $partial = true; }
+        } elseif ($detected) { $partial = true; }
+        if ($detected && ($partial || count($issues) >= 60)) {
+            $partial = true;
+            array_unshift($notes, 'Divi : analyse incomplète (modules non couverts, structure ou limite de traitement).');
         }
-        if (!$detected && str_contains($content, '[et_pb_')) {
-            $detected = true;
-            $notes[] = 'Divi : shortcodes repérés, mais aucun module Image compatible avec les contrôles actuels.';
+        return array('detected' => $detected, 'issues' => array_slice($issues, 0, 60),
+            'notes' => array_slice($notes, 0, 12), 'partial' => $partial);
+    }
+
+    private static function blank($value): bool
+    {
+        return !is_string($value) || trim(html_entity_decode(wp_strip_all_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8')) === '';
+    }
+
+    private static function fragment($value, string $source, array &$issues, array &$notes, bool &$partial): void
+    {
+        if (!is_string($value)) { $partial = true; return; }
+        if ($value === '') { return; }
+        $result = DAA_Analyzer::analyze($value, $source);
+        if ($result['status'] !== 'ok' || count($issues) + count($result['issues']) > 60) {
+            $partial = true;
+            $notes[] = $source . ' : fragment HTML limité ou non lisible.';
         }
-        return array('detected' => $detected, 'issues' => array_slice($issues, 0, 35), 'notes' => $notes, 'partial' => false);
+        self::append($issues, $result['issues']);
     }
 
     private static function append(array &$target, array $issues): void
