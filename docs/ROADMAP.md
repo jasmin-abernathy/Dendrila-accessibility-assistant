@@ -1,33 +1,23 @@
 # Feuille de route
 
-## Lot 0 — Aide éditoriale ✅
-- [x] Plugin WordPress, tableau de bord français et panneau d'aide dans l'éditeur.
-- [x] Analyse HTML bornée de quelques erreurs ou risques classiques.
-- [x] Lectures partielles d'Elementor et Divi 4 ; présence de blocs Divi 5 avec niveau de confiance limité.
-- [x] Aucune écriture dans les constructeurs.
-- [x] Tests PHP 8.1 et 8.3.
-- [x] Signaler distinctement les analyses impossibles ou tronquées, avec limite de traitement Divi.
-- [x] Continuer l'analyse malgré les erreurs d'une page et terminer le passage à 100 %, sans confondre progression et couverture.
-- [x] Aide à la médiathèque, suivi des images manquantes et validation explicite (informative / décorative) ; anciens fichiers non bloqués.
-- [ ] Tester dans les différentes interfaces de la médiathèque et éditeurs Divi / Elementor les textes d’aide ajoutés.
-- [ ] Étendre la validation des nouveaux médias aux autres parcours de sauvegarde, sans casser les imports WordPress et externes.
-- [ ] Essai sur un WordPress pilote réel.
+## Fonctions implémentées (alpha)
 
-## Lot 1 — Couverture et fiabilité
-- [ ] Prise en charge des blocs Gutenberg et motifs synchronisés avec résolution de contexte.
-- [ ] Analyse précise des réglages Elementor Pro, templates, image alt réellement rendue.
-- [ ] Fixtures de Divi 5 et de Divi 4 ; contrôles sur modules Texte, Bouton, Image et Contact.
-- [ ] Repérage des contrôles de formulaire et des libellés dans le DOM final.
-- [ ] Affichage d'une suggestion de correction directement au bon champ dans chaque constructeur.
+- [x] Diagnostic du HTML stocké, observations et conseils, références WCAG/RGAA.
+- [x] Scan reprenable, petits lots, compteurs, pagination, erreurs isolées, média à compléter.
+- [x] Aide éditoriale en contexte Gutenberg ; compositions synchronisées publiques.
+- [x] Lecture de structures Elementor (Image, Texte, Titre, Bouton, HTML, blocs, onglets, formulaires) ; contexte du DOM réellement rendu pour les modèles/données dynamiques.
+- [x] Divi 4 (modules texte, image, bouton, panneaux, contact) ; export réel responsive encodé ; Divi 5 (textes et chemins documentés pour image, bouton, titre, blurb et contact).
+- [x] Liens vers éditeurs, aides au niveau des champs reconnus dans Elementor et Divi Visual Builder, sans réécriture.
+- [x] Validation explicite du rôle média depuis les champs natifs compatibles ; imports et anciens médias préservés.
+- [x] Audit navigateur local du DOM affiché, contrastes simples, risques de reflow et de petites cibles ; localisation et filtrage ; export JSON.
+- [x] Observation réelle de la navigation Tab/Maj+Tab, indices de focus et checklist humaine avec repères.
+- [x] Description principale anglaise pour le répertoire, fonctionnalité décrite sans promesse de conformité.
 
-## Lot 2 — Analyse de rendu
-- [ ] Audit navigateur du DOM effectivement rendu, contrastes calculés et état du focus.
-- [ ] Parcours assistés de navigation clavier et revue humaine.
-- [ ] Références explicites à WCAG/RGAA pour chaque règle réellement vérifiée ; ne pas attribuer un score global trompeur.
-- [ ] Tests d'accessibilité du plugin lui-même, mobile et lecteur d'écran.
+## Validation et limites avant distribution stable
 
-## Lot 3 — Publication
-- [ ] WordPress de test avec Elementor et Divi 4/5, sécurité et Plugin Check.
-- [ ] Explications utilisateur validées et classification des faux positifs.
-- [ ] Vérification de la description principale `readme.txt` avant publication WordPress.org.
-- [ ] Documentation, retours de test et version stable.
+- [x] Pilote automatisé WordPress 7.1.5 / PHP 8.3 / MySQL et Chromium ; activation, contrôles du rendu, parcours clavier, export et lots validés (run 47112842026). Les extensions propriétaires restent à tester.
+- [ ] Vérifier versions réelles d'Elementor Free/Pro et Divi 4/5, interfaces natives et modèles dynamiques ; les deux derniers nécessitent les extensions propriétaires/licences.
+- [ ] Vérifier visuellement les états desktop, 320/390/430 px, les aides techniques et le lecteur d'écran ; l'automatisation ne remplace pas un test humain.
+- [ ] Contraste sur fonds complexes, composants fermés, contenu encapsulé et interactions : contrôle manuel guidé, pas de verdict automatique.
+- [ ] Compatibilité et métadonnées WordPress.org (Tested up to et Stable tag seulement après validation, Update URI de distribution pilote à retirer pour le répertoire).
+- [ ] Publication stable après revue et accord.

@@ -6,7 +6,7 @@
     {
       selector: '.media-modal .setting[data-setting="alt"], .attachment-details .setting[data-setting="alt"]',
       marker: 'daa-alt-explained',
-      message: 'Décrivez ce que l’image apporte à la page. Si elle ne sert qu’à décorer, laissez le texte alternatif vide. Pour valider votre choix, ouvrez « Accessibilité » dans l’administration.'
+      message: 'Décrivez ce que l’image apporte à la page. Si elle ne sert qu’à décorer, laissez le texte alternatif vide. Pour valider votre choix, utilisez l’aide Accessibilité de la médiathèque ou le tableau de bord.'
     },
     {
       selector: '.media-modal .setting[data-setting="caption"]',
@@ -19,6 +19,25 @@
       message: 'La description donne des informations supplémentaires. Elle ne remplace pas le texte alternatif.'
     }
   ];
+  // Delegated action survives the media modal's rerenders. No native form submission intercepted.
+  document.addEventListener('click', async function (event) {
+    const button = event.target.closest && event.target.closest('.daa-native-confirm');
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const box = button.closest('.daa-native-review'), select = box && box.querySelector('.daa-native-purpose');
+    const status = box && box.querySelector('.daa-native-status');
+    if (!box || !select || !status) return;
+    if (!select.value) { status.textContent = 'Choisissez informative ou décorative.'; select.focus(); return; }
+    button.disabled = true; status.textContent = 'Validation du texte alternatif enregistré…';
+    try {
+      const body = new URLSearchParams({action:'daa_native_media_review',id:box.dataset.id,nonce:box.dataset.nonce,purpose:select.value});
+      const response = await fetch(box.dataset.url, {method:'POST', credentials:'same-origin', body});
+      const data = await response.json();
+      status.textContent = data && data.data && data.data.message || 'Validation impossible. Réessayez.';
+    } catch (error) { status.textContent = 'Connexion interrompue ; réessayez.'; }
+    finally { button.disabled = false; }
+  });
   let scheduled = false;
   function describe() {
     scheduled = false;

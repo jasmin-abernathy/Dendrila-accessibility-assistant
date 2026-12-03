@@ -4,12 +4,14 @@ on:
     paths:
       - '*.php'
       - 'includes/**'
+      - 'assets/**'
       - 'tests/**'
       - '.github/workflows/checks.yml'
   pull_request:
     paths:
       - '*.php'
       - 'includes/**'
+      - 'assets/**'
       - 'tests/**'
       - '.github/workflows/checks.yml'
 permissions:
@@ -35,5 +37,9 @@ jobs:
       - name: Syntaxe
         run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Tests métier
-        run: php tests/smoke.php
+        run: |
+          php tests/smoke.php
           php tests/media.php
+          php tests/job.php
+          for script in assets/*.js; do node --check "$script"; done
+          node tests/render-unit.cjs

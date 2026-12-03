@@ -15,7 +15,9 @@ final class DAA_Analyzer
 
     public static function issue(string $rule, string $severity, string $source, string $detail, string $help): array
     {
-        return compact('rule', 'severity', 'source', 'detail', 'help');
+        // References describe the relevant test families, not a conformity verdict.
+        $references = class_exists('DAA_Rules') ? DAA_Rules::references($rule) : array();
+        return compact('rule', 'severity', 'source', 'detail', 'help', 'references');
     }
 
     public static function analyze(string $html, string $source = 'Contenu WordPress'): array
@@ -46,9 +48,14 @@ final class DAA_Analyzer
             return array('status' => 'unreadable', 'issues' => array());
         }
         $issues = array();
-        $add = static function (array $issue) use (&$issues): void {
+        $truncated = false;
+        $add = static function (array $issue) use (&$issues, &$truncated): void {
             if (count($issues) < self::MAX_ISSUES) {
                 $issues[] = $issue;
+            } else {
+                // L'analyse continue, mais il faut signaler que toutes les
+                // observations n'ont pas pu être affichées.
+                $truncated = true;
             }
         };
         foreach ($xpath->query('.//img', $root) as $image) {
@@ -68,8 +75,22 @@ final class DAA_Analyzer
         }
 
         $labels = array();
+        $namedIds = array();
+        foreach ($xpath->query('.//*[@id]', $root) as $node) {
+            if ($node instanceof DOMElement && self::nodeName($node) !== '') {
+                $namedIds[$node->getAttribute('id')] = true;
+            }
+        }
+        $hasAriaName = static function (DOMElement $node) use ($namedIds): bool {
+            if (trim($node->getAttribute('aria-label')) !== '') { return true; }
+            $ids = preg_split('/\s+/u', trim($node->getAttribute('aria-labelledby')), -1, PREG_SPLIT_NO_EMPTY);
+            foreach ($ids ?: array() as $id) {
+                if (isset($namedIds[$id])) { return true; }
+            }
+            return false;
+        };
         foreach ($xpath->query('.//label[@for]', $root) as $label) {
-            if ($label instanceof DOMElement && $label->getAttribute('for') !== '') {
+            if ($label instanceof DOMElement && $label->getAttribute('for') !== '' && self::nodeName($label) !== '') {
                 $labels[$label->getAttribute('for')] = true;
             }
         }
@@ -83,13 +104,12 @@ final class DAA_Analyzer
             $id = $field->getAttribute('id');
             $nested = false;
             for ($node = $field->parentNode; $node instanceof DOMElement; $node = $node->parentNode) {
-                if (strtolower($node->tagName) === 'label') { $nested = true; break; }
+                if (strtolower($node->tagName) === 'label') { $nested = self::nodeName($node) !== ''; break; }
                 if ($node->isSameNode($root)) { break; }
             }
             if (!$nested && ($id === '' || !isset($labels[$id]))
-                && trim($field->getAttribute('aria-label')) === ''
-                && trim($field->getAttribute('aria-labelledby')) === '') {
-                $add(self::issue('field_label', 'problem', $source,
+                && !$hasAriaName($field)) {
+                $add(self::issue('field_label', $field->hasAttribute('aria-labelledby') ? 'review' : 'problem', $source,
                     'Champ de formulaire sans nom accessible détecté dans le fragment.',
                     'Ajouter un label associé à son id, un label englobant ou un nom accessible pertinent.'));
             }
@@ -98,12 +118,12 @@ final class DAA_Analyzer
         foreach ($xpath->query('.//a[@href]|.//button', $root) as $link) {
             if (!$link instanceof DOMElement) { continue; }
             $name = trim(preg_replace('/\s+/u', ' ', $link->textContent ?? '') ?? '');
-            $aria = trim($link->getAttribute('aria-label') . $link->getAttribute('aria-labelledby'));
+            $aria = $hasAriaName($link);
             $imageName = '';
             foreach ($xpath->query('.//img[@alt]', $link) as $image) {
                 if ($image instanceof DOMElement) { $imageName .= trim($image->getAttribute('alt')); }
             }
-            if ($name === '' && $aria === '' && $imageName === '') {
+            if ($name === '' && !$aria && $imageName === '') {
                 $add(self::issue('control_name', 'review', $source,
                     'Lien ou bouton sans nom accessible apparent.',
                     'Vérifier le nom annoncé au lecteur d’écran ; ajouter un libellé, une alternative d’image ou un attribut ARIA adapté.'));
@@ -125,13 +145,25 @@ final class DAA_Analyzer
             }
             $lastHeading = $level;
         }
-        return array('status' => 'ok', 'issues' => $issues);
+        return array('status' => $truncated ? 'limited' : 'ok', 'issues' => $issues);
+    }
+
+    private static function nodeName(DOMElement $node): string
+    {
+        $name = trim($node->textContent ?? '');
+        if ($name !== '') { return $name; }
+        foreach ($node->getElementsByTagName('img') as $image) {
+            if ($image instanceof DOMElement && trim($image->getAttribute('alt')) !== '') {
+                return trim($image->getAttribute('alt'));
+            }
+        }
+        return '';
     }
 
     private static function excerpt(string $value): string
     {
         // Avoid storing arbitrary long URLs or query strings in the report.
-        $path = (string) parse_url($value, PHP_URL_PATH);
+        $path = (string) wp_parse_url($value, PHP_URL_PATH);
         return substr(basename($path), 0, 85);
     }
 }

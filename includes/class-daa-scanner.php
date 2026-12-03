@@ -15,59 +15,78 @@ final class DAA_Scanner
         }
         $content = $post->post_content;
         $notes = array();
-        $issues = array();
 
-        // Embedded HTML only: Gutenberg shortcode and render-time dynamic blocks are
-        // not interpreted as full pages. This may miss builder/theme generated markup.
-        $html = DAA_Analyzer::analyze($content);
-        if ($html['status'] === 'ok') {
-            $issues = $html['issues'];
-        } else {
-            $notes[] = 'Contenu WordPress : analyse ' . $html['status'] . ', aucun verdict possible.';
+        // Divi shortcode attributes may contain responsive HTML; they are not rendered nodes.
+        // Strip tokens for the general fragment pass, retaining desktop bodies and free HTML.
+        $legacy = (bool) preg_match('/\[et_pb_[a-z0-9_]+\b/i', $content);
+        $fragment = $legacy && strlen($content) <= 1500000 ? DAA_Builders::legacy_html($content) : $content;
+        $html = $fragment === null ? array('status' => 'unreadable', 'issues' => array()) : DAA_Analyzer::analyze($fragment);
+        if ($html['status'] === 'limited') {
+            $notes[] = 'Contenu WordPress : trop d’observations pour tout afficher. Le résultat est incomplet ; corrigez puis relancez l’analyse.';
+        } elseif ($html['status'] !== 'ok') {
+            $notes[] = 'Contenu WordPress : une partie du texte n’a pas pu être examinée. Aucun verdict possible.';
         }
-        $elementor = DAA_Builders::elementor($id);
-        if ($elementor['detected']) {
-            foreach ($elementor['issues'] as $issue) {
-                if (count($issues) >= 100) { break; }
-                $issues[] = $issue;
-            }
-            $notes = array_merge($notes, $elementor['notes']);
+
+        // Isolate failures: never discard findings already collected by another adapter.
+        try {
+            $elementor = DAA_Builders::elementor($id);
+        } catch (Throwable $error) {
+            $elementor = array('detected' => true, 'issues' => array(), 'notes' => array('Elementor : lecture impossible, vérification manuelle nécessaire.'), 'partial' => true);
         }
-        $divi = DAA_Builders::divi($content);
-        if ($divi['detected']) {
+        try {
+            $divi = DAA_Builders::divi($content);
+        } catch (Throwable $error) {
+            $divi = array('detected' => true, 'issues' => array(), 'notes' => array('Divi : lecture impossible, vérification manuelle nécessaire.'), 'partial' => true);
+        }
+        try {
+            $blocks = DAA_Blocks::analyze($id, $content);
+        } catch (Throwable $error) {
+            $blocks = array('detected' => true, 'issues' => array(), 'notes' => array('Gutenberg : lecture des blocs synchronisés impossible.'), 'partial' => true);
+        }
+        $rawIssues = $html['issues'];
+        if ($legacy && $divi['detected']) {
+            // The desktop HTML of recognized modules is inspected twice. Keep the more
+            // precise module location while preserving extra cross-module heading observations.
+            $duplicates = array();
+            $key = static fn(array $issue): string => hash('sha256', ($issue['rule'] ?? '') . "\0" . ($issue['detail'] ?? ''));
             foreach ($divi['issues'] as $issue) {
-                if (count($issues) >= 100) { break; }
-                $issues[] = $issue;
+                $source = (string) ($issue['source'] ?? '');
+                if (str_starts_with($source, 'Divi 4 · ') && !str_contains($source, ' · content_')
+                    && !str_starts_with((string) ($issue['rule'] ?? ''), 'divi_')) {
+                    $k = $key($issue);
+                    $duplicates[$k] = ($duplicates[$k] ?? 0) + 1;
+                }
             }
-            $notes = array_merge($notes, $divi['notes']);
+            $rawIssues = array_values(array_filter($rawIssues, static function (array $issue) use (&$duplicates, $key): bool {
+                $k = $key($issue);
+                if (!empty($duplicates[$k])) { --$duplicates[$k]; return false; }
+                return true;
+            }));
         }
-        if (!$elementor['detected'] && !$divi['detected']) {
+        $issues = array_merge($rawIssues, $elementor['issues'], $divi['issues'], $blocks['issues']);
+        foreach (array($elementor, $divi, $blocks) as $adapter) {
+            if ($adapter['detected'] || !empty($adapter['partial'])) { $notes = array_merge($notes, $adapter['notes']); }
+        }
+        if (!$elementor['detected'] && !$divi['detected'] && !$blocks['detected']) {
             $notes[] = 'Contenu stocké examiné ; le thème, le rendu public et les composants dynamiques ne sont pas couverts.';
+        }
+        $capped = count($issues) > 100;
+        if ($capped) {
+            array_unshift($notes, 'Observations cumulées limitées à 100 : corrigez puis relancez le diagnostic.');
         }
         return array(
             'status' => $html['status'],
-            'incomplete' => $html['status'] !== 'ok' || !empty($elementor['partial']) || !empty($divi['partial']),
+            'incomplete' => $capped || $html['status'] !== 'ok' || !empty($elementor['partial']) || !empty($divi['partial']) || !empty($blocks['partial']),
             'issues' => array_slice($issues, 0, 100),
             'notes' => array_slice($notes, 0, 12),
-            'builders' => array('elementor' => $elementor['detected'], 'divi' => $divi['detected']),
+            'builders' => array('elementor' => $elementor['detected'], 'divi' => $divi['detected'], 'gutenberg' => $blocks['detected']),
         );
     }
 
-    public static function batch(): array
+    public static function batch(int $before = 0, int $limit = self::MAX_POSTS): array
     {
-        $types = get_post_types(array('public' => true), 'names');
-        $types = array_values(array_diff((array) $types, array('attachment')));
-        if (!$types) {
-            return array('posts' => array(), 'partial' => false, 'total_checked' => 0,
-                'failed' => 0, 'incomplete' => 0, 'outside_limit' => 'none', 'progress' => 100, 'completed' => true);
-        }
         try {
-            $ids = get_posts(array(
-                'post_type' => $types, 'post_status' => 'publish',
-                'numberposts' => self::MAX_POSTS + 1,
-                'orderby' => 'ID', 'order' => 'DESC',
-                'fields' => 'ids', 'suppress_filters' => true,
-            ));
+            $page = DAA_Inventory::page(DAA_Inventory::posts_query(), $before, $limit);
         } catch (Throwable $error) {
             return array(
                 'posts' => array(), 'partial' => true, 'total_checked' => 0,
@@ -75,15 +94,8 @@ final class DAA_Scanner
                 'progress' => 100, 'completed' => true, 'scan_error' => true,
             );
         }
-        if (!is_array($ids)) {
-            return array(
-                'posts' => array(), 'partial' => true, 'total_checked' => 0,
-                'failed' => 1, 'incomplete' => 0, 'outside_limit' => 'unknown',
-                'progress' => 100, 'completed' => true, 'scan_error' => true,
-            );
-        }
-        $partial = count($ids) > self::MAX_POSTS;
-        $checked = array_slice($ids, 0, self::MAX_POSTS);
+        $partial = $page['more'];
+        $checked = $page['ids'];
         $rows = array();
         $failed = 0;
         $incomplete = 0;
@@ -91,7 +103,7 @@ final class DAA_Scanner
             $id = (int) $id;
             try {
                 $audit = self::post($id);
-                if (!in_array($audit['status'] ?? '', array('ok', 'too_large', 'unreadable', 'unsupported'), true)) {
+                if (!in_array($audit['status'] ?? '', array('ok', 'limited', 'too_large', 'unreadable', 'unsupported'), true)) {
                     throw new RuntimeException('Contenu non disponible.');
                 }
                 if (!empty($audit['incomplete'])) { ++$incomplete; }
@@ -123,6 +135,7 @@ final class DAA_Scanner
             'failed' => $failed,
             'incomplete' => $incomplete,
             'outside_limit' => $partial ? 'at_least_one' : 'none',
+            'next_cursor' => $page['next'],
             'progress' => 100,
             'completed' => true,
         );

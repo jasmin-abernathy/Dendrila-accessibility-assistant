@@ -6,40 +6,44 @@ Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
-Aide à la correction éditoriale d'accessibilité sur WordPress, Elementor et Divi.
+Editorial accessibility guidance and local browser checks for WordPress, Elementor and Divi.
 
 == Description ==
 
-Dendrila Accessibility Assistant analyse en lecture seule des contenus WordPress enregistrés et fournit des conseils concrets en français.
+Dendrila Accessibility Assistant is an experimental, read-only editorial accessibility assistant. It helps authors find issues, understand their impact, and correct the original content. It does not certify WCAG or RGAA compliance.
 
-La première version détecte certains attributs alt absents, textes alternatifs semblables à des fichiers, champs sans nom accessible apparent, titres vides, sauts de niveaux, et liens/boutons sans libellé. Un panneau dans l'éditeur et un tableau de bord permettent d'ouvrir rapidement les contenus à revoir. Chaque passage va jusqu'à 100 % même si une page échoue ; un bilan séparé précise ce qui a été vérifié ou non.
+* Review stored HTML for missing image alternatives, file-name-like alternatives, empty headings, heading order, apparent missing form labels and accessible control names.
+* Scan published content and eligible media in resumable batches of 10 posts and 40 images, with estimated progress, pause/resume and paginated reports. Reports may expire after seven days or earlier in an external cache. 100% indicates completion of the planned pass, not accessibility.
+* Inspect known Elementor settings, including images, headings, buttons, rich text, HTML, tabs and form labels. Inspect Divi 4 shortcodes and known Divi 5 native text, image, button, heading, blurb and contact-field settings. Follow public synced Gutenberg patterns within explicit limits. Builder data is never rewritten.
+* Receive contextual guidance on selected Gutenberg blocks and recognized Elementor or Divi editor fields. Open the appropriate editor from the report.
+* Review image alt text, captions and descriptions. Explicitly confirm an informative or decorative default role in supported media interfaces after saving the native alternative; existing media and imports are not blocked. An image's role depends on its use.
+* Open an authenticated, explicit browser audit of the rendered page. Review images, headings, links, controls, labels, ARIA references, landmarks, frames, tables, media, simple computed text contrast, small targets and narrow-screen overflow. Locate findings on the page and rerun after changes.
+* Observe actual keyboard focus transitions during a guided pass. Complete the manual checklist for keyboard operation, assistive technology, zoom, complex contrast and dynamic behavior. Findings link to relevant WCAG 2.2 and RGAA 4.1.2 test families.
+* Export the browser report locally as JSON. No external service, telemetry, automatic transmission, remote audit server or automatic content changes are required.
 
-**Médiathèque** : explications supplémentaires pour texte alternatif, légende et description, et liste des images à compléter. Les nouvelles photos restent à vérifier après leur import ; la validation guidée oblige à choisir entre informative (texte alternatif requis) et décorative (texte vide accepté). Les anciens médias ne sont pas bloqués et peuvent être complétés progressivement. Les analyses incomplètes (fichier de constructeur trop volumineux ou illisible) sont explicitement signalées.
-
-**Elementor** : diagnostic partiel des widgets Image, Texte, Titre et Bouton (sans réécriture de son JSON).
-**Divi 4** : diagnostic prudent des modules Image dans les shortcodes. **Divi 5** : repérage expérimental de certains blocs natifs, sans revendiquer l'analyse de leurs attributs.
-
-**Attention : alpha uniquement.** Ce plugin n'effectue pas d'audit complet RGAA/WCAG, ne vérifie pas le rendu public ni les contrastes calculés et ne garantit pas l'accessibilité d'un site. Aucun service distant nécessaire.
+The interface is currently in French. This is an alpha intended for isolated test installations. Browser findings are heuristic and depend on the viewport, login state and visible page state. Complex backgrounds, iframes, shadow roots and interaction states require additional checks. No global compliance score is provided.
 
 == Installation ==
 
-Installer le ZIP produit par le workflow manuel GitHub Actions sur un WordPress de test. Ouvrir Accessibilité dans l'administration, puis analyser les contenus ou consulter le panneau d'un article.
+Install the plugin ZIP on a test WordPress site. Activate it, open Accessibility in the administration menu, and start the stored-content scan. Use the editor guidance and the explicit rendered-page audit links to review and verify corrections.
 
 == Frequently Asked Questions ==
 
-= Est-ce une certification RGAA ou WCAG ? =
+= Does this certify WCAG or RGAA compliance? =
 
-Non. Les constats automatisés couvrent une portion limitée des besoins.
+No. Automated and guided checks cover only part of the relevant criteria.
 
-= La mise en page Divi ou Elementor est-elle modifiée ? =
+= Does it rewrite builder layouts? =
 
-Non. Le plugin lit certaines données enregistrées et n'écrit ni dans les contenus ni dans les métadonnées des constructeurs.
+No. Only explicit media review actions modify accessibility metadata; the assistant never rewrites builder data or stored page content.
+
+= Does it use an external service? =
+
+No. Stored checks run locally on WordPress. Rendered checks and exports run in the current administrator's browser.
 
 == Changelog ==
 
 = 0.1.0-alpha =
-* Analyse éditoriale des attributs, titres, liens et champs.
-* Diagnostics Elementor et Divi 4/5, avec périmètre limité.
-* Tableau de bord et panneau d'aide en édition.
-* Contrôle tolérant aux erreurs, progression terminée à 100 % avec couverture précisée.
-* Aide à la médiathèque et validation guidée des images récentes ; anciennes images préservées.
+* Read-only stored-content and builder diagnostics; resumable scan and image review.
+* Browser DOM and contrast checks, keyboard observation, manual checklist and local export.
+* Contextual editor guidance and WCAG/RGAA references.

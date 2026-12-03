@@ -21,6 +21,8 @@ function get_post_meta($id, $key, $single = true) {
 }
 function get_posts($args): array { return array(10, 11, 12, 13, 14, 15); }
 function get_the_title($id): string { return 'Photo ' . $id; }
+function current_user_can($capability, ...$args): bool { return false; }
+require dirname(__DIR__) . '/includes/class-daa-inventory.php';
 require dirname(__DIR__) . '/includes/class-daa-media.php';
 verify_media(DAA_Media::status(11) === 'legacy_missing', 'ancienne image sans alternative repérée');
 verify_media(DAA_Media::status(14) === 'legacy_described', 'ancien texte conservé');

@@ -17,7 +17,10 @@ final class DAA_Admin
     {
         if ($hook === 'toplevel_page_dendrila-accessibility-assistant' ||
             str_contains($hook, 'post.php') || str_contains($hook, 'post-new.php')) {
-            wp_enqueue_style('daa-admin', plugins_url('assets/admin.css', DAA_FILE), array(), DAA_VERSION);
+            wp_enqueue_style('daa-admin', plugins_url('assets/admin.css', DAA_FILE), array(), DAA_VERSION . '-render1');
+            if ($hook === 'toplevel_page_dendrila-accessibility-assistant') {
+                wp_enqueue_script('daa-scan', plugins_url('assets/scan.js', DAA_FILE), array(), DAA_VERSION . '-scan1', true);
+            }
         }
     }
 
@@ -27,19 +30,48 @@ final class DAA_Admin
             wp_die('Action réservée à l’administration.', 'Accès refusé', array('response' => 403));
         }
         check_admin_referer('daa_scan');
-        $results = DAA_Scanner::batch();
-        $results['scanned_at'] = gmdate('c');
-        update_option('daa_last_audit', $results, false);
         try {
-            $media = DAA_Media::library();
+            $result = DAA_Job::advance(true);
+            $notice = !empty($result['error']) ? 'paused' : (!empty($result['done']) ? 'scanned' : 'running');
         } catch (Throwable $error) {
-            $media = array('items' => array(), 'pending' => 0, 'scanned' => 0,
-                'partial' => true, 'scan_error' => true, 'progress' => 100, 'completed' => true);
+            $notice = 'paused';
         }
-        $media['scanned_at'] = gmdate('c');
-        update_option('daa_last_media_audit', $media, false);
-        wp_safe_redirect(admin_url('admin.php?page=dendrila-accessibility-assistant&daa_notice=scanned'));
+        wp_safe_redirect(add_query_arg(array('page' => 'dendrila-accessibility-assistant',
+            'daa_notice' => $notice, 'daa_continue' => $notice === 'running' ? '1' : '0'), admin_url('admin.php')));
         exit;
+    }
+
+    public static function scan_step(): void
+    {
+        if (!current_user_can('manage_options')) { wp_send_json_error(array('message' => 'Accès refusé.'), 403); }
+        check_ajax_referer('daa_scan_step', 'nonce');
+        $id = isset($_POST['run']) && is_string($_POST['run']) ? sanitize_text_field(wp_unslash($_POST['run'])) : '';
+        if (!preg_match('/^[a-zA-Z0-9]{20}$/D', $id)) { wp_send_json_error(array('message' => 'Analyse non identifiée.'), 400); }
+        try {
+            $result = DAA_Job::advance(false, $id);
+            if (!empty($result['error'])) { wp_send_json_error($result, 409); }
+            wp_send_json_success($result);
+        } catch (Throwable $error) {
+            wp_send_json_error(array('message' => 'Impossible de poursuivre ce lot. Rechargez la page pour reprendre.'), 409);
+        }
+    }
+
+    private static function report_nav(array $report, string $kind, int $other): void
+    {
+        $pages = (int) ($report['report_pages'] ?? 0);
+        $current = (int) ($report['report_page'] ?? 1);
+        if ($pages < 2) { return; }
+        $key = $kind === 'posts' ? 'daa_post_page' : 'daa_media_page';
+        $otherKey = $kind === 'posts' ? 'daa_media_page' : 'daa_post_page';
+        $anchor = $kind === 'posts' ? '#daa-posts' : '#daa-media';
+        echo '<nav aria-label="' . esc_attr($kind === 'posts' ? 'Lots de contenus' : 'Lots de médias') . '"><p>';
+        foreach (array('Précédent' => $current - 1, 'Suivant' => $current + 1) as $label => $target) {
+            if ($label === 'Suivant') { echo ' <strong>Lot ' . esc_html((string) $current) . ' / ' . esc_html((string) $pages) . '</strong> '; }
+            if ($target < 1 || $target > $pages) { continue; }
+            $url = add_query_arg(array('page' => 'dendrila-accessibility-assistant', $key => $target, $otherKey => $other), admin_url('admin.php'));
+            echo '<a class="button" href="' . esc_url($url . $anchor) . '">' . esc_html($label) . '</a> ';
+        }
+        echo '</p></nav>';
     }
 
     public static function meta_boxes(): void
@@ -65,7 +97,12 @@ final class DAA_Admin
             return;
         }
         echo '<div class="daa-editor">';
-        echo '<p><strong>Diagnostic du dernier contenu enregistré</strong> — les changements non sauvegardés ne sont pas analysés.</p>';
+        echo '<p><strong>Diagnostic du dernier contenu enregistré</strong> — les changements non sauvegardés ne sont pas analysés ici.</p>';
+        $render = get_post_status((int) $post->ID) === 'publish' && !post_password_required((int) $post->ID)
+            ? DAA_Render::url((string) get_permalink((int) $post->ID)) : '';
+        if ($render) {
+            echo '<p><a class="button" href="' . esc_url($render) . '" target="_blank" rel="noopener noreferrer">Auditer le rendu publié (nouvel onglet)</a></p>';
+        }
         if (!empty($audit['incomplete'])) {
             echo '<p class="daa-note" role="status"><strong>Analyse incomplète :</strong> certains éléments n’ont pas pu être examinés. Aucun résultat nul ne doit être interprété comme une validation.</p>';
         }
@@ -74,7 +111,9 @@ final class DAA_Admin
                 self::issue($issue);
             }
             if (count($audit['issues']) > 15) {
-                echo '<p>Observations supplémentaires : ouvrez la synthèse ou sauvegardez le contenu et réexaminez-le.</p>';
+                echo '<details><summary>Afficher les autres observations (' . esc_html((string) (count($audit['issues']) - 15)) . ')</summary>';
+                foreach (array_slice($audit['issues'], 15) as $issue) { self::issue($issue); }
+                echo '</details>';
             }
         } else {
             echo '<p>Aucune observation détectée dans les éléments examinés. Le rendu réel reste à tester.</p>';
@@ -93,27 +132,46 @@ final class DAA_Admin
             esc_html((string) ($issue['source'] ?? 'Contenu'));
         echo '<p>' . esc_html((string) ($issue['detail'] ?? '')) . '</p>';
         echo '<p class="daa-help">' . esc_html((string) ($issue['help'] ?? '')) . '</p>';
+        $refs = DAA_Rules::references((string) ($issue['rule'] ?? ''));
+        if ($refs) {
+            echo '<p class="daa-meta">Repères : <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">WCAG ' .
+                esc_html($refs['wcag']) . '</a> · <a href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/" target="_blank" rel="noopener noreferrer">RGAA ' .
+                esc_html($refs['rgaa']) . '</a></p>';
+        }
         echo '</div>';
     }
 
     public static function render(): void
     {
         if (!current_user_can('manage_options')) { return; }
-        $last = get_option('daa_last_audit', array());
+        $job = DAA_Job::state();
+        $summary = DAA_Job::summary($job);
+        $postPage = isset($_GET['daa_post_page']) ? max(1, absint($_GET['daa_post_page'])) : 1;
+        $mediaPage = isset($_GET['daa_media_page']) ? max(1, absint($_GET['daa_media_page'])) : 1;
+        $last = $job ? DAA_Job::report($job, 'posts', $postPage) : get_option('daa_last_audit', array());
         $last = is_array($last) ? $last : array();
         $rows = is_array($last['posts'] ?? null) ? $last['posts'] : array();
-        $checked = (int) ($last['total_checked'] ?? 0);
-        $failed = (int) ($last['failed'] ?? 0);
-        $incomplete = (int) ($last['incomplete'] ?? 0);
-        $media = get_option('daa_last_media_audit', array());
+        $checked = $job ? (int) $job['checked'] : (int) ($last['total_checked'] ?? 0);
+        $failed = $job ? (int) $job['failed'] : (int) ($last['failed'] ?? 0);
+        $incomplete = $job ? (int) $job['incomplete'] : (int) ($last['incomplete'] ?? 0);
+        $media = $job ? DAA_Job::report($job, 'media', $mediaPage) : get_option('daa_last_media_audit', array());
         $media = is_array($media) ? $media : array();
         $mediaItems = is_array($media['items'] ?? null) ? $media['items'] : array();
+        // Refresh each displayed lot from current media metadata, so corrected items disappear without a new scan.
+        foreach ($mediaItems as &$item) {
+            try {
+                $id = (int) ($item['id'] ?? 0);
+                if (!DAA_Media::is_image($id)) { $item['status'] = 'removed'; continue; }
+                $item['status'] = DAA_Media::status($id);
+            } catch (Throwable $error) { $item['status'] = 'error'; }
+        }
+        unset($item);
         $mediaToReview = array_values(array_filter($mediaItems, static fn ($row) =>
             in_array($row['status'] ?? '', array('pending','needs_review','legacy_missing','error'), true)
         ));
         $selected = isset($_GET['daa_media']) ? absint($_GET['daa_media']) : 0;
-        $found = array_sum(array_map(static fn($row) => (int) ($row['count'] ?? 0), $rows));
-        $affected = count(array_filter($rows, static fn($row) => !empty($row['count'])));
+        $found = $job ? (int) $job['found'] : array_sum(array_map(static fn($row) => (int) ($row['count'] ?? 0), $rows));
+        $affected = $job ? (int) $job['affected'] : count(array_filter($rows, static fn($row) => !empty($row['count'])));
         ?>
         <div class="wrap daa-wrap">
             <header class="daa-hero">
@@ -123,15 +181,23 @@ final class DAA_Admin
             </header>
             <?php if (isset($_GET['daa_notice']) && $_GET['daa_notice'] === 'scanned') : ?>
                 <div class="notice notice-success"><p>Analyse terminée. Résultats actualisés.</p></div>
+            <?php elseif (isset($_GET['daa_notice']) && $_GET['daa_notice'] === 'paused') : ?>
+                <div class="notice notice-warning"><p>Analyse en pause. Les lots déjà enregistrés restent disponibles. Vous pouvez reprendre après la fin d’une autre requête éventuelle.</p></div>
             <?php endif; ?>
             <div class="daa-caution" role="note">
                 <strong>Ce n’est pas un audit RGAA/WCAG.</strong>
                 Les vérifications portent sur du contenu enregistré et quelques paramètres de constructeurs.
-                Les couleurs calculées, contrastes réels, interactions clavier, lecteurs d’écran, scripts et rendu public nécessitent des tests distincts.
+                Le diagnostic enregistré et le diagnostic du rendu sont distincts. Ouvrez « Auditer le rendu » pour contrôler le DOM, les contrastes sur fonds unis et suivre le clavier ; vérifiez manuellement les autres états et les aides techniques.
             </div>
+            <section class="daa-panel">
+                <h2>Auditer la page réellement affichée</h2>
+                <p>Ouvrez une page publique et choisissez « Auditer ce rendu » dans la barre d’administration, ou utilisez le lien dans les résultats ci-dessous. Le navigateur mesure les contrastes simples, repère les éléments concernés et propose un parcours clavier et des vérifications humaines.</p>
+                <a class="button button-secondary" href="<?php echo esc_url(DAA_Render::url(home_url('/'))); ?>" target="_blank" rel="noopener noreferrer">Auditer l’accueil (nouvel onglet)</a>
+            </section>
             <section class="daa-panel daa-first">
                 <div><h2>Analyser les contenus publiés</h2>
-                    <p>Examine jusqu’à 100 pages ou articles récents, ainsi que 100 images récentes de la médiathèque. Si un contenu pose problème, l’analyse continue avec les autres.</p>
+                    <p>Parcourt les contenus publics publiés et les images de la médiathèque par petits lots, du plus récent au plus ancien. L’analyse peut être reprise après avoir quitté cette page.</p>
+                    <p class="daa-meta">Les résultats de chaque lot restent consultables pendant sept jours au maximum. Les nouveaux contenus ajoutés après le début du parcours seront examinés lors d’une nouvelle analyse.</p>
                     <?php if (!empty($last['scanned_at'])) : ?>
                         <p class="daa-meta">Dernière analyse :
                         <?php echo esc_html(wp_date(get_option('date_format') . ' ' . get_option('time_format'),
@@ -141,19 +207,33 @@ final class DAA_Admin
                 <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                     <input type="hidden" name="action" value="daa_scan">
                     <?php wp_nonce_field('daa_scan'); ?>
-                    <?php submit_button('Analyser maintenant', 'primary', 'submit', false); ?>
+                    <?php submit_button($job && !$summary['done'] ? 'Reprendre l’analyse' : 'Analyser maintenant', 'primary', 'submit', false); ?>
                 </form>
             </section>
             <?php if (!empty($last['scanned_at'])) : ?>
                 <section class="daa-panel" aria-label="Progression de l’analyse">
-                    <h2>Analyse terminée : 100 %</h2>
-                    <progress max="100" value="100" aria-label="Progression de cette analyse">100 %</progress>
+                    <h2><?php echo $job && !$summary['done'] ? 'Progression de l’analyse' : 'Analyse terminée : 100 %'; ?></h2>
+                    <?php if ($job) : ?>
+                        <div id="daa-scan-state" data-run="<?php echo esc_attr($job['id']); ?>"
+                            data-auto="<?php echo !$summary['done'] && isset($_GET['daa_continue']) && $_GET['daa_continue'] === '1' ? '1' : '0'; ?>"
+                            data-done="<?php echo $summary['done'] ? '1' : '0'; ?>"
+                            data-nonce="<?php echo esc_attr(wp_create_nonce('daa_scan_step')); ?>"
+                            data-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>"
+                            data-return="<?php echo esc_url(admin_url('admin.php?page=dendrila-accessibility-assistant')); ?>">
+                            <progress id="daa-scan-progress" max="100" <?php if ($summary['progress'] !== null) : ?>value="<?php echo esc_attr((string) $summary['progress']); ?>"<?php endif; ?> aria-label="Progression estimée du parcours"></progress>
+                            <p id="daa-scan-message" role="status" aria-live="polite"><?php echo esc_html($summary['error'] ?: $summary['message']); ?></p>
+                            <button type="button" class="button" id="daa-scan-pause" hidden>Mettre en pause après ce lot</button>
+                            <p class="daa-meta">Estimation du nombre d’éléments au démarrage ; les compteurs évoluent à chaque lot. Sans JavaScript, utilisez « Reprendre l’analyse » pour traiter le lot suivant.</p>
+                        </div>
+                    <?php else : ?>
+                        <progress max="100" value="100" aria-label="Progression de cette analyse">100 %</progress>
+                    <?php endif; ?>
                     <p class="daa-meta">100 % signifie que le travail prévu est fini, même si certaines pages n’ont pas pu être vérifiées. Ce n’est pas le pourcentage de pages accessibles.</p>
                     <p><strong><?php echo esc_html((string) max(0, $checked - $failed)); ?></strong> contenu(s) examiné(s) sans erreur bloquante,
                         <strong><?php echo esc_html((string) $failed); ?></strong> échec(s),
                         <strong><?php echo esc_html((string) $incomplete); ?></strong> analyse(s) partielle(s).
-                        <?php if (!empty($last['partial'])) : ?>
-                            D’autres contenus existent en dehors de cette analyse limitée à 100.
+                        <?php if (!$job && !empty($last['partial'])) : ?>
+                            L’ancien rapport était limité aux 100 contenus les plus récents.
                         <?php endif; ?>
                     </p>
                     <?php if (!empty($last['scan_error'])) : ?>
@@ -165,12 +245,15 @@ final class DAA_Admin
                     <div><strong><?php echo esc_html((string) $affected); ?></strong><span>Contenus avec observations</span></div>
                     <div><strong><?php echo esc_html((string) $found); ?></strong><span>Observations (pas un score RGAA)</span></div>
                 </div>
-                <?php if (!empty($last['partial'])) : ?>
-                    <p class="daa-caution" role="status">Inventaire partiel : seuls les 100 contenus publiés les plus récents ont été parcourus.</p>
+                <?php if (!$job && !empty($last['partial'])) : ?>
+                    <p class="daa-caution" role="status">Ancien inventaire partiel : seuls les 100 contenus publiés les plus récents ont été parcourus.</p>
                 <?php endif; ?>
-                <section class="daa-panel"><h2>Résultats par contenu</h2>
-                    <?php if (!$rows) : ?>
-                        <p>Aucun contenu public trouvé dans le périmètre.</p>
+                <section class="daa-panel" id="daa-posts"><h2>Résultats par contenu</h2>
+                    <?php self::report_nav($last, 'posts', (int) ($media['report_page'] ?? 1)); ?>
+                    <?php if (!empty($last['report_missing'])) : ?>
+                        <p role="status">Ce lot n’est plus disponible dans le cache. Relancez une analyse pour le retrouver.</p>
+                    <?php elseif (!$rows) : ?>
+                        <p><?php echo $job && !$summary['done'] ? 'Aucun lot de contenus disponible pour le moment.' : 'Aucun contenu public trouvé dans le périmètre.'; ?></p>
                     <?php else : ?>
                         <div class="daa-results">
                         <?php foreach ($rows as $row) : ?>
@@ -183,10 +266,21 @@ final class DAA_Admin
                                         $builders = array();
                                         if (!empty($row['builders']['elementor'])) { $builders[] = 'Elementor'; }
                                         if (!empty($row['builders']['divi'])) { $builders[] = 'Divi'; }
+                                        if (!empty($row['builders']['gutenberg']) && empty($row['builders']['divi'])) { $builders[] = 'Gutenberg'; }
                                         echo esc_html($builders ? implode(' + ', $builders) : 'WordPress');
                                         ?>
                                     </p>
-                                </div><a class="button button-secondary" href="<?php echo esc_url(get_edit_post_link($id, '')); ?>">Ouvrir pour corriger</a></div>
+                                </div><div class="daa-result-actions">
+                                    <?php if (current_user_can('edit_post', $id)) : ?>
+                                        <a class="button button-secondary" href="<?php echo esc_url(get_edit_post_link($id, '')); ?>">Ouvrir pour corriger</a>
+                                    <?php endif; ?>
+                                    <?php $builder = DAA_Editor::builder_link($id, $row['builders'] ?? array()); if ($builder) : ?>
+                                        <a class="button" href="<?php echo esc_url($builder['url']); ?>"><?php echo esc_html($builder['label']); ?></a>
+                                    <?php endif; ?>
+                                    <?php $render = get_post_status($id) === 'publish' && !post_password_required($id) ? DAA_Render::url((string) get_permalink($id)) : ''; if ($render) : ?>
+                                        <a class="button" href="<?php echo esc_url($render); ?>" target="_blank" rel="noopener noreferrer">Auditer le rendu (nouvel onglet)</a>
+                                    <?php endif; ?>
+                                </div></div>
                                 <?php if (empty($row['issues'])) : ?>
                                     <?php if (!empty($row['incomplete'])) : ?>
                                     <p class="daa-note" role="status">Analyse incomplète : certains contenus ou réglages du constructeur n’ont pas pu être lus.</p>
@@ -205,26 +299,30 @@ final class DAA_Admin
                         <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
+                    <?php self::report_nav($last, 'posts', (int) ($media['report_page'] ?? 1)); ?>
                 </section>
             <?php else : ?>
                 <section class="daa-panel"><h2>Premier diagnostic</h2>
                     <p>Aucune analyse globale réalisée. Cliquez sur « Analyser maintenant » pour obtenir des pistes de correction, ou ouvrez un contenu dans l’éditeur pour voir son diagnostic local.</p>
                 </section>
             <?php endif; ?>
-            <?php if ($selected > 0) { DAA_Media::editor($selected); } ?>
+            <?php if ($selected > 0) { DAA_Media::editor($selected, (int) ($media['report_page'] ?? 1), (int) ($last['report_page'] ?? 1)); } ?>
             <section class="daa-panel" id="daa-media">
                 <h2>Médiathèque : images à compléter</h2>
                 <p>Les nouvelles images sont mises « à compléter » après leur import. Pour finir, indiquez si l’image apporte une information ou sert seulement à décorer. Les anciennes images continuent de fonctionner, même sans texte alternatif.</p>
                 <?php if (!empty($media['scanned_at'])) : ?>
-                    <p><strong>Analyse des images terminée : 100 %</strong> — <?php echo esc_html((string) ($media['scanned'] ?? 0)); ?> images examinées,
-                        <?php echo esc_html((string) count($mediaToReview)); ?> à revoir dans cet échantillon.
-                        <?php if (!empty($media['partial'])) : ?>La médiathèque contient d’autres images hors de cet examen limité aux 100 plus récentes.<?php endif; ?>
+                    <p><strong><?php echo $job && !$summary['done'] ? 'Inventaire des images en cours' : 'Inventaire des images terminé'; ?></strong> — <?php echo esc_html((string) ($job ? $job['images'] : ($media['scanned'] ?? 0))); ?> images examinées,
+                        <?php echo esc_html((string) count($mediaToReview)); ?> à revoir dans ce lot.
+                        <?php if (!$job && !empty($media['partial'])) : ?>L’ancien rapport était limité aux 100 plus récentes.<?php endif; ?>
+                        <?php if ($job && !empty($job['media_errors'])) : ?><?php echo esc_html((string) $job['media_errors']); ?> image(s) non lisible(s).<?php endif; ?>
                     </p>
-                    <progress max="100" value="100" aria-label="Analyse de la médiathèque terminée">100 %</progress>
-                    <?php if (!empty($media['scan_error'])) : ?>
+                    <?php self::report_nav($media, 'media', (int) ($last['report_page'] ?? 1)); ?>
+                    <?php if (!empty($media['report_missing'])) : ?>
+                        <p role="status">Ce lot n’est plus disponible dans le cache. Relancez une analyse.</p>
+                    <?php elseif (!empty($media['scan_error'])) : ?>
                         <p class="daa-caution" role="alert">La liste des images n’a pas pu être chargée. Relancez l’analyse ultérieurement.</p>
                     <?php elseif (!$mediaToReview) : ?>
-                        <p>Aucune image à compléter dans les 100 plus récentes examinées. Cela ne couvre pas nécessairement toute la médiathèque.</p>
+                        <p><?php echo $job && !$summary['done'] && empty($mediaItems) ? 'Aucun lot de médias disponible pour le moment.' : 'Aucune image à compléter dans ce lot.'; ?></p>
                     <?php else : ?>
                         <div class="daa-media-list">
                         <?php foreach ($mediaToReview as $item) : ?>
@@ -237,12 +335,15 @@ final class DAA_Admin
                                 <a class="button" href="<?php echo esc_url(add_query_arg(array(
                                     'page' => 'dendrila-accessibility-assistant',
                                     'daa_media' => (int) $item['id'],
+                                    'daa_media_page' => (int) ($media['report_page'] ?? 1),
+                                    'daa_post_page' => (int) ($last['report_page'] ?? 1),
                                 ), admin_url('admin.php')) . '#daa-media-editor'); ?>">Compléter cette image</a>
                                 <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
+                    <?php self::report_nav($media, 'media', (int) ($last['report_page'] ?? 1)); ?>
                 <?php else : ?>
                     <p>Lancez une analyse pour obtenir la liste des images à compléter.</p>
                 <?php endif; ?>

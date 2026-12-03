@@ -14,8 +14,13 @@
 - [ ] Vérifier chaque fonction annoncée sur des pages réelles, au clavier, sur mobile et avec un lecteur d'écran.
 - [ ] Tester les interactions avec l'hébergement, le cache, les constructeurs de pages et leurs versions ciblées.
 - [ ] Auditer les permissions, les nonces, le stockage et les protections contre les abus.
-- [ ] Exécuter WordPress Plugin Check et les contrôles éditoriaux du répertoire.
+- [x] Intégrer WordPress Plugin Check à une CI indépendante des ZIP de test, sans effacer les problèmes de métadonnées.
+- [ ] Obtenir un résultat Plugin Check acceptable pour la publication dans le répertoire WordPress.org.
 - [ ] Revoir `readme.txt` (section principale `Description`) pour rendre visibles les fonctionnalités effectivement disponibles avant chaque nouvelle version.
 - [ ] Préparer la procédure de support, de correction et de déploiement de sécurité.
 
 **Un dépôt GitHub public ne signifie ni plugin référencé sur WordPress.org, ni version stable, ni compatibilité garantie.**
+
+## Pilote local et confidentialité
+
+Le navigateur est lancé sur une page explicitement autorisée par une capacité administrateur et un nonce. Aucun envoi de rapport, collecte de saisie, service externe, serveur d'audit ou hébergement HDS n'est nécessaire. L'export est local. Le workflow de pilote doit utiliser une instance WordPress éphémère, des comptes et contenus entièrement fictifs, et produire le ZIP après tests. La fiche anglaise n'atteste pas d'une version stable ; ne pas inventer Tested up to. Les tests de licences Elementor Pro et Divi restent distincts.

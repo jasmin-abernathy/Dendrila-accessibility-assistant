@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Le ZIP alpha sert aux essais WordPress. Il exige les tests PHP,
+# mais pas la conformité administrative WordPress.org (vérifiée séparément
+# par plugin-check.yml avant toute publication dans le répertoire).
 jobs:
   zip:
     runs-on: ubuntu-latest
@@ -19,6 +22,9 @@ jobs:
           find . -name '*.php' -print0 | xargs -0 -n1 php -l
           php tests/smoke.php
           php tests/media.php
+          php tests/job.php
+          for script in assets/*.js; do node --check "$script"; done
+          node tests/render-unit.cjs
       - name: Préparer le ZIP
         run: |
           mkdir -p dist/dendrila-accessibility-assistant
