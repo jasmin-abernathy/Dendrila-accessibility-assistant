@@ -55,3 +55,6 @@ Un résultat « 100 % » décrit uniquement la fin des contrôles programmés. I
 - Consulter les lots précédents/suivants de contenus et d'images, corriger une image du dernier lot et vérifier son retrait de la liste sans relancer l'analyse. Simuler l'expiration du cache et vérifier le message explicite.
 - Vérifier le bouton de validation dans les interfaces natives de média, la conservation de la position de navigation et l'absence de blocage des imports.
 - Tester sur mobile et au clavier : progression annoncée, pause, reprise, navigation par lots et états d'erreur. Non testé sur pilote à ce jour.
+
+- Tester l'export Divi 4 anonymisé reproduisant les attributs de plus de 1200 octets et les variantes encodées en %22 ; contrôler les doublons desktop et téléphone/tablette.
+- Créer une composition synchronisée Gutenberg publique, l'imbriquer dans une autre, vérifier le repérage par ID et les limites sur les références privées ou invalides. Vérifier les surcharges et le rendu public séparément.

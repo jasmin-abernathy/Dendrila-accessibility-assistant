@@ -193,7 +193,9 @@ final class DAA_Builders
                     } else { $partial = true; }
                     foreach (array('content_tablet','content_phone') as $key) {
                         $variant = $attrs[$key] ?? null;
-                        if (!is_string($variant) || isset($seen[hash('sha256', $variant)])) { continue; }
+                        if (!is_string($variant)) { continue; }
+                        $variant = self::decode_legacy_html($variant);
+                        if (isset($seen[hash('sha256', $variant)])) { continue; }
                         $seen[hash('sha256', $variant)] = true;
                         self::fragment($variant, $source . ' · ' . $key, $issues, $notes, $partial);
                     }
@@ -253,6 +255,23 @@ final class DAA_Builders
         }
         return array('detected' => $detected, 'issues' => array_slice($issues, 0, 60),
             'notes' => array_slice($notes, 0, 12), 'partial' => $partial);
+    }
+
+    /** Actual Divi export: responsive HTML serializes attribute delimiters as %22. */
+    private static function decode_legacy_html(string $html): string
+    {
+        if (!str_contains($html, '%22')) { return $html; }
+        // Decode only the delimiters of attributes inside opening tags; leave URL escapes alone.
+        return preg_replace_callback('~<[a-z][^<>]*>~i', static function (array $tag): string {
+            return preg_replace_callback('~(\b[a-z_:][a-z0-9_.:-]*\s*=\s*)%22(.*?)%22(?=\s|/?>)~is',
+                static fn(array $attr): string => $attr[1] . '"' . $attr[2] . '"', $tag[0]) ?? $tag[0];
+        }, $html) ?? $html;
+    }
+
+    /** Remove builder tokens, not their bodies, before the general stored-HTML pass. */
+    public static function legacy_html(string $content): ?string
+    {
+        return preg_replace('~(?<!\[)\[/?et_pb_[a-z0-9_]+\b(?:"[^"]*"|\'[^\']*\'|[^\]"\'])*\]~i', '', $content);
     }
 
     private static function blank($value): bool

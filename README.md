@@ -24,6 +24,8 @@ Le panneau d'édition permet de déplier les observations supplémentaires jusqu
 
 Le parcours avance pendant que le tableau de bord reste ouvert ; le bouton de pause arrête le prochain lot. Fermer la page conserve le dernier lot enregistré. Sans JavaScript, le bouton Reprendre traite le lot suivant. Les nouvelles publications créées pendant le passage ne sont pas incluses ; un cache externe peut expirer avant sept jours. Aucun calcul de conformité.
 
+Le scanner résout aussi les compositions Gutenberg synchronisées publiques, y compris les références imbriquées, dans des limites explicites. Les cycles, références privées/absentes et blocs dynamiques sont signalés. Les variantes Divi 4 encodées comme dans l'export réel d'août sont décodées en mémoire ; les observations du HTML desktop ne sont pas comptées deux fois.
+
 ## Installer sur un WordPress de test
 
 WordPress 6.5+ et PHP 8.1+ (extension DOM/XML requise pour l'analyse HTML).

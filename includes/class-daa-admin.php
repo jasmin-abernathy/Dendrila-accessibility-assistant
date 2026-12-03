@@ -250,6 +250,7 @@ final class DAA_Admin
                                         $builders = array();
                                         if (!empty($row['builders']['elementor'])) { $builders[] = 'Elementor'; }
                                         if (!empty($row['builders']['divi'])) { $builders[] = 'Divi'; }
+                                        if (!empty($row['builders']['gutenberg']) && empty($row['builders']['divi'])) { $builders[] = 'Gutenberg'; }
                                         echo esc_html($builders ? implode(' + ', $builders) : 'WordPress');
                                         ?>
                                     </p>

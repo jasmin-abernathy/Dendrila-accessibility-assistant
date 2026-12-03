@@ -23,6 +23,8 @@ La première version détecte certains attributs alt absents, textes alternatifs
 
 Le panneau d’édition affiche toutes les observations conservées dans une liste dépliable. Le bilan média est actualisé après validation guidée ; les limites et références ARIA non résolues sont signalées.
 
+Gutenberg : lecture des compositions synchronisées publiques et imbriquées, avec signalement des cycles, références non publiques et blocs dynamiques. Les variantes responsives Divi 4 encodées sont analysées sans réécriture, et les observations desktop redondantes sont dédupliquées.
+
 == Installation ==
 
 Installer le ZIP produit par le workflow manuel GitHub Actions sur un WordPress de test. Ouvrir Accessibilité dans l'administration, puis analyser les contenus ou consulter le panneau d'un article.

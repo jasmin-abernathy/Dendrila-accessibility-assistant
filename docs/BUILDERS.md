@@ -23,8 +23,12 @@ Les constructeurs sont lus, jamais réécrits. Aucun shortcode ni rendu dynamiqu
 - Les conteneurs sont parcourus ; les autres modules natifs (dont Image, Bouton et Contact) restent à valider avec des fixtures réelles. Un namespace seul ne prouve pas une compatibilité.
 - Limites d'analyse explicites, aucune réécriture.
 
+## Gutenberg
+
+Les compositions synchronisées publiques (core/block, ref) sont lues en profondeur, une fois par référence et dans des limites explicites. Les cycles, références manquantes ou non publiques et blocs dynamiques sont signalés ; aucun rendu de bloc ni shortcode n'est exécuté. Les problèmes du HTML stocké dans une composition sont localisés par son ID.
+
 ## Origine et tests
 
-Les fixtures de tests/smoke.php sont synthétiques et anonymisées, reconstituées d'après les structures documentées lors des échanges d'août 2026 et le code Dendrila Privacy. Les exports originaux n'ont pas été relus lors de ce lot. Les tests isolés ne prouvent pas la compatibilité des versions réelles.
+L'archive originale export divi.zip du 19 août 2026 a été relue : export Divi 4, clé data, 9 ouvertures de modules dont 3 Texte et 1 Menu ; variantes tablette/téléphone identiques et guillemets d'attributs HTML encodés en %22. Une sonde PHP a reconnu les 9 ouvertures sans erreur. Les tests publics reprennent cette forme avec données fictives, attributs longs et variantes encodées ; ils n'incluent aucun contenu de l'archive. Le JSON Elementor original n'a pas été retrouvé : fixtures historiques synthétiques issues des échanges et de Dendrila Privacy. Les tests isolés ne prouvent pas la compatibilité des versions réelles.
 
 Tester sur un pilote avec exports avant/après, WordPress, Gutenberg, Elementor/Pro, Divi 4/5, clavier et lecteur d'écran ; comparer le DOM public aux observations. Ne pas modifier le contenu ou la mise en page. Les médias existants restent utilisables ; une image décorative peut avoir une alternative vide.

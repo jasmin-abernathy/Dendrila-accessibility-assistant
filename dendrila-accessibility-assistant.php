@@ -19,6 +19,7 @@ define('DAA_DIR', plugin_dir_path(__FILE__));
 
 require_once DAA_DIR . 'includes/class-daa-analyzer.php';
 require_once DAA_DIR . 'includes/class-daa-builders.php';
+require_once DAA_DIR . 'includes/class-daa-blocks.php';
 require_once DAA_DIR . 'includes/class-daa-inventory.php';
 require_once DAA_DIR . 'includes/class-daa-scanner.php';
 require_once DAA_DIR . 'includes/class-daa-media.php';

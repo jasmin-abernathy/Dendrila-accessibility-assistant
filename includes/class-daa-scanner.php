@@ -15,59 +15,71 @@ final class DAA_Scanner
         }
         $content = $post->post_content;
         $notes = array();
-        $issues = array();
 
-        // Embedded HTML only: Gutenberg shortcode and render-time dynamic blocks are
-        // not interpreted as full pages. This may miss builder/theme generated markup.
-        $html = DAA_Analyzer::analyze($content);
-        if (in_array($html['status'], array('ok', 'limited'), true)) {
-            // Conserver les observations trouvées même si la limite d'affichage
-            // est atteinte ; signaler séparément la couverture incomplète.
-            $issues = $html['issues'];
-            if ($html['status'] === 'limited') {
-                $notes[] = 'Contenu WordPress : trop d’observations pour tout afficher. Le résultat est incomplet ; corrigez puis relancez l’analyse.';
-            }
-        } else {
+        // Divi shortcode attributes may contain responsive HTML; they are not rendered nodes.
+        // Strip tokens for the general fragment pass, retaining desktop bodies and free HTML.
+        $legacy = (bool) preg_match('/\[et_pb_[a-z0-9_]+\b/i', $content);
+        $fragment = $legacy && strlen($content) <= 1500000 ? DAA_Builders::legacy_html($content) : $content;
+        $html = $fragment === null ? array('status' => 'unreadable', 'issues' => array()) : DAA_Analyzer::analyze($fragment);
+        if ($html['status'] === 'limited') {
+            $notes[] = 'Contenu WordPress : trop d’observations pour tout afficher. Le résultat est incomplet ; corrigez puis relancez l’analyse.';
+        } elseif ($html['status'] !== 'ok') {
             $notes[] = 'Contenu WordPress : une partie du texte n’a pas pu être examinée. Aucun verdict possible.';
         }
-        // Isolate builder failures: keep already collected HTML observations.
+
+        // Isolate failures: never discard findings already collected by another adapter.
         try {
             $elementor = DAA_Builders::elementor($id);
         } catch (Throwable $error) {
             $elementor = array('detected' => true, 'issues' => array(), 'notes' => array('Elementor : lecture impossible, vérification manuelle nécessaire.'), 'partial' => true);
-        }
-        if ($elementor['detected']) {
-            foreach ($elementor['issues'] as $issue) {
-                if (count($issues) >= 100) { break; }
-                $issues[] = $issue;
-            }
-            $notes = array_merge($notes, $elementor['notes']);
         }
         try {
             $divi = DAA_Builders::divi($content);
         } catch (Throwable $error) {
             $divi = array('detected' => true, 'issues' => array(), 'notes' => array('Divi : lecture impossible, vérification manuelle nécessaire.'), 'partial' => true);
         }
-        if ($divi['detected']) {
-            foreach ($divi['issues'] as $issue) {
-                if (count($issues) >= 100) { break; }
-                $issues[] = $issue;
-            }
-            $notes = array_merge($notes, $divi['notes']);
+        try {
+            $blocks = DAA_Blocks::analyze($id, $content);
+        } catch (Throwable $error) {
+            $blocks = array('detected' => true, 'issues' => array(), 'notes' => array('Gutenberg : lecture des blocs synchronisés impossible.'), 'partial' => true);
         }
-        if (!$elementor['detected'] && !$divi['detected']) {
+        $rawIssues = $html['issues'];
+        if ($legacy && $divi['detected']) {
+            // The desktop HTML of recognized modules is inspected twice. Keep the more
+            // precise module location while preserving extra cross-module heading observations.
+            $duplicates = array();
+            $key = static fn(array $issue): string => hash('sha256', ($issue['rule'] ?? '') . "\0" . ($issue['detail'] ?? ''));
+            foreach ($divi['issues'] as $issue) {
+                $source = (string) ($issue['source'] ?? '');
+                if (str_starts_with($source, 'Divi 4 · ') && !str_contains($source, ' · content_')
+                    && !str_starts_with((string) ($issue['rule'] ?? ''), 'divi_')) {
+                    $k = $key($issue);
+                    $duplicates[$k] = ($duplicates[$k] ?? 0) + 1;
+                }
+            }
+            $rawIssues = array_values(array_filter($rawIssues, static function (array $issue) use (&$duplicates, $key): bool {
+                $k = $key($issue);
+                if (!empty($duplicates[$k])) { --$duplicates[$k]; return false; }
+                return true;
+            }));
+        }
+        $issues = array_merge($rawIssues, $elementor['issues'], $divi['issues'], $blocks['issues']);
+        foreach (array($elementor, $divi, $blocks) as $adapter) {
+            if ($adapter['detected'] || !empty($adapter['partial'])) { $notes = array_merge($notes, $adapter['notes']); }
+        }
+        if (!$elementor['detected'] && !$divi['detected'] && !$blocks['detected']) {
             $notes[] = 'Contenu stocké examiné ; le thème, le rendu public et les composants dynamiques ne sont pas couverts.';
         }
-        $capped = count($html['issues']) + count($elementor['issues']) + count($divi['issues']) > 100;
+        $capped = count($issues) > 100;
         if ($capped) {
             array_unshift($notes, 'Observations cumulées limitées à 100 : corrigez puis relancez le diagnostic.');
         }
         return array(
             'status' => $html['status'],
-            'incomplete' => $capped || $html['status'] !== 'ok' || !empty($elementor['partial']) || !empty($divi['partial']),
+            'incomplete' => $capped || $html['status'] !== 'ok' || !empty($elementor['partial']) || !empty($divi['partial']) || !empty($blocks['partial']),
             'issues' => array_slice($issues, 0, 100),
             'notes' => array_slice($notes, 0, 12),
-            'builders' => array('elementor' => $elementor['detected'], 'divi' => $divi['detected']),
+            'builders' => array('elementor' => $elementor['detected'], 'divi' => $divi['detected'], 'gutenberg' => $blocks['detected']),
         );
     }
 

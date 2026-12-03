@@ -37,12 +37,14 @@ function get_posts($args) { return array_slice(array_keys($GLOBALS['posts']), 0,
 function get_the_title($id) { return 'Article ' . $id; }
 function get_post_mime_type_placeholder() { return ''; }
 function parse_blocks($content) {
+    if (isset($GLOBALS['blocks_by_content'][$content])) { return $GLOBALS['blocks_by_content'][$content]; }
     if (isset($GLOBALS['blocks_fixture'])) { return $GLOBALS['blocks_fixture']; }
     if ($content === 'Un bloc Gutenberg') { return array(array('blockName' => 'divi/contact-form', 'innerBlocks' => array())); }
     return array();
 }
 require dirname(__DIR__) . '/includes/class-daa-analyzer.php';
 require dirname(__DIR__) . '/includes/class-daa-builders.php';
+require dirname(__DIR__) . '/includes/class-daa-blocks.php';
 require dirname(__DIR__) . '/includes/class-daa-inventory.php';
 require dirname(__DIR__) . '/includes/class-daa-scanner.php';
 
@@ -164,4 +166,40 @@ verify($eMore['partial'], 'comportements dynamiques non couverts');
 unset($GLOBALS['meta'][105]);
 $labels = DAA_Analyzer::analyze('<label for="blank"></label><input id="blank"><input aria-labelledby="absent"><span id="okname">Nom</span><input aria-labelledby="okname">');
 verify(count(array_filter($labels['issues'], static fn($i) => $i['rule'] === 'field_label')) === 2, 'labels vides et références ARIA inexistantes signalés');
+// Real August Divi 4 export: long attributes and %22-encoded responsive attribute delimiters.
+$variant = '<img src=%22tablet.jpg%22 alt=%22tablet.jpg%22><img src=%22decor.jpg%22 alt=%22%22>';
+$actualShape = '[et_pb_section][et_pb_row][et_pb_column][et_pb_text custom_css="' . str_repeat('x', 1400)
+    . '" content_tablet="' . $variant . '" content_phone="' . $variant . '"]<img src="desktop.jpg">[/et_pb_text][/et_pb_column][/et_pb_row][/et_pb_section]';
+$GLOBALS['posts'][106] = (object) array('ID' => 106, 'post_content' => $actualShape);
+$realShapeAudit = DAA_Scanner::post(106);
+$actualRules = array_column($realShapeAudit['issues'], 'rule');
+verify(count(array_filter($actualRules, static fn($rule) => $rule === 'img_alt')) === 1,
+    'HTML desktop analysé une seule fois ; attribut vide décoratif encodé accepté');
+verify(count(array_filter($actualRules, static fn($rule) => $rule === 'img_filename')) === 1,
+    'guillemets Divi décodés et tablette/téléphone identiques dédupliqués');
+verify(!str_contains((string) DAA_Builders::legacy_html($actualShape), 'content_tablet'), 'attributs de shortcode exclus du DOM brut');
+unset($GLOBALS['posts'][106]);
+
+// Gutenberg synced references: nested published blocks, cycles, and private patterns.
+$main = '<!-- wp:block {"ref":200} /--><!-- wp:block {"ref":202} /-->';
+$publicA = '<!-- wp:block {"ref":201} /--><img src="public.jpg">';
+$publicB = '<!-- wp:block {"ref":200} /--><button></button>';
+$private = '<img src="private-never-read.jpg">';
+$GLOBALS['posts'][107] = (object) array('ID'=>107,'post_content'=>$main);
+$GLOBALS['posts'][200] = (object) array('ID'=>200,'post_type'=>'wp_block','post_status'=>'publish','post_content'=>$publicA);
+$GLOBALS['posts'][201] = (object) array('ID'=>201,'post_type'=>'wp_block','post_status'=>'publish','post_content'=>$publicB);
+$GLOBALS['posts'][202] = (object) array('ID'=>202,'post_type'=>'wp_block','post_status'=>'private','post_content'=>$private);
+$GLOBALS['blocks_by_content'] = array(
+    $main=>array(array('blockName'=>'core/block','attrs'=>array('ref'=>200),'innerBlocks'=>array()),
+        array('blockName'=>'core/block','attrs'=>array('ref'=>202),'innerBlocks'=>array())),
+    $publicA=>array(array('blockName'=>'core/block','attrs'=>array('ref'=>201),'innerBlocks'=>array())),
+    $publicB=>array(array('blockName'=>'core/block','attrs'=>array('ref'=>200),'innerBlocks'=>array())),
+);
+$g = DAA_Scanner::post(107);
+verify($g['builders']['gutenberg'] && $g['incomplete'], 'compositions imbriquées et cycle signalés');
+verify(count(array_filter($g['issues'], static fn($issue) => $issue['rule'] === 'img_alt')) === 1,
+    'seule la composition publique est analysée');
+verify(in_array('control_name', array_column($g['issues'],'rule'), true), 'composition imbriquée analysée');
+verify(!str_contains(json_encode($g), 'private-never-read'), 'aucune lecture du contenu privé dans le rapport');
+unset($GLOBALS['blocks_by_content'], $GLOBALS['posts'][107], $GLOBALS['posts'][200], $GLOBALS['posts'][201], $GLOBALS['posts'][202]);
 echo "Dendrila Accessibility Assistant : contrats OK\n";
