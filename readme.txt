@@ -19,6 +19,7 @@ Dendrila Accessibility Assistant is an experimental, read-only editorial accessi
 * Review image alt text, captions and descriptions. Explicitly confirm an informative or decorative default role in supported media interfaces after saving the native alternative; existing media and imports are not blocked. An image's role depends on its use.
 * Open an authenticated, explicit browser audit of the rendered page. Review images, headings, links, controls, labels, ARIA references, landmarks, frames, tables, media, simple computed text contrast, small targets and narrow-screen overflow. Locate findings on the page and rerun after changes.
 * Observe actual keyboard focus transitions during a guided pass. Complete the manual checklist for keyboard operation, assistive technology, zoom, complex contrast and dynamic behavior. Findings link to relevant WCAG 2.2 and RGAA 4.1.2 test families.
+* Optionally enable a compact eye button on public pages in Accessibility settings. Visitors can switch to a reversible reading style with clearer text, strong contrast on supported content surfaces, underlined text links, visible focus and reduced motion. The preference is stored in their browser, not sent to a server. Administrators choose the lower left or right position; off by default. This is a supplementary reading aid, not a substitute for correcting accessibility issues.
 * Export the browser report locally as JSON. No external service, telemetry, automatic transmission, remote audit server or automatic content changes are required.
 
 The interface is currently in French. This is an alpha intended for isolated test installations. Browser findings are heuristic and depend on the viewport, login state and visible page state. Complex backgrounds, iframes, shadow roots and interaction states require additional checks. No global compliance score is provided.
@@ -42,6 +43,9 @@ No. Only explicit media review actions modify accessibility metadata; the assist
 No. Stored checks run locally on WordPress. Rendered checks and exports run in the current administrator's browser.
 
 == Changelog ==
+
+= 0.2.0-alpha =
+* Optional public reading mode and eye button; safer read-only query handling and nonce-protected scan continuation.
 
 = 0.1.0-alpha =
 * Read-only stored-content and builder diagnostics; resumable scan and image review.

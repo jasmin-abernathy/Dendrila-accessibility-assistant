@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Dendrila Accessibility Assistant
- * Description: Diagnostics éditoriaux d'accessibilité dans WordPress, Elementor et Divi, avec corrections guidées et sans modification automatique.
- * Version: 0.1.0-alpha
+ * Description: Diagnostics éditoriaux d'accessibilité dans WordPress, Elementor et Divi, avec corrections guidées et mode de lecture facultatif, sans réécriture des contenus.
+ * Version: 0.2.0-alpha
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Author: Le Potager du Web
@@ -13,7 +13,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('DAA_VERSION', '0.1.0-alpha');
+define('DAA_VERSION', '0.2.0-alpha');
 define('DAA_FILE', __FILE__);
 define('DAA_DIR', plugin_dir_path(__FILE__));
 
@@ -28,6 +28,7 @@ require_once DAA_DIR . 'includes/class-daa-job.php';
 require_once DAA_DIR . 'includes/class-daa-render.php';
 require_once DAA_DIR . 'includes/class-daa-editor.php';
 require_once DAA_DIR . 'includes/class-daa-admin.php';
+require_once DAA_DIR . 'includes/class-daa-visitor.php';
 
 add_action('admin_menu', array('DAA_Admin', 'menu'));
 add_action('admin_post_daa_scan', array('DAA_Admin', 'scan'));
@@ -37,3 +38,4 @@ add_action('admin_enqueue_scripts', array('DAA_Admin', 'assets'));
 DAA_Media::boot();
 DAA_Render::boot();
 DAA_Editor::boot();
+DAA_Visitor::boot();

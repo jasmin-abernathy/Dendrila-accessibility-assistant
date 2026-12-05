@@ -11,6 +11,7 @@
 - [x] Validation explicite du rôle média depuis les champs natifs compatibles ; imports et anciens médias préservés.
 - [x] Audit navigateur local du DOM affiché, contrastes simples, risques de reflow et de petites cibles ; localisation et filtrage ; export JSON.
 - [x] Observation réelle de la navigation Tab/Maj+Tab, indices de focus et checklist humaine avec repères.
+- [x] Mode de lecture public facultatif : œil, choix de côté, styles réversibles, préférence locale ; distinct du diagnostic, à valider sur chaque thème.
 - [x] Description principale anglaise pour le répertoire, fonctionnalité décrite sans promesse de conformité.
 
 ## Validation et limites avant distribution stable
