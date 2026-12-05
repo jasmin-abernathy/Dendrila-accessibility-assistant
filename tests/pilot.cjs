@@ -39,6 +39,9 @@ async function main(){
     assert.equal(await eye.getAttribute('aria-pressed'),'false');
     assert.equal(await eye.locator('svg').count(),1);
     const original=await reader.locator('#pilot-link').evaluate(e=>getComputedStyle(e).textDecorationLine);
+    const diviRow=reader.locator('#pilot-divi-row');
+    const diviOriginal=await diviRow.evaluate(e=>getComputedStyle(e).flexDirection);
+    assert.equal(diviOriginal,'row');
     for(const width of [320,390,430,768,1280]){
       await reader.setViewportSize({width,height:820});
       await eye.focus();
@@ -51,11 +54,21 @@ async function main(){
       assert.equal(await reader.locator('#pilot-link').evaluate(e=>getComputedStyle(e).textDecorationLine),'underline');
       assert.equal(await reader.locator('#pilot-button').evaluate(e=>getComputedStyle(e).color),'rgb(255, 255, 255)');
       assert.equal(await eye.evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
+      assert.equal(await diviRow.evaluate(e=>getComputedStyle(e).flexDirection),'column');
+      const first=await reader.locator('#pilot-divi-first').boundingBox();
+      const second=await reader.locator('#pilot-divi-second').boundingBox();
+      assert.ok(first&&second&&second.y>=first.y+first.height-1,'Divi columns stacked in DOM order at '+width);
+      assert.ok(second.x>=-1&&second.x+second.width<=width+1,'Divi content fits '+width);
+      assert.equal(await reader.locator('#pilot-divi-hidden').isVisible(),false,'Hidden content remains hidden');
+      assert.ok(await reader.locator('#pilot-divi-cta').isVisible(),'Divi CTA preserved');
+      assert.equal(await reader.locator('#pilot-divi-cta').evaluate(e=>getComputedStyle(e).color),'rgb(255, 255, 255)');
+      assert.ok(await reader.locator('#pilot-divi-kept').isEditable(),'Divi input remains editable');
       await reader.screenshot({path:'test-results/visitor-'+width+'.png'});
       await reader.keyboard.press('Space');
       assert.equal(await eye.getAttribute('aria-pressed'),'false');
       assert.equal(await reader.locator('html').getAttribute('data-daa-readable'),null);
       assert.equal(await reader.locator('#pilot-link').evaluate(e=>getComputedStyle(e).textDecorationLine),original);
+      assert.equal(await diviRow.evaluate(e=>getComputedStyle(e).flexDirection),diviOriginal,'Divi original layout restored');
     }
     await eye.click();
     await reader.reload();

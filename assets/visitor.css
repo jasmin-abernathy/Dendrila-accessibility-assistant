@@ -87,14 +87,14 @@ html[data-daa-readable] a:not(:where([role="button"],.button,.btn,.wp-block-butt
   text-underline-offset: .2em;
 }
 html[data-daa-readable] a:visited:not(:where([role="button"],.button,.btn,.wp-block-button__link,.wp-element-button,.elementor-button,.et_pb_button,#wpadminbar a)) { color: #503080 !important; }
-html[data-daa-readable] :where(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,button,input[type="button"],input[type="submit"],input[type="reset"]) {
+html[data-daa-readable] body :is(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,button,input[type="button"],input[type="submit"],input[type="reset"]) {
   color: #fff !important;
   background: #173d2b !important;
   border-color: #173d2b !important;
   text-shadow: none !important;
   font-family: Verdana, Tahoma, Arial, sans-serif !important;
 }
-html[data-daa-readable] :where(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,button,input[type="button"],input[type="submit"],input[type="reset"]):hover {
+html[data-daa-readable] body :is(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,button,input[type="button"],input[type="submit"],input[type="reset"]):hover {
   color: #fff !important;
   background: #0b281b !important;
 }
@@ -114,6 +114,66 @@ html[data-daa-readable] *, html[data-daa-readable] *::before, html[data-daa-read
   transition-duration: .01ms !important;
   scroll-behavior: auto !important;
 }
+/* Divi standard content: a linear reading flow, not a second or cloned DOM.
+   Scope to page content; preserve header/footer navigation and widget internals.
+   Do not set display: existing responsive/interactive hiding must remain intact. */
+html[data-daa-readable] :is(main,#main-content,.et-l--body) .et_pb_section {
+  padding: 1.25rem 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  box-shadow: none !important;
+  background: #fff !important;
+  transform: none !important;
+}
+html[data-daa-readable] :is(main,#main-content,.et-l--body) :is(.et_pb_row,.et_pb_row_inner) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 72ch !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 auto !important;
+  padding: 0 1rem !important;
+  flex-direction: column !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  grid-auto-flow: row !important;
+  align-items: stretch !important;
+  gap: 1rem !important;
+  transform: none !important;
+}
+html[data-daa-readable] :is(main,#main-content,.et-l--body) :is(.et_pb_row,.et_pb_row_inner) > .et_pb_column {
+  box-sizing: border-box !important;
+  float: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 0 1rem !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+  order: 0 !important;
+  grid-area: auto !important;
+  transform: none !important;
+}
+html[data-daa-readable] :is(main,#main-content,.et-l--body) :is(.et_pb_text,.et_pb_image,.et_pb_button_module_wrapper) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 1rem !important;
+  text-align: start !important;
+  transform: none !important;
+}
+html[data-daa-readable] :is(main,#main-content,.et-l--body) .et_pb_image img {
+  max-width: 100% !important;
+  height: auto !important;
+}
+html[data-daa-readable] :is(main,#main-content,.et-l--body) :is(.et_parallax_bg,.et_pb_background_mask,.et_pb_background_pattern) {
+  visibility: hidden !important;
+}
+
 @media (forced-colors: active) {
   #daa-reading-eye { color: ButtonText !important; background: ButtonFace !important; border-color: ButtonText !important; }
   #daa-reading-eye[aria-pressed="true"] { color: HighlightText !important; background: Highlight !important; border-color: Highlight !important; }
