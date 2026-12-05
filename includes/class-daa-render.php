@@ -40,6 +40,11 @@ final class DAA_Render
         if (!headers_sent()) { header('Referrer-Policy: no-referrer'); }
     }
 
+    public static function is_active(): bool
+    {
+        return self::$active;
+    }
+
     public static function robots(array $robots): array
     {
         if (self::$active) { $robots['noindex'] = true; $robots['nofollow'] = true; }

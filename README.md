@@ -2,7 +2,7 @@
 
 Extension WordPress libre qui aide à **repérer et corriger** certains problèmes d'accessibilité éditoriale, sans prétendre certifier la conformité RGAA ou WCAG.
 
-**0.1.0-alpha : expérimental, sans essai en production.**
+**0.2.0-alpha : expérimental, sans essai en production.**
 
 ## Première version
 
@@ -35,6 +35,10 @@ Le scanner résout aussi les compositions Gutenberg synchronisées publiques, y 
 - L’assistant est chargé seulement sur une visite explicite d’un administrateur authentifié avec nonce. Aucun résultat n’est transmis à un service, ni sauvegardé automatiquement. La vue connectée peut différer de la vue anonyme.
 - Gutenberg : conseils liés au bloc sélectionné ; Elementor et Divi Visual Builder : aide au niveau des champs reconnus et liens vers l’éditeur. Les variations d’interface inconnues restent couvertes par l’audit du rendu.
 - Médias : validation explicite du rôle dans les interfaces natives compatibles après sauvegarde de l’alternative, sans réécriture automatique ni blocage d’import. Le rôle d’une image dans chaque page doit rester contextualisé.
+
+## Mode de lecture des visiteurs
+
+Dans Accessibilité, section « Mode de lecture pour les visiteurs », choisir le bouton œil en bas à gauche ou à droite (désactivé par défaut). Le visiteur choisit lui-même la présentation : typographie système lisible, interligne, fonds opaques sur surfaces reconnues, liens textuels soulignés, boutons contrastés, focus et animations réduites. La préférence locale est réversible et conservée sur les pages du site. Aucun service externe ni modification des contenus. Auditer le rendu d'origine séparément ; tester les thèmes, menus, formulaires, CTA, contrastes complexes et widgets propriétaires avant production. Sur les pages Divi, les lignes et colonnes standard reconnues dans le contenu principal sont linéarisées, sans supprimer les images, liens, formulaires, navigation ou contenus masqués. Les modules interactifs restent en place ; les variantes propriétaires et compositions complexes doivent être validées sur site pilote. Les caches de pages doivent être purgés après changement du réglage.
 
 ## Installer sur un WordPress de test
 

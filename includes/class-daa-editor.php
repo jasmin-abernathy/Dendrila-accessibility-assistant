@@ -33,7 +33,9 @@ final class DAA_Editor
         $active = function_exists('et_fb_is_enabled') && et_fb_is_enabled();
         // Divi 5 may expose the Visual Builder before legacy helper functions.
         // This is a read-only UI flag, gated by edit_post above.
-        if (!$active && isset($_GET['et_fb']) && is_string($_GET['et_fb']) && $_GET['et_fb'] === '1') {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only builder detection, gated by edit_post; no action or data change.
+        $flag = isset($_GET['et_fb']) && is_string($_GET['et_fb']) ? sanitize_key(wp_unslash($_GET['et_fb'])) : '';
+        if (!$active && $flag === '1') {
             $active = strtolower((string) get_template()) === 'divi' || class_exists('ET_Builder_Module');
         }
         if ($active) {

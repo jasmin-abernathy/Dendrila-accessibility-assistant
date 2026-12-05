@@ -107,7 +107,7 @@ jobs:
       - name: ZIP pilote validé
         uses: actions/upload-artifact@v4
         with:
-          name: dendrila-accessibility-assistant-0.1.0-alpha-pilot
+          name: dendrila-accessibility-assistant-0.2.0-alpha-pilot
           path: dist/dendrila-accessibility-assistant.zip
           if-no-files-found: error
           retention-days: 14

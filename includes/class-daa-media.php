@@ -210,10 +210,12 @@ final class DAA_Media
             esc_html($state === 'legacy_missing' ? 'Ancienne image à revoir' :
                 ($state === 'pending' ? 'Nouvelle image à compléter' : 'Vérification des informations')) . '</p>';
         echo '<p>Avant de valider, indiquez si l’image apporte une information. Les anciennes images restent utilisables pendant leur mise à jour.</p>';
-        if (isset($_GET['daa_media_error'])) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice; media writes use the protected POST handler.
+        if (isset($_GET['daa_media_error']) && is_string($_GET['daa_media_error']) && sanitize_key(wp_unslash($_GET['daa_media_error'])) === '1') {
             echo '<p class="daa-caution" role="alert">Choisissez le rôle de l’image. Une image informative doit avoir une description ; une image décorative doit avoir un texte alternatif vide.</p>';
         }
-        if (isset($_GET['daa_media_saved'])) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice; media writes use the protected POST handler.
+        if (isset($_GET['daa_media_saved']) && is_string($_GET['daa_media_saved']) && sanitize_key(wp_unslash($_GET['daa_media_saved'])) === '1') {
             echo '<p class="notice notice-success" role="status">Informations d’accessibilité enregistrées.</p>';
         }
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
