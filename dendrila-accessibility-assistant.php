@@ -9,7 +9,6 @@
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
  * Text Domain: dendrila-accessibility-assistant
- * Update URI: https://github.com/jasmin-abernathy/Dendrila-accessibility-assistant
  */
 defined('ABSPATH') || exit;
 

@@ -102,6 +102,9 @@ async function main(){
     assert.match(await styleResponse.text(),/data-daa-readable/,'Visitor stylesheet content is current');
     await reader.waitForFunction(()=>Array.from(document.styleSheets).some(sheet=>sheet.href&&sheet.href.includes('/assets/visitor.css')&&!sheet.disabled));
     const original=await reader.locator('#pilot-link').evaluate(e=>getComputedStyle(e).textDecorationLine);
+    const normalText=await reader.locator('#pilot-contrast').evaluate(e=>getComputedStyle(e).color);
+    const normalGradient=await reader.locator('#pilot-complex').evaluate(e=>getComputedStyle(e).backgroundImage);
+    assert.ok(normalGradient.includes('gradient'));
     const diviRow=reader.locator('#pilot-divi-row');
     const diviOriginal=await diviRow.evaluate(e=>getComputedStyle(e).flexDirection);
     assert.equal(diviOriginal,'row');
@@ -116,6 +119,36 @@ async function main(){
       assert.ok(rect&&rect.width>=44&&rect.height>=44&&rect.x>=0&&rect.x+rect.width<=width,'Eye fits '+width);
       assert.equal(await reader.locator('#pilot-link').evaluate(e=>getComputedStyle(e).textDecorationLine),'underline');
       await assertReadingButton(reader,'#pilot-button',width);
+      const palette=await reader.locator('#pilot-contrast').evaluate(e=>({color:getComputedStyle(e).color,background:getComputedStyle(e).backgroundColor}));
+      assert.equal(palette.color,'rgb(17, 24, 32)','Inline low-contrast text neutralized');
+      assert.equal(palette.background,'rgb(255, 255, 255)');
+      const gradient=await reader.locator('#pilot-complex').evaluate(e=>({color:getComputedStyle(e).color,background:getComputedStyle(e).backgroundColor,image:getComputedStyle(e).backgroundImage}));
+      assert.deepEqual(gradient,{color:'rgb(17, 24, 32)',background:'rgb(255, 255, 255)',image:'none'},'Decorative gradient replaced');
+      const control=await reader.locator('#pilot-button').boundingBox();
+      assert.ok(control&&control.width>=44&&control.height>=44,'Button has 44px target at '+width);
+      const field=await reader.locator('#pilot-input').boundingBox();
+      assert.ok(field&&field.height>=44&&field.x+field.width<=width+1,'Input fits with larger target at '+width);
+      const title=reader.locator('header .wp-block-site-title').first();
+      if(await title.count()){
+        const titleFits=await title.evaluate(el=>{
+          const style=getComputedStyle(el), range=document.createRange(), walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+          let node;
+          while((node=walker.nextNode())){
+            const value=node.textContent;
+            for(const word of value.matchAll(/\S+/g)){
+              range.setStart(node,word.index); range.setEnd(node,word.index+word[0].length);
+              if(range.getClientRects().length>1) return false;
+            }
+          }
+          return style.wordBreak==='normal' && el.getBoundingClientRect().right<=innerWidth+1;
+        });
+        assert.ok(titleFits,'Site title not split inside words at '+width);
+      }
+      const menu=reader.locator('header .wp-block-navigation__responsive-container-open').first();
+      if(await menu.isVisible()){
+        const menuBox=await menu.boundingBox();
+        assert.ok(menuBox&&menuBox.width>=44&&menuBox.height>=44,'Mobile menu target at '+width);
+      }
       assert.equal(await eye.evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
       assert.equal(await diviRow.evaluate(e=>getComputedStyle(e).flexDirection),'column');
       const first=await reader.locator('#pilot-divi-first').boundingBox();
@@ -126,12 +159,15 @@ async function main(){
       assert.ok(await reader.locator('#pilot-divi-cta').isVisible(),'Divi CTA preserved');
       await assertReadingButton(reader,'#pilot-divi-cta',width);
       assert.ok(await reader.locator('#pilot-divi-kept').isEditable(),'Divi input remains editable');
-      await reader.screenshot({path:'test-results/visitor-'+width+'.png'});
+      assert.ok(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'No page horizontal overflow at '+width);
+      await reader.screenshot({path:'test-results/visitor-'+width+'.png',fullPage:true});
       await reader.keyboard.press('Space');
       assert.equal(await eye.getAttribute('aria-pressed'),'false');
       assert.equal(await reader.locator('html').getAttribute('data-daa-readable'),null);
       assert.equal(await reader.locator('#pilot-link').evaluate(e=>getComputedStyle(e).textDecorationLine),original);
       assert.equal(await diviRow.evaluate(e=>getComputedStyle(e).flexDirection),diviOriginal,'Divi original layout restored');
+      assert.equal(await reader.locator('#pilot-contrast').evaluate(e=>getComputedStyle(e).color),normalText,'Original inline color restored');
+      assert.equal(await reader.locator('#pilot-complex').evaluate(e=>getComputedStyle(e).backgroundImage),normalGradient,'Original gradient restored');
     }
     await eye.click();
     await reader.reload();

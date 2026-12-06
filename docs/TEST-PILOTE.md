@@ -38,6 +38,7 @@ Le plugin aide à corriger des contenus, mais ne produit pas de certificat RGAA/
 - Désactivé par défaut ; absence de script et de bouton. Activer à gauche puis à droite via un POST administrateur protégé. Rejeter nonce invalide et abonné. Vérifier la purge de cache sur un site réel.
 - Visiteur anonyme : bouton œil 44 px minimum à 320/390/430/768/1280 px, clavier, focus, état pressé, SVG intact, bascule aller/retour, conservation entre pages, stockage inaccessible et retour via historique.
 - Vérifier le contraste de texte, des liens et CTA, la lisibilité des formulaires, l'absence de masquage de navigation et de débordement ; tester aussi sur Elementor Free/Pro et Divi 4/5 installés. Pour Divi, vérifier les lignes et colonnes standard (empilement dans l’ordre DOM), les CTA, formulaires et contenus masqués, les en-têtes et pieds de page, le retour au rendu d’origine et les modules complexes.
+- Vérifier le contraste des textes avec style inline, la neutralisation des dégradés décoratifs, les cibles de 44 px, le titre du site sans mots fragmentés et l'absence de débordement horizontal aux cinq largeurs ; vérifier le retour aux couleurs et fonds d'origine.
 - L'audit administrateur doit toujours analyser la présentation d'origine. Le mode de lecture ne change ni les données enregistrées ni les permissions. Vérifier humainement le lecteur d'écran et les contrastes non automatisables avant production.
 
 ## Données à relever

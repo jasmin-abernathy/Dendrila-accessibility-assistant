@@ -51,7 +51,7 @@ WordPress 6.5+ et PHP 8.1+ (extension DOM/XML requise pour l'analyse HTML).
 5. Corriger dans l'éditeur ou dans le constructeur concerné, enregistrer puis relancer l'analyse. Dans la section **Médiathèque : images à compléter**, choisir une image, préciser son rôle, puis valider son texte alternatif. Les anciennes images ne sont pas bloquées.
 6. Ouvrir « Auditer le rendu », repérer les éléments, effectuer le parcours clavier, compléter les vérifications humaines et relancer après correction.
 
-La fabrication du ZIP de test dépend des contrôles PHP, **pas** de la conformité des métadonnées à WordPress.org. Le workflow indépendant « WordPress Plugin Check » vérifie les règles de publication et peut rester en échec tant que la version est expérimentale. Cela ne signifie pas que le ZIP est prêt pour la production.
+Le ZIP du pilote est produit après les tests sur une instance WordPress réelle ; le workflow indépendant « WordPress Plugin Check » vérifie les règles de publication. Les métadonnées indiquent la version alpha et la branche WordPress 7.1 testée (7.1.5). Le champ Stable tag du répertoire désigne le paquet, pas une certification de stabilité. Aucun dépôt WordPress.org ni déploiement client n'est effectué par ces workflows.
 
 Voir le [protocole de test pilote](docs/TEST-PILOTE.md) avant d'annoncer une compatibilité réelle avec un constructeur.
 

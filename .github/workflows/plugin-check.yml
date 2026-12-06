@@ -46,6 +46,28 @@ jobs:
           SIZE=$(wc -c < readme.txt | tr -d ' ')
           test -n "$VERSION"
           test "$VERSION" = "$RUNTIME"
+          STABLE=$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt | head -n1)
+          test "$VERSION" = "$STABLE"
+          grep -Eq '^Tested up to: [0-9]+\.[0-9]+
+          test "$TAGS" -le 5
+          test "$SIZE" -le 10240
+          echo "Version: $VERSION · tags: $TAGS · readme: $SIZE bytes"
+
+  official:
+    name: Official WordPress Plugin Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: wordpress/plugin-check-action@v1.1.9
+        with:
+          wp-version: latest
+          slug: dendrila-accessibility-assistant
+          exclude-directories: '.github,docs,tests,dist,build'
+          exclude-files: '.gitignore,README.md,SECURITY.md,CONTRIBUTING.md,AGENTS.md'
+ readme.txt
           test "$TAGS" -le 5
           test "$SIZE" -le 10240
           echo "Version: $VERSION · tags: $TAGS · readme: $SIZE bytes"

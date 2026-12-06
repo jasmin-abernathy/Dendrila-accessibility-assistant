@@ -79,6 +79,44 @@ html[data-daa-readable] :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,figcaption,blockquot
   color: #111820 !important;
   background-color: #fff !important;
 }
+/* Explicit foreground and decorative gradient styling on ordinary content.
+   Do not suppress arbitrary URL-based backgrounds or change widget visibility.
+   Interactive elements retain their own palette; linked text retains its link color. */
+html[data-daa-readable] :is(main,#main-content,.et-l--body,.entry-content,.wp-block-post-content) :is(div,span,p,section,article,blockquote,li,td,th)[style*="color" i]:not(:is(a,button,[role="button"],.wp-block-button__link,.elementor-button,.et_pb_button) *) {
+  color: #111820 !important;
+  text-shadow: none !important;
+}
+html[data-daa-readable] :is(main,#main-content,.et-l--body,.entry-content,.wp-block-post-content) :is(div,span,p,section,article,blockquote,li,td,th)[style*="gradient(" i]:not(:is(a,button,[role="button"],.wp-block-button__link,.elementor-button,.et_pb_button) *) {
+  color: #111820 !important;
+  background-color: #fff !important;
+  background-image: none !important;
+  text-shadow: none !important;
+}
+html[data-daa-readable] :is(main,#main-content,.et-l--body,.entry-content,.wp-block-post-content) :is(.has-text-color,.has-background):not(:is(a,button,[role="button"],.wp-block-button__link,.elementor-button,.et_pb_button),:is(a,button,[role="button"],.wp-block-button__link,.elementor-button,.et_pb_button) *) {
+  color: #111820 !important;
+  background-color: #fff !important;
+  text-shadow: none !important;
+}
+html[data-daa-readable] :is(main,#main-content,.et-l--body,.entry-content,.wp-block-post-content) .has-background[style*="gradient(" i] {
+  background-image: none !important;
+}
+
+/* Let recognized block-theme navigation wrap rather than squeeze the site name
+   into fragments. Keep its menu's existing open/closed and responsive behavior. */
+html[data-daa-readable] header :is(.wp-block-site-title,.is-layout-flex:has(> .wp-block-site-title)) {
+  flex-shrink: 0 !important;
+  min-width: min(100%, 10ch) !important;
+  max-width: 100% !important;
+}
+html[data-daa-readable] header :is(.wp-block-site-title,.wp-block-site-title a,.wp-block-navigation-item__label) {
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+html[data-daa-readable] header .is-layout-flex:has(> .wp-block-navigation) {
+  flex-wrap: wrap !important;
+  min-width: 0 !important;
+}
+
 /* Links used as buttons need their own contrasting foreground/background pair. */
 html[data-daa-readable] a:not(:where([role="button"],.button,.btn,.wp-block-button__link,.wp-element-button,.elementor-button,.et_pb_button,#wpadminbar a)) {
   color: #004b87 !important;
@@ -96,11 +134,22 @@ html[data-daa-readable] body :is(a[role="button"],a.button,a.btn,a.wp-block-butt
   transition: none !important;
   text-shadow: none !important;
   font-family: Verdana, Tahoma, Arial, sans-serif !important;
+  box-sizing: border-box !important;
+  min-height: 44px !important;
+  min-width: 44px !important;
+  max-width: 100% !important;
+  padding: .65rem .8rem !important;
+  font-size: 1rem !important;
+  line-height: 1.45 !important;
+  white-space: normal !important;
+  text-align: center;
+  overflow-wrap: break-word;
 }
 html[data-daa-readable] body :is(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,button,input[type="button"],input[type="submit"],input[type="reset"]):not(#daa-reading-eye):hover {
   color: #fff !important;
   background: #0b281b !important;
 }
+html[data-daa-readable] :is(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,button) :is(span,strong,em) { color: inherit !important; background-color: transparent !important; }
 html[data-daa-readable] :where(button:disabled,input:disabled,[role="button"][aria-disabled="true"]) { opacity: .7 !important; cursor: not-allowed !important; }
 html[data-daa-readable] :where(input:not([type="checkbox"],[type="radio"],[type="hidden"],[type="button"],[type="submit"],[type="reset"],[type="image"],[type="range"],[type="color"]),textarea,select) {
   color: #111820 !important;
@@ -109,6 +158,10 @@ html[data-daa-readable] :where(input:not([type="checkbox"],[type="radio"],[type=
   font-family: Verdana, Tahoma, Arial, sans-serif !important;
   font-size: 1rem !important;
   line-height: 1.5 !important;
+  box-sizing: border-box !important;
+  min-height: 44px !important;
+  max-width: 100% !important;
+  padding: .4rem .6rem !important;
 }
 html[data-daa-readable] :where(input,textarea)::placeholder { color: #455361 !important; opacity: 1; }
 html[data-daa-readable] *, html[data-daa-readable] *::before, html[data-daa-readable] *::after {
