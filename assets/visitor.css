@@ -87,14 +87,17 @@ html[data-daa-readable] a:not(:where([role="button"],.button,.btn,.wp-block-butt
   text-underline-offset: .2em;
 }
 html[data-daa-readable] a:visited:not(:where([role="button"],.button,.btn,.wp-block-button__link,.wp-element-button,.elementor-button,.et_pb_button,#wpadminbar a)) { color: #503080 !important; }
-html[data-daa-readable] body :is(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,button,input[type="button"],input[type="submit"],input[type="reset"]) {
+/* Exclude the independent eye control and make the palette win over typical
+   theme button styles (including a responsive rule with an ID). */
+html[data-daa-readable] body :is(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,button,input[type="button"],input[type="submit"],input[type="reset"]):not(#daa-reading-eye) {
   color: #fff !important;
   background: #173d2b !important;
   border-color: #173d2b !important;
+  transition: none !important;
   text-shadow: none !important;
   font-family: Verdana, Tahoma, Arial, sans-serif !important;
 }
-html[data-daa-readable] body :is(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,button,input[type="button"],input[type="submit"],input[type="reset"]):hover {
+html[data-daa-readable] body :is(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,button,input[type="button"],input[type="submit"],input[type="reset"]):not(#daa-reading-eye):hover {
   color: #fff !important;
   background: #0b281b !important;
 }
@@ -112,6 +115,7 @@ html[data-daa-readable] *, html[data-daa-readable] *::before, html[data-daa-read
   animation-duration: .01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: .01ms !important;
+  transition-delay: 0s !important;
   scroll-behavior: auto !important;
 }
 /* Divi standard content: a linear reading flow, not a second or cloned DOM.

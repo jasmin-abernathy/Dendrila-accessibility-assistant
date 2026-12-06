@@ -4,6 +4,63 @@ const fs=require('node:fs/promises');
 const {chromium}=require('playwright');
 const base=process.env.DAA_PILOT_URL||'http://127.0.0.1:8765';
 const password=process.env.DAA_PILOT_PASSWORD||'daa-pilot-only-2026';
+// Record the actual cascade and viewport before aborting a visual assertion.
+// Keep diagnostic output restricted to synthetic pilot selectors and CSS properties.
+async function readingStyles(page, selector) {
+  return page.locator(selector).evaluate(el=>{
+    const css=getComputedStyle(el), matches=[];
+    const properties=['color','background','background-color','background-image','transition','transition-delay','transition-duration','outline','outline-style'];
+    const walk=(rules, source, active=true)=>{
+      for(const rule of rules){
+        if(matches.length>=100) return;
+        if(rule instanceof CSSMediaRule && !matchMedia(rule.conditionText).matches) continue;
+        if(rule instanceof CSSSupportsRule && !CSS.supports(rule.conditionText)) continue;
+        if(rule.selectorText && rule.style){
+          try{
+            if(el.matches(rule.selectorText)){
+              const declarations=properties.flatMap(name=>{
+                const value=rule.style.getPropertyValue(name);
+                return value ? [{name,value,priority:rule.style.getPropertyPriority(name)}] : [];
+              });
+              if(declarations.length) matches.push({source,selector:rule.selectorText,declarations});
+            }
+          }catch(_){}
+        }
+        if(rule.cssRules) walk(rule.cssRules,source,active);
+      }
+    };
+    const sheets=[];
+    for(const sheet of document.styleSheets){
+      const source=sheet.href||sheet.ownerNode?.id||'inline';
+      sheets.push({source,disabled:sheet.disabled});
+      if(sheet.disabled) continue;
+      try{walk(sheet.cssRules,source);}catch(_){}
+    }
+    return {viewport:innerWidth,mode:document.documentElement.hasAttribute('data-daa-readable'),
+      selector:el.id,inline:el.getAttribute('style'),color:css.color,background:css.backgroundColor,
+      backgroundImage:css.backgroundImage,transition:css.transition,outline:css.outline,
+      sheets,matches};
+  });
+}
+async function assertReadingButton(page, selector, width) {
+  // A state attribute can change before the browser finishes resolving styles.
+  // Wait for the expected pair, not a fixed sleep or a weaker assertion.
+  try{
+    await page.waitForFunction(sel=>{
+      const element=document.querySelector(sel);
+      if(!element) return false;
+      const style=getComputedStyle(element);
+      return style.color==='rgb(255, 255, 255)' &&
+        ['rgb(23, 61, 43)','rgb(11, 40, 27)'].includes(style.backgroundColor);
+    },selector,{timeout:3000});
+  }catch(error){
+    const details=await readingStyles(page,selector);
+    console.error('DAA_READING_CASCADE '+JSON.stringify(details));
+    await fs.writeFile('test-results/visitor-cascade-'+width+'-'+details.selector+'.json',JSON.stringify(details,null,2));
+    await page.screenshot({path:'test-results/visitor-failure-'+width+'.png',fullPage:true});
+    throw new Error('Reading button '+selector+' at '+width+'px has '+details.color+' on '+details.background,{cause:error});
+  }
+}
 async function main(){
   const browser=await chromium.launch({headless:true});
   try{
@@ -38,6 +95,12 @@ async function main(){
     await eye.waitFor();
     assert.equal(await eye.getAttribute('aria-pressed'),'false');
     assert.equal(await eye.locator('svg').count(),1);
+    const stylesheet=await reader.locator('link#daa-visitor-css').getAttribute('href');
+    assert.ok(stylesheet&&stylesheet.includes('/assets/visitor.css'),'Visitor stylesheet URL is present');
+    const styleResponse=await reader.request.get(stylesheet);
+    assert.ok(styleResponse.ok(),'Visitor stylesheet HTTP status');
+    assert.match(await styleResponse.text(),/data-daa-readable/,'Visitor stylesheet content is current');
+    await reader.waitForFunction(()=>Array.from(document.styleSheets).some(sheet=>sheet.href&&sheet.href.includes('/assets/visitor.css')&&!sheet.disabled));
     const original=await reader.locator('#pilot-link').evaluate(e=>getComputedStyle(e).textDecorationLine);
     const diviRow=reader.locator('#pilot-divi-row');
     const diviOriginal=await diviRow.evaluate(e=>getComputedStyle(e).flexDirection);
@@ -52,7 +115,7 @@ async function main(){
       const rect=await eye.boundingBox();
       assert.ok(rect&&rect.width>=44&&rect.height>=44&&rect.x>=0&&rect.x+rect.width<=width,'Eye fits '+width);
       assert.equal(await reader.locator('#pilot-link').evaluate(e=>getComputedStyle(e).textDecorationLine),'underline');
-      assert.equal(await reader.locator('#pilot-button').evaluate(e=>getComputedStyle(e).color),'rgb(255, 255, 255)');
+      await assertReadingButton(reader,'#pilot-button',width);
       assert.equal(await eye.evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
       assert.equal(await diviRow.evaluate(e=>getComputedStyle(e).flexDirection),'column');
       const first=await reader.locator('#pilot-divi-first').boundingBox();
@@ -61,7 +124,7 @@ async function main(){
       assert.ok(second.x>=-1&&second.x+second.width<=width+1,'Divi content fits '+width);
       assert.equal(await reader.locator('#pilot-divi-hidden').isVisible(),false,'Hidden content remains hidden');
       assert.ok(await reader.locator('#pilot-divi-cta').isVisible(),'Divi CTA preserved');
-      assert.equal(await reader.locator('#pilot-divi-cta').evaluate(e=>getComputedStyle(e).color),'rgb(255, 255, 255)');
+      await assertReadingButton(reader,'#pilot-divi-cta',width);
       assert.ok(await reader.locator('#pilot-divi-kept').isEditable(),'Divi input remains editable');
       await reader.screenshot({path:'test-results/visitor-'+width+'.png'});
       await reader.keyboard.press('Space');
