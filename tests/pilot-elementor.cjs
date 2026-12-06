@@ -7,13 +7,18 @@ const id=process.env.DAA_ELEMENTOR_ID;
   const browser=await chromium.launch();
   try{
     const page=await browser.newPage({viewport:{width:1280,height:850}});
-    await page.goto(base+'/wp-login.php?redirect_to='+encodeURIComponent(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant'),{waitUntil:'domcontentloaded'});
+    const frontend=base+'/?page_id='+id;
+    // Elementor can redirect the first admin visit to its onboarding screen,
+    // which has no admin toolbar. Authenticate, then verify the toolbar on the
+    // actual public fixture, not on the intermediate setup screen.
+    await page.goto(base+'/wp-login.php?redirect_to='+encodeURIComponent(frontend),{waitUntil:'domcontentloaded'});
     await page.locator('#user_login').fill('pilot');
     await page.locator('#user_pass').fill(process.env.DAA_PILOT_PASSWORD);
     await page.locator('#wp-submit').click({noWaitAfter:true});
-    await page.waitForURL(url=>url.pathname.startsWith('/wp-admin/'),{waitUntil:'commit',timeout:60000});
-    await page.locator('#wpadminbar').waitFor({state:'attached',timeout:60000});
-    await page.goto(base+'/?page_id='+id);
+    await page.waitForURL(url=>url.pathname!=='/wp-login.php',{waitUntil:'commit',timeout:60000});
+    assert.ok((await page.context().cookies(base)).some(cookie=>cookie.name.startsWith('wordpress_logged_in_')),'WordPress login session established');
+    await page.goto(frontend,{waitUntil:'domcontentloaded'});
+    await page.locator('#wp-admin-bar-daa_render a').waitFor({state:'attached',timeout:20000});
     await page.locator('.elementor-element[data-id="e123abc"] #daa-elementor-unlabelled').waitFor({timeout:20000});
     const eye=page.locator('#daa-reading-eye');
     await eye.waitFor();
