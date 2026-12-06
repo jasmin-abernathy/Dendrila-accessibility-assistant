@@ -4,6 +4,8 @@
   const eye = document.getElementById('daa-reading-eye');
   if (!eye || eye.dataset.ready === 'true') return;
   eye.dataset.ready = 'true';
+  // Fallback for installed Retro versions without the PHP integration.
+  if(window.DAAReadingProvider?.retro()) { eye.remove(); return; }
   const key = eye.dataset.storageKey;
   const apply = enabled => {
     root.toggleAttribute('data-daa-readable', enabled);

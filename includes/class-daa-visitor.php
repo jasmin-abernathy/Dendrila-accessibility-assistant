@@ -20,10 +20,21 @@ final class DAA_Visitor
         return in_array($value, array('left', 'right'), true) ? $value : 'off';
     }
 
+    private static function native_retro(): bool
+    {
+        return function_exists('dendrila_retro_layout_mode')
+            && in_array(dendrila_retro_layout_mode(), array('visitor', 'responsive'), true);
+    }
+
+    public static function enqueue_provider(): void
+    {
+        wp_enqueue_script('daa-reading-provider', plugins_url('assets/reading-provider.js', DAA_FILE), array(), DAA_VERSION, true);
+    }
+
     private static function available(): bool
     {
         if (self::position() === 'off' || is_admin() || is_feed() || is_trackback()
-            || is_embed() || is_preview() || is_customize_preview() || DAA_Render::is_active()) { return false; }
+            || is_embed() || is_preview() || is_customize_preview() || DAA_Render::is_active() || self::native_retro()) { return false; }
         // Keep authoring interfaces and the original rendered audit independent.
         if (is_user_logged_in()) {
             if (function_exists('et_fb_is_enabled') && et_fb_is_enabled()) { return false; }
@@ -37,9 +48,13 @@ final class DAA_Visitor
 
     public static function assets(): void
     {
-        if (!self::available()) { return; }
+        $audit = DAA_Render::is_active();
+        if (!$audit && !self::available()) { return; }
         wp_enqueue_style('daa-visitor', plugins_url('assets/visitor.css', DAA_FILE), array(), DAA_VERSION . '-reading5');
-        wp_enqueue_script('daa-visitor', plugins_url('assets/visitor.js', DAA_FILE), array(), DAA_VERSION, true);
+        self::enqueue_provider();
+        if (!$audit) {
+            wp_enqueue_script('daa-visitor', plugins_url('assets/visitor.js', DAA_FILE), array('daa-reading-provider'), DAA_VERSION, true);
+        }
     }
 
     public static function button(): void
@@ -71,7 +86,7 @@ final class DAA_Visitor
         ?>
         <section class="daa-panel">
             <h2>Mode de lecture pour les visiteurs</h2>
-            <p>Un bouton œil permet de choisir une présentation plus lisible : contraste, typographie, liens, focus et réduction des animations. Le choix reste dans le navigateur. Les colonnes Divi reconnues dans le contenu principal sont disposées verticalement ; les contenus et la mise en page enregistrés restent inchangés.</p>
+            <p>Un bouton œil permet de choisir une présentation plus lisible : contraste, typographie, liens, focus et réduction des animations. Le choix reste dans le navigateur. Les colonnes Divi reconnues dans le contenu principal sont disposées verticalement ; les contenus et la mise en page enregistrés restent inchangés. L’audit permet de prévisualiser le mode même si le bouton public est désactivé. Lorsque Retro propose son propre œil, aucun second bouton n’est affiché.</p>
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                 <input type="hidden" name="action" value="daa_visitor_settings">
                 <?php wp_nonce_field('daa_visitor_settings'); ?>

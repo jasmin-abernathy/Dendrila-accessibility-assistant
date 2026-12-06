@@ -69,6 +69,8 @@ jobs:
           ID=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title='DAA fixture' --post_content="$(cat tests/pilot-fixture.html)" --porcelain)
           wp option update show_on_front page --path="$WP"
           wp option update page_on_front "$ID" --path="$WP"
+          RETRO=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title='Native reading fixture' --post_content="$(cat tests/pilot-retro-fixture.html)" --porcelain)
+          echo "DAA_RETRO_FIXTURE_ID=$RETRO" >> "$GITHUB_ENV"
           for i in $(seq 1 13); do wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title="Fixture $i" --post_content='<p>Exemple</p>' --porcelain; done
           php -r '$im=imagecreatetruecolor(32,32); imagepng($im,$argv[1]);' "$RUNNER_TEMP/daa-pilot.png"
           MEDIA=$(wp media import "$RUNNER_TEMP/daa-pilot.png" --path="$WP" --title='Image fictive DAA' --porcelain)
@@ -110,7 +112,7 @@ jobs:
       - name: ZIP pilote validé
         uses: actions/upload-artifact@v4
         with:
-          name: dendrila-accessibility-assistant-0.2.0-alpha-pilot
+          name: dendrila-accessibility-assistant-0.2.1-alpha-pilot
           path: dist/dendrila-accessibility-assistant.zip
           if-no-files-found: error
           retention-days: 14

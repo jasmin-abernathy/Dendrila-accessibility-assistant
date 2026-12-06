@@ -108,8 +108,8 @@ final class DAA_Media
             $html .= '<label>Usage par défaut de cette image<select class="daa-native-purpose"><option value="">Choisir son rôle</option>' .
                 '<option value="informative" ' . selected($purpose, 'informative', false) . '>Informative</option>' .
                 '<option value="decorative" ' . selected($purpose, 'decorative', false) . '>Décorative</option></select></label>';
-            $html .= '<p class="description">Enregistrez le texte alternatif dans le champ natif avant de confirmer. Une image informative doit avoir une alternative ; une décoration peut rester vide. Le rôle peut changer selon la page.</p>';
-            $html .= '<button type="button" class="button daa-native-confirm">Valider l’accessibilité de cette image</button>';
+            $html .= '<p class="description">Renseignez le champ natif « Texte alternatif », puis enregistrez-le ici. Le rôle est facultatif pour enregistrer le texte. Une image informative doit avoir une alternative ; une décoration doit rester vide.</p>';
+            $html .= '<button type="button" class="button daa-native-confirm">Enregistrer le texte et le rôle</button>';
             $html .= '<p class="daa-native-status" role="status">' .
                 esc_html(in_array($state, array('informative','decorative'), true) ? 'Rôle déjà validé ; à vérifier dans chaque usage.' : 'À vérifier.') . '</p></div>';
             if (current_user_can('manage_options')) {
@@ -127,12 +127,25 @@ final class DAA_Media
             wp_enqueue_script(
                 'daa-media-help',
                 plugins_url('assets/media-help.js', DAA_FILE),
-                array(), DAA_VERSION . '-native2', true
+                array(), DAA_VERSION . '-native3', true
             );
         }
     }
 
-    /** Explicit native review: validate the saved alt without overwriting it or blocking uploads. */
+    // update_post_meta unslashes its input. Read the stored value back rather
+    // than treating a false return (unchanged value) as a write failure.
+    private static function persist_alt(int $id, string $alt): bool
+    {
+        update_post_meta($id, '_wp_attachment_image_alt', wp_slash($alt));
+        return (string) get_post_meta($id, '_wp_attachment_image_alt', true) === $alt;
+    }
+
+    private static function valid_alt(string $alt): bool
+    {
+        return function_exists('mb_strlen') ? mb_strlen($alt, 'UTF-8') <= 1200 : strlen($alt) <= 1200;
+    }
+
+    /** Save the explicit native field value and optionally confirm its role. */
     public static function native_review(): void
     {
         $id = isset($_POST['id']) && is_scalar($_POST['id']) ? absint($_POST['id']) : 0;
@@ -141,15 +154,26 @@ final class DAA_Media
         }
         check_ajax_referer('daa_native_review_' . $id, 'nonce');
         $purpose = isset($_POST['purpose']) && is_string($_POST['purpose']) ? sanitize_key(wp_unslash($_POST['purpose'])) : '';
-        $alt = (string) get_post_meta($id, '_wp_attachment_image_alt', true);
+        $hasAlt = isset($_POST['alt']) && is_string($_POST['alt']);
+        $alt = $hasAlt ? sanitize_text_field(wp_unslash($_POST['alt'])) : (string) get_post_meta($id, '_wp_attachment_image_alt', true);
+        if (!self::valid_alt($alt) || ($purpose !== '' && !in_array($purpose, array('informative', 'decorative'), true))) {
+            wp_send_json_error(array('message' => 'Texte alternatif ou rôle invalide.'), 422);
+        }
+        if ($hasAlt && !self::persist_alt($id, $alt)) {
+            wp_send_json_error(array('message' => 'Le texte alternatif n’a pas été enregistré ; réessayez.'), 409);
+        }
+        if ($purpose === '') {
+            if (!$hasAlt) { wp_send_json_error(array('message' => 'Champ natif introuvable. Utilisez l’assistant complet pour enregistrer le texte.'), 422); }
+            wp_send_json_success(array('message' => 'Texte alternatif enregistré. Vous pouvez encore préciser le rôle.', 'alt' => $alt));
+        }
         if (!self::reviewed($purpose, $alt)) {
-            wp_send_json_error(array('message' => 'Enregistrez d’abord une alternative si l’image est informative, ou videz-la volontairement si elle est décorative.'), 422);
+            wp_send_json_error(array('message' => ($hasAlt ? 'Texte alternatif enregistré. ' : '') . 'Enregistrez d’abord une alternative si l’image est informative, ou videz-la volontairement si elle est décorative.'), 422);
         }
         update_post_meta($id, self::META, $purpose);
         if (self::status($id) !== $purpose) {
             wp_send_json_error(array('message' => 'La validation n’a pas été enregistrée ; réessayez.'), 409);
         }
-        wp_send_json_success(array('message' => 'Usage par défaut validé. Vérifiez aussi l’usage de cette image dans chaque page.'));
+        wp_send_json_success(array('message' => 'Texte alternatif enregistré. Usage par défaut validé. Vérifiez aussi l’usage de cette image dans chaque page.', 'alt' => $alt));
     }
 
     public static function save_review(): void
@@ -165,18 +189,28 @@ final class DAA_Media
             ? sanitize_key(wp_unslash($_POST['daa_purpose'])) : '';
         $alt = isset($_POST['daa_alt']) && is_string($_POST['daa_alt'])
             ? sanitize_text_field(wp_unslash($_POST['daa_alt'])) : '';
-        if (strlen($alt) > 1200 || !self::reviewed($purpose, $alt)) {
+        $intent = isset($_POST['daa_intent']) && is_string($_POST['daa_intent']) ? sanitize_key(wp_unslash($_POST['daa_intent'])) : 'review';
+        $review = $intent === 'review';
+        if (!in_array($intent, array('review', 'save_alt'), true) || !isset($_POST['daa_alt']) || !is_string($_POST['daa_alt']) || !self::valid_alt($alt)) {
             wp_safe_redirect(add_query_arg(array(
                 'page' => 'dendrila-accessibility-assistant',
                 'daa_media' => $id,
                 'daa_media_error' => '1', 'daa_media_page' => $mediaPage, 'daa_post_page' => $postPage,
-            ), admin_url('admin.php')));
+            ), admin_url('admin.php')) . '#daa-media-editor');
             exit;
         }
         // Media itself is never deleted, replaced, or modified beyond its
         // explicitly requested accessibility metadata.
-        update_post_meta($id, '_wp_attachment_image_alt', $alt);
-        update_post_meta($id, self::META, $purpose);
+        if (!self::persist_alt($id, $alt)) {
+            wp_die('Le texte alternatif n’a pas été enregistré. Revenez au formulaire et réessayez.', 'Enregistrement impossible', array('response' => 409, 'back_link' => true));
+        }
+        $invalidRole = $review && !self::reviewed($purpose, $alt);
+        if ($review && !$invalidRole) {
+            update_post_meta($id, self::META, $purpose);
+            if (self::status($id) !== $purpose) {
+                wp_die('Le texte a été enregistré, mais pas la validation du rôle. Réessayez.', 'Validation impossible', array('response' => 409, 'back_link' => true));
+            }
+        }
         // Keep the latest inventory consistent with the explicit review.
         $audit = get_option('daa_last_media_audit', array());
         if (is_array($audit) && is_array($audit['items'] ?? null)) {
@@ -191,8 +225,9 @@ final class DAA_Media
         wp_safe_redirect(add_query_arg(array(
             'page' => 'dendrila-accessibility-assistant',
             'daa_media' => $id,
-            'daa_media_saved' => '1', 'daa_media_page' => $mediaPage, 'daa_post_page' => $postPage,
-        ), admin_url('admin.php')));
+            'daa_media_saved' => '1', 'daa_media_error' => $invalidRole ? 'role' : '0',
+            'daa_media_page' => $mediaPage, 'daa_post_page' => $postPage,
+        ), admin_url('admin.php')) . '#daa-media-editor');
         exit;
     }
 
@@ -209,14 +244,18 @@ final class DAA_Media
         echo '<p><strong>' . esc_html((string) get_the_title($id)) . '</strong> · ' .
             esc_html($state === 'legacy_missing' ? 'Ancienne image à revoir' :
                 ($state === 'pending' ? 'Nouvelle image à compléter' : 'Vérification des informations')) . '</p>';
-        echo '<p>Avant de valider, indiquez si l’image apporte une information. Les anciennes images restent utilisables pendant leur mise à jour.</p>';
+        echo '<p>Vous pouvez enregistrer le texte alternatif sans valider le rôle. Les anciennes images restent utilisables pendant leur mise à jour.</p>';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice; media writes use the protected POST handler.
         if (isset($_GET['daa_media_error']) && is_string($_GET['daa_media_error']) && sanitize_key(wp_unslash($_GET['daa_media_error'])) === '1') {
-            echo '<p class="daa-caution" role="alert">Choisissez le rôle de l’image. Une image informative doit avoir une description ; une image décorative doit avoir un texte alternatif vide.</p>';
+            echo '<p class="daa-caution" role="alert">Enregistrement impossible : vérifiez le texte (1 200 caractères maximum) et réessayez.</p>';
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice; media writes use the protected POST handler.
         if (isset($_GET['daa_media_saved']) && is_string($_GET['daa_media_saved']) && sanitize_key(wp_unslash($_GET['daa_media_saved'])) === '1') {
-            echo '<p class="notice notice-success" role="status">Informations d’accessibilité enregistrées.</p>';
+            echo '<p class="notice notice-success" role="status">Texte alternatif enregistré dans la médiathèque.</p>';
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice after protected POST.
+        if (isset($_GET['daa_media_error']) && is_string($_GET['daa_media_error']) && sanitize_key(wp_unslash($_GET['daa_media_error'])) === 'role') {
+            echo '<p class="daa-caution" role="alert">Le texte a été enregistré, mais le rôle n’a pas été validé. Choisissez une image informative avec une alternative, ou une image décorative avec un texte vide.</p>';
         }
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="daa_media_review"><input type="hidden" name="daa_id" value="' . esc_attr((string) $id) . '">';
@@ -231,7 +270,9 @@ final class DAA_Media
         echo '<p><label for="daa_alt"><strong>Texte alternatif</strong></label><br><textarea id="daa_alt" name="daa_alt" rows="3" maxlength="1200" class="large-text">' .
             esc_textarea($alt) . '</textarea></p>';
         echo '<p class="description">Pour une image informative, décrivez son rôle dans la page, en quelques mots. Pour une image décorative, laissez ce champ vide et sélectionnez l’option « Décorer uniquement ».</p>';
-        submit_button('Valider les informations de cette image');
+        echo '<p class="description">Enregistrez le texte seul sans choisir de rôle, ou validez également le rôle de l’image. Une alternative déjà intégrée dans un bloc ou un constructeur peut être indépendante de celle de la médiathèque.</p>';
+        echo '<p class="submit"><button type="submit" class="button button-primary" name="daa_intent" value="save_alt">Enregistrer le texte alternatif</button> ';
+        echo '<button type="submit" class="button" name="daa_intent" value="review">Enregistrer et valider le rôle</button></p>';
         echo '</form><p><a href="' . esc_url(admin_url('upload.php')) . '">Retour à la médiathèque</a></p></section>';
     }
 }

@@ -28,13 +28,19 @@
     const box = button.closest('.daa-native-review'), select = box && box.querySelector('.daa-native-purpose');
     const status = box && box.querySelector('.daa-native-status');
     if (!box || !select || !status) return;
-    if (!select.value) { status.textContent = 'Choisissez informative ou décorative.'; select.focus(); return; }
-    button.disabled = true; status.textContent = 'Validation du texte alternatif enregistré…';
+    // Scope the lookup to the current attachment, not another open modal.
+    const scope = box.closest('.attachment-details, .media-sidebar, form#post') || box.closest('.compat-attachment-fields') || box.parentElement;
+    const id = box.dataset.id;
+    const field = scope && (scope.querySelector('[name="attachments['+id+'][image_alt]"]') ||
+      scope.querySelector('.setting[data-setting="alt"] textarea, .setting[data-setting="alt"] input, #attachment_alt'));
+    if (!field && !select.value) { status.textContent = 'Champ natif introuvable. Utilisez l’assistant complet.'; return; }
+    button.disabled = true; status.textContent = 'Enregistrement en cours…';
     try {
       const body = new URLSearchParams({action:'daa_native_media_review',id:box.dataset.id,nonce:box.dataset.nonce,purpose:select.value});
+      if (field) body.set('alt', field.value);
       const response = await fetch(box.dataset.url, {method:'POST', credentials:'same-origin', body});
       const data = await response.json();
-      status.textContent = data && data.data && data.data.message || 'Validation impossible. Réessayez.';
+      status.textContent = data && data.data && data.data.message || 'Enregistrement impossible. Réessayez.';
     } catch (error) { status.textContent = 'Connexion interrompue ; réessayez.'; }
     finally { button.disabled = false; }
   });

@@ -3,7 +3,7 @@ Contributors: juliane16
 Tags: accessibility, alt text, elementor, divi, content
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 0.2.0-alpha
+Stable tag: 0.2.1-alpha
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
@@ -22,6 +22,8 @@ Dendrila Accessibility Assistant is an experimental, read-only editorial accessi
 * Open an authenticated, explicit browser audit of the rendered page. Review images, headings, links, controls, labels, ARIA references, landmarks, frames, tables, media, simple computed text contrast, small targets and narrow-screen overflow. Locate findings on the page and rerun after changes.
 * Observe actual keyboard focus transitions during a guided pass. Complete the manual checklist for keyboard operation, assistive technology, zoom, complex contrast and dynamic behavior. Findings link to relevant WCAG 2.2 and RGAA 4.1.2 test families.
 * Optionally enable a compact eye button on public pages in Accessibility settings. Visitors can switch to a reversible reading style with clearer text, strong contrast on supported content surfaces, decorative gradient removal, larger controls, underlined text links, visible focus and reduced motion. Recognized standard Divi content rows and columns are displayed vertically without removing links, images or forms. The preference is stored in their browser, not sent to a server. Administrators choose the lower left or right position; off by default. This is a supplementary reading aid, not a substitute for correcting accessibility issues.
+* Preview and audit the reading presentation from the administrator's audit panel, without changing public settings or visitor preferences. Dendrila Retro's native reading mode takes precedence when available; the plugin avoids a duplicate public eye. Reports identify the presentation and provider.
+* Save alternative text in the media library without requiring role confirmation; confirm the role separately. Existing alt attributes stored inside individual page layouts may need separate edits.
 * Export the browser report locally as JSON. No external service, telemetry, automatic transmission, remote audit server or automatic content changes are required.
 
 The interface is currently in French. This is an alpha intended for isolated test installations. Browser findings are heuristic and depend on the viewport, login state and visible page state. Complex backgrounds, iframes, shadow roots and interaction states require additional checks. No global compliance score is provided.
@@ -45,6 +47,12 @@ No. Only explicit media review actions modify accessibility metadata; the assist
 No. Stored checks run locally on WordPress. Rendered checks and exports run in the current administrator's browser.
 
 == Changelog ==
+
+= 0.2.1-alpha =
+* Compare original and reading views directly in the authenticated audit, even with the public eye disabled; separate manual and keyboard observations and identify the current view and provider in JSON.
+* Recognize native Dendrila Retro reading controls, avoid a second public eye, and preview the theme's own mode.
+* Improve visual field-label checks, potential and observed hidden focus, individual unknown contrasts, and precise DOM locators.
+* Explicitly save media alternative text independently of role confirmation and verify the stored metadata.
 
 = 0.2.0-alpha =
 * Optional public reading mode and eye button, linear standard Divi content, stronger text and button contrast, larger controls, responsive block-theme title and navigation wrapping; safer read-only query handling and nonce-protected scan continuation.

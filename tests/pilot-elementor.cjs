@@ -42,6 +42,14 @@ const id=process.env.DAA_ELEMENTOR_ID;
     const report=await page.evaluate(()=>window.DAAAudit.audit(document).findings.map(({element,...x})=>x));
     assert.ok(report.some(x=>x.rule==='field_label'&&x.locator==='#daa-elementor-unlabelled'&&x.source.includes('Elementor')&&x.source.includes('e123abc')),'Real Elementor HTML widget identified');
     await page.screenshot({path:'test-results/elementor-render.png'});
+    await panel.locator('#mode-reading').click();
+    await page.waitForFunction(()=>!Array.from(document.querySelector('#daa-render-audit').shadowRoot.querySelectorAll('button')).find(b=>b.textContent.includes('Exporter')).disabled);
+    assert.equal(await page.locator('html').getAttribute('data-daa-readable'),'');
+    assert.ok(await page.locator('#daa-elementor-unlabelled').isVisible());
+    await page.screenshot({path:'test-results/elementor-audit-reading.png'});
+    await panel.locator('#mode-original').click();
+    await page.waitForFunction(()=>!Array.from(document.querySelector('#daa-render-audit').shadowRoot.querySelectorAll('button')).find(b=>b.textContent.includes('Exporter')).disabled);
+    assert.equal(await page.locator('html').getAttribute('data-daa-readable'),null);
     console.log('Elementor Free réel : DOM rendu, widget identifié, constat localisé OK');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
