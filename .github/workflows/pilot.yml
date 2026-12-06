@@ -71,6 +71,8 @@ jobs:
           wp option update page_on_front "$ID" --path="$WP"
           RETRO=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title='Native reading fixture' --post_content="$(cat tests/pilot-retro-fixture.html)" --porcelain)
           echo "DAA_RETRO_FIXTURE_ID=$RETRO" >> "$GITHUB_ENV"
+          LAYOUT=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title='Layout and shop fixture' --post_content="$(cat tests/pilot-layout-fixture.html)" --porcelain)
+          echo "DAA_LAYOUT_FIXTURE_ID=$LAYOUT" >> "$GITHUB_ENV"
           for i in $(seq 1 13); do wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title="Fixture $i" --post_content='<p>Exemple</p>' --porcelain; done
           php -r '$im=imagecreatetruecolor(32,32); imagepng($im,$argv[1]);' "$RUNNER_TEMP/daa-pilot.png"
           MEDIA=$(wp media import "$RUNNER_TEMP/daa-pilot.png" --path="$WP" --title='Image fictive DAA' --porcelain)
@@ -101,6 +103,19 @@ jobs:
           export DAA_ELEMENTOR_ID=$(wp post list --path="$WP" --post_type=page --name=daa-elementor-pilot --field=ID)
           test -n "$DAA_ELEMENTOR_ID"
           node tests/pilot-elementor.cjs
+      - name: WooCommerce réel et en-tête de blocs
+        env:
+          DAA_PILOT_URL: http://127.0.0.1:8765
+        run: |
+          set -euo pipefail
+          WP="$RUNNER_TEMP/daa-wp"
+          wp plugin deactivate elementor --path="$WP"
+          wp plugin install woocommerce --activate --path="$WP"
+          wp plugin get woocommerce --field=version --path="$WP"
+          wp eval-file "$GITHUB_WORKSPACE/tests/pilot-woo.php" --path="$WP" --user=pilot
+          export DAA_WOO_ID=$(wp post list --path="$WP" --post_type=page --name=daa-woo-pilot --field=ID)
+          test -n "$DAA_WOO_ID"
+          node tests/pilot-woo.cjs
       - name: Captures du pilote
         if: always()
         uses: actions/upload-artifact@v4

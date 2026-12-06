@@ -1,0 +1,36 @@
+<!-- wp:html -->
+<style>
+#pilot-header-row {display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px}
+#pilot-header-row .wp-block-site-title {white-space:nowrap; flex-shrink:0; font-size:18px}
+#pilot-header-actions {display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0}
+#pilot-header-actions a,#pilot-header-actions button {padding:2px; margin:0}
+#pilot-header-actions button[hidden] {display:none!important}
+#pilot-header-actions a svg {width:20px;height:20px}
+#pilot-catalogue {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;list-style:none;padding:0}
+#pilot-catalogue li.product {min-width:0}
+.woocommerce ul.products .product .pilot-inline-booking {display:inline;background:transparent;color:#151515;max-width:100%;padding:0}
+.woocommerce #pilot-catalogue .product .pilot-inline-booking.is-hidden{display:none!important}
+#pilot-catalogue img{width:100%;height:auto}
+</style>
+<header id="pilot-layout-header"><div class="wp-block-group is-layout-flex" id="pilot-header-row">
+  <p class="wp-block-site-title" id="pilot-long-title"><a href="#pilot-shop">WordPress — laboratoire du Potager</a></p>
+  <div class="wp-block-group is-layout-flex" id="pilot-header-actions">
+    <nav class="wp-block-navigation"><button class="wp-block-navigation__responsive-container-open always-shown" id="pilot-menu" aria-label="Menu" type="button" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor"/></svg></button><button class="wp-block-navigation__responsive-container-close" hidden type="button">Fermer</button></nav>
+    <div class="wp-block-woocommerce-customer-account wc-block-customer-account"><a id="pilot-account" href="#pilot-shop" aria-label="Compte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M5 22v-3a7 7 0 0 1 14 0v3" fill="currentColor"/></svg></a></div>
+    <div class="wc-block-mini-cart"><button id="pilot-cart" class="wc-block-mini-cart__button" aria-label="Panier" type="button">Panier</button></div>
+  </div>
+</div></header>
+<main class="woocommerce" id="pilot-shop"><h1>Boutique de test</h1>
+<p class="woocommerce-result-count">2 résultats affichés</p>
+<form class="woocommerce-ordering"><label for="pilot-order">Trier les produits</label><select id="pilot-order"><option>Tri par défaut</option><option>Prix croissant</option></select></form>
+<ul class="products" id="pilot-catalogue">
+<li class="product" id="pilot-product-first"><h2 class="woocommerce-loop-product__title">Produit fictif</h2><p class="price">20,00 €</p><a class="button" href="#pilot-shop" id="pilot-add">Ajouter au panier</a></li>
+<li class="product" id="pilot-product-second"><h2 class="woocommerce-loop-product__title">Prestation de test</h2><p class="price">130,00 €</p><a class="button pilot-inline-booking" href="#pilot-shop" id="pilot-booking">Choisir un horaire de rendez-vous disponible pour cette prestation de test</a></li>
+</ul>
+<ul class="wc-block-product-template" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;padding:0">
+<li class="wc-block-product" id="pilot-block-first"><h2 class="wp-block-post-title">Produit bloc</h2><span class="wc-block-components-product-price">5,00 €</span><button class="wc-block-components-product-button__button" type="button">Ajouter au panier</button></li>
+<li class="wc-block-product" id="pilot-block-second"><h2 class="wp-block-post-title">Autre produit bloc</h2><span class="wc-block-components-product-price">10,00 €</span></li>
+</ul>
+</main>
+<footer><div class="wp-block-columns"><div class="wp-block-column"><p class="wp-block-site-title">WordPress — laboratoire du Potager</p></div><div class="wp-block-column"><nav><a href="#pilot-shop">Boutique</a></nav></div></div></footer>
+<!-- /wp:html -->

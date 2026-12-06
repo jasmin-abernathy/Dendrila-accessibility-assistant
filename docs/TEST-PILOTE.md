@@ -73,4 +73,10 @@ Le run 47112842026 a construit et installé le ZIP dans WordPress 7.1.5 / PHP 8.
 
 ## Enregistrement des alternatives
 
-Tester la sauvegarde indépendante du rôle depuis l'assistant, le rechargement et la présence de la métadonnée native, l'enregistrement via l'interface native, le rejet des nonces invalides et la validation explicite du rôle. Vérifier séparément les alternatives stockées par les éditeurs dans le contenu.
+Tester le choix du rôle au clavier et sur mobile avec le sélecteur natif, le bouton unique, les choix manquants ou incompatibles, la conservation de la saisie, le rechargement et la présence des deux métadonnées, l'enregistrement via l'interface native et le rejet des nonces invalides. Vérifier séparément les alternatives stockées par les éditeurs dans le contenu.
+
+## Retours du laboratoire : en-tête et boutique
+
+Vérifier sur les cinq largeurs que le titre de site long ne recouvre pas le menu, le compte ou le panier ; que les commandes demeurent opérables et dans l'ordre DOM ; que le catalogue mobile est sur une colonne et le bouton de réservation multiligne forme un seul rectangle. Vérifier le retour au rendu d'origine et la navigation native. Ne pas assimiler les fixtures à la validation du site utilisateur. Le paquet de test reste à 0.2.1-alpha.
+
+Le pilote ajoute WooCommerce réel après les parcours Elementor et le contrôle de deux catalogues de fixture. Il construit un en-tête à blocs natifs et des produits factices, vérifie les cinq largeurs, ouverture/fermeture du menu et du panier, sans achat réel. Le DOM et les destinations des actions restent inchangés.

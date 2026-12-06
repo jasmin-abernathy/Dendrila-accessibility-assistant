@@ -17,9 +17,10 @@ final class DAA_Admin
     {
         if ($hook === 'toplevel_page_dendrila-accessibility-assistant' ||
             str_contains($hook, 'post.php') || str_contains($hook, 'post-new.php')) {
-            wp_enqueue_style('daa-admin', plugins_url('assets/admin.css', DAA_FILE), array(), DAA_VERSION . '-render1');
+            wp_enqueue_style('daa-admin', plugins_url('assets/admin.css', DAA_FILE), array(), DAA_VERSION . '-render2');
             if ($hook === 'toplevel_page_dendrila-accessibility-assistant') {
                 wp_enqueue_script('daa-scan', plugins_url('assets/scan.js', DAA_FILE), array(), DAA_VERSION . '-scan1', true);
+                wp_enqueue_script('daa-media-role', plugins_url('assets/media-role.js', DAA_FILE), array(), DAA_VERSION . '-media2', true);
             }
         }
     }

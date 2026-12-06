@@ -8,7 +8,8 @@
   if(window.DAAReadingProvider?.retro()) { eye.remove(); return; }
   const key = eye.dataset.storageKey;
   const apply = enabled => {
-    root.toggleAttribute('data-daa-readable', enabled);
+    if(window.DAAReadingProvider?.setReading)window.DAAReadingProvider.setReading(enabled);
+    else root.toggleAttribute('data-daa-readable', enabled);
     eye.setAttribute('aria-pressed', String(enabled));
     const label = enabled ? eye.dataset.disable : eye.dataset.enable;
     eye.setAttribute('aria-label', label);

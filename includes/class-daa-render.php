@@ -56,7 +56,7 @@ final class DAA_Render
         if (!self::$active) { return; }
         wp_enqueue_script('daa-render-engine', plugins_url('assets/render-audit.js', DAA_FILE), array(), DAA_VERSION . '-render1', true);
         DAA_Visitor::enqueue_provider();
-        wp_enqueue_script('daa-render-panel', plugins_url('assets/render-panel.js', DAA_FILE), array('daa-render-engine', 'daa-reading-provider'), DAA_VERSION . '-render2', true);
+        wp_enqueue_script('daa-render-panel', plugins_url('assets/render-panel.js', DAA_FILE), array('daa-render-engine', 'daa-reading-provider'), DAA_VERSION . '-render3', true);
     }
 
     public static function toolbar($bar): void
