@@ -21,6 +21,10 @@
 
 **Un dépôt GitHub public ne signifie ni plugin référencé sur WordPress.org, ni version stable, ni compatibilité garantie.**
 
+## Mode de lecture public
+
+Le mode visiteur est facultatif, désactivé par défaut, sans collecte ni service extérieur. Le choix de présentation reste dans le stockage local du navigateur ; tester le thème et le cache avant activation. Le diagnostic administrateur conserve la présentation originale. Ne pas déclarer une conformité globale à partir de cette aide.
+
 ## Pilote local et confidentialité
 
-Le navigateur est lancé sur une page explicitement autorisée par une capacité administrateur et un nonce. Aucun envoi de rapport, collecte de saisie, service externe, serveur d'audit ou hébergement HDS n'est nécessaire. L'export est local. Le workflow de pilote doit utiliser une instance WordPress éphémère, des comptes et contenus entièrement fictifs, et produire le ZIP après tests. La fiche anglaise n'atteste pas d'une version stable ; ne pas inventer Tested up to. Les tests de licences Elementor Pro et Divi restent distincts.
+Le navigateur est lancé sur une page explicitement autorisée par une capacité administrateur et un nonce. Aucun envoi de rapport, collecte de saisie, service externe, serveur d'audit ou hébergement HDS n'est nécessaire. L'export est local. Le workflow de pilote doit utiliser une instance WordPress éphémère, des comptes et contenus entièrement fictifs, et produire le ZIP après tests. La fiche anglaise indique Tested up to: 7.1 sur la base du pilote WordPress 7.1.5 (run 47675056027) et Stable tag: 0.2.0-alpha correspondant au paquet ; l'alpha n'est pas déclarée stable pour la production. L'en-tête Update URI a été retiré pour la préparation aux règles du répertoire ; aucune publication ni système de mise à jour personnalisé n'est configuré. Les tests de licences Elementor Pro et Divi restent distincts.

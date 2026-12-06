@@ -11,6 +11,7 @@
 - [x] Validation explicite du rôle média depuis les champs natifs compatibles ; imports et anciens médias préservés.
 - [x] Audit navigateur local du DOM affiché, contrastes simples, risques de reflow et de petites cibles ; localisation et filtrage ; export JSON.
 - [x] Observation réelle de la navigation Tab/Maj+Tab, indices de focus et checklist humaine avec repères.
+- [x] Mode de lecture public facultatif : œil, choix de côté, styles réversibles, préférence locale ; distinct du diagnostic ; lecture linéaire des lignes/colonnes Divi standard reconnues, à valider sur chaque thème.
 - [x] Description principale anglaise pour le répertoire, fonctionnalité décrite sans promesse de conformité.
 
 ## Validation et limites avant distribution stable
@@ -19,5 +20,5 @@
 - [ ] Vérifier versions réelles d'Elementor Free/Pro et Divi 4/5, interfaces natives et modèles dynamiques ; les deux derniers nécessitent les extensions propriétaires/licences.
 - [ ] Vérifier visuellement les états desktop, 320/390/430 px, les aides techniques et le lecteur d'écran ; l'automatisation ne remplace pas un test humain.
 - [ ] Contraste sur fonds complexes, composants fermés, contenu encapsulé et interactions : contrôle manuel guidé, pas de verdict automatique.
-- [ ] Compatibilité et métadonnées WordPress.org (Tested up to et Stable tag seulement après validation, Update URI de distribution pilote à retirer pour le répertoire).
+- [x] Métadonnées préparées pour le répertoire (Tested up to: 7.1 testé dans le pilote, Stable tag: 0.2.0-alpha identique au paquet, Update URI retiré). La compatibilité et la publication stable restent à valider.
 - [ ] Publication stable après revue et accord.

@@ -37,7 +37,8 @@ final class DAA_Admin
             $notice = 'paused';
         }
         wp_safe_redirect(add_query_arg(array('page' => 'dendrila-accessibility-assistant',
-            'daa_notice' => $notice, 'daa_continue' => $notice === 'running' ? '1' : '0'), admin_url('admin.php')));
+            'daa_notice' => $notice, 'daa_continue' => $notice === 'running' ? '1' : '0',
+            'daa_continue_token' => $notice === 'running' ? wp_create_nonce('daa_continue') : ''), admin_url('admin.php')));
         exit;
     }
 
@@ -141,13 +142,25 @@ final class DAA_Admin
         echo '</div>';
     }
 
+    // The following fixed GET keys control presentation only. The auto-continue flag
+    // also requires its dedicated nonce before the separately protected AJAX request.
+    private static function query(string $key): string
+    {
+        if (!in_array($key, array('daa_post_page', 'daa_media_page', 'daa_media', 'daa_notice', 'daa_continue', 'daa_continue_token'), true)) { return ''; }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation/status; automatic continuation is nonce-checked below.
+        return isset($_GET[$key]) && is_string($_GET[$key]) ? sanitize_text_field(wp_unslash($_GET[$key])) : '';
+    }
+
     public static function render(): void
     {
         if (!current_user_can('manage_options')) { return; }
         $job = DAA_Job::state();
         $summary = DAA_Job::summary($job);
-        $postPage = isset($_GET['daa_post_page']) ? max(1, absint($_GET['daa_post_page'])) : 1;
-        $mediaPage = isset($_GET['daa_media_page']) ? max(1, absint($_GET['daa_media_page'])) : 1;
+        $postPage = max(1, absint(self::query('daa_post_page')));
+        $mediaPage = max(1, absint(self::query('daa_media_page')));
+        $notice = self::query('daa_notice');
+        $autoContinue = self::query('daa_continue') === '1'
+            && (bool) wp_verify_nonce(self::query('daa_continue_token'), 'daa_continue');
         $last = $job ? DAA_Job::report($job, 'posts', $postPage) : get_option('daa_last_audit', array());
         $last = is_array($last) ? $last : array();
         $rows = is_array($last['posts'] ?? null) ? $last['posts'] : array();
@@ -169,7 +182,7 @@ final class DAA_Admin
         $mediaToReview = array_values(array_filter($mediaItems, static fn ($row) =>
             in_array($row['status'] ?? '', array('pending','needs_review','legacy_missing','error'), true)
         ));
-        $selected = isset($_GET['daa_media']) ? absint($_GET['daa_media']) : 0;
+        $selected = absint(self::query('daa_media'));
         $found = $job ? (int) $job['found'] : array_sum(array_map(static fn($row) => (int) ($row['count'] ?? 0), $rows));
         $affected = $job ? (int) $job['affected'] : count(array_filter($rows, static fn($row) => !empty($row['count'])));
         ?>
@@ -179,16 +192,19 @@ final class DAA_Admin
                 <h1>Accessibility Assistant <span class="daa-alpha">alpha</span></h1>
                 <p>Des constats précis, des conseils pour les corriger et une lecture prudente d’Elementor et Divi, sans modifier votre site à votre place.</p>
             </header>
-            <?php if (isset($_GET['daa_notice']) && $_GET['daa_notice'] === 'scanned') : ?>
+            <?php if ($notice === 'scanned') : ?>
                 <div class="notice notice-success"><p>Analyse terminée. Résultats actualisés.</p></div>
-            <?php elseif (isset($_GET['daa_notice']) && $_GET['daa_notice'] === 'paused') : ?>
+            <?php elseif ($notice === 'paused') : ?>
                 <div class="notice notice-warning"><p>Analyse en pause. Les lots déjà enregistrés restent disponibles. Vous pouvez reprendre après la fin d’une autre requête éventuelle.</p></div>
+            <?php elseif ($notice === 'visitor_saved') : ?>
+                <div class="notice notice-success"><p>Réglage du mode de lecture enregistré.</p></div>
             <?php endif; ?>
             <div class="daa-caution" role="note">
                 <strong>Ce n’est pas un audit RGAA/WCAG.</strong>
                 Les vérifications portent sur du contenu enregistré et quelques paramètres de constructeurs.
                 Le diagnostic enregistré et le diagnostic du rendu sont distincts. Ouvrez « Auditer le rendu » pour contrôler le DOM, les contrastes sur fonds unis et suivre le clavier ; vérifiez manuellement les autres états et les aides techniques.
             </div>
+            <?php DAA_Visitor::settings(); ?>
             <section class="daa-panel">
                 <h2>Auditer la page réellement affichée</h2>
                 <p>Ouvrez une page publique et choisissez « Auditer ce rendu » dans la barre d’administration, ou utilisez le lien dans les résultats ci-dessous. Le navigateur mesure les contrastes simples, repère les éléments concernés et propose un parcours clavier et des vérifications humaines.</p>
@@ -215,7 +231,7 @@ final class DAA_Admin
                     <h2><?php echo $job && !$summary['done'] ? 'Progression de l’analyse' : 'Analyse terminée : 100 %'; ?></h2>
                     <?php if ($job) : ?>
                         <div id="daa-scan-state" data-run="<?php echo esc_attr($job['id']); ?>"
-                            data-auto="<?php echo !$summary['done'] && isset($_GET['daa_continue']) && $_GET['daa_continue'] === '1' ? '1' : '0'; ?>"
+                            data-auto="<?php echo !$summary['done'] && $autoContinue ? '1' : '0'; ?>"
                             data-done="<?php echo $summary['done'] ? '1' : '0'; ?>"
                             data-nonce="<?php echo esc_attr(wp_create_nonce('daa_scan_step')); ?>"
                             data-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>"

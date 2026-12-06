@@ -61,6 +61,9 @@ jobs:
           wp core download --path="$WP"
           wp config create --path="$WP" --dbname=wordpress --dbuser=wp --dbpass=wp --dbhost=127.0.0.1:3306
           wp core install --path="$WP" --url=http://127.0.0.1:8765 --title='DAA pilot' --admin_user=pilot --admin_password="$DAA_PILOT_PASSWORD" --admin_email=pilot@example.test --skip-email
+          # The isolated HTTP pilot needs no remote WordPress update requests.
+          # WP-CLI must retain network access for the real Elementor installation.
+          wp config set WP_HTTP_BLOCK_EXTERNAL '!(defined("WP_CLI") && WP_CLI)' --raw --path="$WP"
           wp plugin install "$GITHUB_WORKSPACE/dist/dendrila-accessibility-assistant.zip" --path="$WP" --activate
           wp core version --path="$WP"
           ID=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title='DAA fixture' --post_content="$(cat tests/pilot-fixture.html)" --porcelain)
@@ -107,7 +110,7 @@ jobs:
       - name: ZIP pilote validé
         uses: actions/upload-artifact@v4
         with:
-          name: dendrila-accessibility-assistant-0.1.0-alpha-pilot
+          name: dendrila-accessibility-assistant-0.2.0-alpha-pilot
           path: dist/dendrila-accessibility-assistant.zip
           if-no-files-found: error
           retention-days: 14

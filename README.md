@@ -2,7 +2,7 @@
 
 Extension WordPress libre qui aide à **repérer et corriger** certains problèmes d'accessibilité éditoriale, sans prétendre certifier la conformité RGAA ou WCAG.
 
-**0.1.0-alpha : expérimental, sans essai en production.**
+**0.2.0-alpha : expérimental, sans essai en production.**
 
 ## Première version
 
@@ -36,6 +36,10 @@ Le scanner résout aussi les compositions Gutenberg synchronisées publiques, y 
 - Gutenberg : conseils liés au bloc sélectionné ; Elementor et Divi Visual Builder : aide au niveau des champs reconnus et liens vers l’éditeur. Les variations d’interface inconnues restent couvertes par l’audit du rendu.
 - Médias : validation explicite du rôle dans les interfaces natives compatibles après sauvegarde de l’alternative, sans réécriture automatique ni blocage d’import. Le rôle d’une image dans chaque page doit rester contextualisé.
 
+## Mode de lecture des visiteurs
+
+Dans Accessibilité, section « Mode de lecture pour les visiteurs », choisir le bouton œil en bas à gauche ou à droite (désactivé par défaut). Le visiteur choisit lui-même la présentation : typographie système lisible, interligne, fonds opaques sur surfaces reconnues, liens textuels soulignés, boutons contrastés, focus et animations réduites. La préférence locale est réversible et conservée sur les pages du site. Aucun service externe ni modification des contenus. Auditer le rendu d'origine séparément ; tester les thèmes, menus, formulaires, CTA, contrastes complexes et widgets propriétaires avant production. Sur les pages Divi, les lignes et colonnes standard reconnues dans le contenu principal sont linéarisées, sans supprimer les images, liens, formulaires, navigation ou contenus masqués. Les modules interactifs restent en place ; les variantes propriétaires et compositions complexes doivent être validées sur site pilote. Les caches de pages doivent être purgés après changement du réglage.
+
 ## Installer sur un WordPress de test
 
 WordPress 6.5+ et PHP 8.1+ (extension DOM/XML requise pour l'analyse HTML).
@@ -47,7 +51,7 @@ WordPress 6.5+ et PHP 8.1+ (extension DOM/XML requise pour l'analyse HTML).
 5. Corriger dans l'éditeur ou dans le constructeur concerné, enregistrer puis relancer l'analyse. Dans la section **Médiathèque : images à compléter**, choisir une image, préciser son rôle, puis valider son texte alternatif. Les anciennes images ne sont pas bloquées.
 6. Ouvrir « Auditer le rendu », repérer les éléments, effectuer le parcours clavier, compléter les vérifications humaines et relancer après correction.
 
-La fabrication du ZIP de test dépend des contrôles PHP, **pas** de la conformité des métadonnées à WordPress.org. Le workflow indépendant « WordPress Plugin Check » vérifie les règles de publication et peut rester en échec tant que la version est expérimentale. Cela ne signifie pas que le ZIP est prêt pour la production.
+Le ZIP du pilote est produit après les tests sur une instance WordPress réelle ; le workflow indépendant « WordPress Plugin Check » vérifie les règles de publication. Les métadonnées indiquent la version alpha et la branche WordPress 7.1 testée (7.1.5). Le champ Stable tag du répertoire désigne le paquet, pas une certification de stabilité. Aucun dépôt WordPress.org ni déploiement client n'est effectué par ces workflows.
 
 Voir le [protocole de test pilote](docs/TEST-PILOTE.md) avant d'annoncer une compatibilité réelle avec un constructeur.
 
