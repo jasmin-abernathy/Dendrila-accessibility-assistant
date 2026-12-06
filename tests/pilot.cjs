@@ -193,6 +193,42 @@ async function main(){
     await eye.waitFor();
     assert.equal(await eye.getAttribute('aria-pressed'),'true','Preference survives navigation');
     await eye.click();
+    const layoutId=process.env.DAA_LAYOUT_FIXTURE_ID;
+    assert.ok(layoutId,'Header/catalogue fixture seeded');
+    await reader.goto(base+'/?page_id='+layoutId);
+    await eye.waitFor();
+    assert.equal(await eye.getAttribute('aria-pressed'),'false');
+    for(const width of [320,390,430,768,1280]){
+      await reader.setViewportSize({width,height:820});
+      await eye.click();
+      const longTitle=reader.locator('#pilot-long-title a');
+      const navs=reader.locator('#pilot-header-actions');
+      const titleBox=await longTitle.boundingBox();
+      const actionsBox=await navs.boundingBox();
+      assert.ok(titleBox&&actionsBox&&titleBox.x>=0&&titleBox.x+titleBox.width<=width+1,'Long title fits '+width);
+      assert.ok(await longTitle.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Title does not clip');
+      if(width<=768)assert.ok(actionsBox.y>=titleBox.y+titleBox.height-1,'Controls below title '+width);
+      for(const id of ['pilot-menu','pilot-account','pilot-cart']){
+        const box=await reader.locator('#'+id).boundingBox();
+        assert.ok(box&&box.width>=44&&box.height>=44&&box.x>=0&&box.x+box.width<=width+1,'Header target fits '+id+' '+width);
+      }
+      assert.equal(await reader.locator('.wp-block-navigation__responsive-container-close[hidden]').count(),1);
+      assert.ok(!await reader.locator('.wp-block-navigation__responsive-container-close[hidden]').isVisible(),'Closed control remains hidden');
+      const product=await reader.locator('#pilot-product-first').boundingBox(),second=await reader.locator('#pilot-product-second').boundingBox();
+      const block1=await reader.locator('#pilot-block-first').boundingBox(),block2=await reader.locator('#pilot-block-second').boundingBox();
+      if(width<=600){
+        assert.ok(second.y>=product.y+product.height-1,'Classic products linear');
+        assert.ok(block2.y>=block1.y+block1.height-1,'Block products linear');
+      }
+      const cta=reader.locator('#pilot-booking');
+      await assertReadingButton(reader,'#pilot-booking',width);
+      assert.ok(await cta.evaluate(el=>{const b=el.getBoundingClientRect();return getComputedStyle(el).display!=='inline'&&el.getClientRects().length===1&&b.height>=44&&el.scrollWidth<=el.clientWidth+2;}),'Multiline booking CTA is a single box');
+      assert.ok(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'No layout overflow '+width);
+      await reader.screenshot({path:'test-results/layout-reading-'+width+'.png',fullPage:true});
+      await eye.click();
+      assert.equal(await reader.locator('#pilot-header-row').evaluate(el=>getComputedStyle(el).flexDirection),'row','Original header layout restored');
+      assert.equal(await reader.locator('#pilot-booking').evaluate(el=>getComputedStyle(el).display),'inline','Original CTA restored');
+    }
     await anonymous.close();
     await page.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant');
     await page.locator('#daa-visitor-position').selectOption('right');

@@ -34,7 +34,7 @@ jobs:
           unzip -Z -1 dist/dendrila-accessibility-assistant.zip | grep -q '^dendrila-accessibility-assistant/dendrila-accessibility-assistant.php$'
       - uses: actions/upload-artifact@v4
         with:
-          name: dendrila-accessibility-assistant-0.2.2-alpha
+          name: dendrila-accessibility-assistant-0.2.1-alpha
           path: dist/dendrila-accessibility-assistant.zip
           if-no-files-found: error
           retention-days: 14

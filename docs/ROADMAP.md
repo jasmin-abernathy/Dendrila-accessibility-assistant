@@ -20,5 +20,5 @@
 - [ ] Vérifier versions réelles d'Elementor Free/Pro et Divi 4/5, interfaces natives et modèles dynamiques ; les deux derniers nécessitent les extensions propriétaires/licences.
 - [ ] Vérifier visuellement les états desktop, 320/390/430 px, les aides techniques et le lecteur d'écran ; l'automatisation ne remplace pas un test humain.
 - [ ] Contraste sur fonds complexes, composants fermés, contenu encapsulé et interactions : contrôle manuel guidé, pas de verdict automatique.
-- [x] Métadonnées préparées pour le répertoire (Tested up to: 7.1 testé dans le pilote, Stable tag: 0.2.2-alpha identique au paquet, Update URI retiré). La compatibilité et la publication stable restent à valider.
+- [x] Métadonnées préparées pour le répertoire (Tested up to: 7.1 testé dans le pilote, Stable tag: 0.2.1-alpha identique au paquet, Update URI retiré). La compatibilité et la publication stable restent à valider.
 - [ ] Publication stable après revue et accord.

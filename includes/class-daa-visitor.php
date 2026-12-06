@@ -50,7 +50,7 @@ final class DAA_Visitor
     {
         $audit = DAA_Render::is_active();
         if (!$audit && !self::available()) { return; }
-        wp_enqueue_style('daa-visitor', plugins_url('assets/visitor.css', DAA_FILE), array(), DAA_VERSION . '-reading5');
+        wp_enqueue_style('daa-visitor', plugins_url('assets/visitor.css', DAA_FILE), array(), DAA_VERSION . '-reading6');
         self::enqueue_provider();
         if (!$audit) {
             wp_enqueue_script('daa-visitor', plugins_url('assets/visitor.js', DAA_FILE), array('daa-reading-provider'), DAA_VERSION, true);
