@@ -20,6 +20,7 @@ final class DAA_Admin
             wp_enqueue_style('daa-admin', plugins_url('assets/admin.css', DAA_FILE), array(), DAA_VERSION . '-render1');
             if ($hook === 'toplevel_page_dendrila-accessibility-assistant') {
                 wp_enqueue_script('daa-scan', plugins_url('assets/scan.js', DAA_FILE), array(), DAA_VERSION . '-scan1', true);
+                wp_enqueue_script('daa-media-role', plugins_url('assets/media-role.js', DAA_FILE), array(), DAA_VERSION, true);
             }
         }
     }

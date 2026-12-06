@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Dendrila Accessibility Assistant
  * Description: Diagnostics éditoriaux d'accessibilité dans WordPress, Elementor et Divi, avec corrections guidées et mode de lecture facultatif, sans réécriture des contenus.
- * Version: 0.2.1-alpha
+ * Version: 0.2.2-alpha
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Author: Le Potager du Web
@@ -12,7 +12,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('DAA_VERSION', '0.2.1-alpha');
+define('DAA_VERSION', '0.2.2-alpha');
 define('DAA_FILE', __FILE__);
 define('DAA_DIR', plugin_dir_path(__FILE__));
 

@@ -365,20 +365,73 @@ async function main(){
     assert.ok(mediaId,'Real attachment seeded');
     const mediaEditor=base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant&daa_media='+mediaId+'#daa-media-editor';
     await page.goto(mediaEditor);
-    assert.equal(await page.locator('input[name="daa_purpose"]:checked').count(),0,'Initial image role unset');
-    await page.locator('#daa_alt').fill('Alternative sans rôle');
-    await page.getByRole('button',{name:'Enregistrer le texte alternatif',exact:true}).click();
-    await page.getByText('Texte alternatif enregistré dans la médiathèque.').waitFor();
+    const mediaForm=page.locator('#daa-media-review-form');
+    const role=mediaForm.getByLabel('Rôle de l’image (obligatoire)',{exact:true});
+    const save=mediaForm.getByRole('button',{name:'Enregistrer et valider le rôle',exact:true});
+    const alt=mediaForm.locator('#daa_alt');
+    assert.equal(await mediaForm.locator('button[type="submit"],input[type="submit"]').count(),1,'One save action');
+    assert.equal(await role.inputValue(),'','Initial image role unset');
+    await alt.fill('Alternative à conserver');
+    await save.click();
+    assert.equal(await role.evaluate(e=>e.validity.valueMissing),true,'Missing role blocked by native validation');
+    assert.equal(await alt.inputValue(),'Alternative à conserver','Missing choice does not discard input');
+    await role.focus();
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await role.inputValue(),'informative','Native keyboard choice');
+    await alt.fill('');
+    await save.click();
+    assert.equal(await alt.evaluate(e=>e.validity.valid),false,'Informative alt required');
+    await alt.fill('Alternative informative');
+    await role.selectOption('decorative');
+    await save.click();
+    assert.equal(await alt.inputValue(),'Alternative informative','Decorative selection does not erase input');
+    assert.equal(await alt.evaluate(e=>e.validity.customError),true,'Conflicting decorative alt is explained');
+    await role.selectOption('informative');
+    await save.click();
+    await page.getByText('Texte alternatif et rôle enregistrés dans la médiathèque.').waitFor();
     assert.equal(new URL(page.url()).hash,'#daa-media-editor','Save returns to edited image');
-    assert.equal(await page.locator('#daa_alt').inputValue(),'Alternative sans rôle');
-    assert.equal(await page.locator('input[name="daa_purpose"]:checked').count(),0,'Role remains unset');
-    await page.locator('#daa_alt').fill('Alternative conservée malgré un rôle manquant');
-    await page.getByRole('button',{name:'Enregistrer et valider le rôle'}).click();
+    await page.reload();
+    assert.equal(await role.inputValue(),'informative','Role persists after reload');
+    assert.equal(await alt.inputValue(),'Alternative informative');
+    for(const width of [320,390,430,768,1280]){
+      await page.setViewportSize({width,height:820});
+      await role.scrollIntoViewIfNeeded();
+      for(const control of [role,alt,save]){
+        const bounds=await control.boundingBox();
+        assert.ok(bounds&&bounds.width>=44&&bounds.height>=44&&bounds.x>=-1&&bounds.x+bounds.width<=width+1,'Media control fits '+width);
+      }
+      await page.screenshot({path:'test-results/media-role-'+width+'.png'});
+    }
+    const mobileContext=await browser.newContext({storageState:await page.context().storageState(),viewport:{width:390,height:820},hasTouch:true,isMobile:true});
+    const mobile=await mobileContext.newPage();
+    await mobile.goto(mediaEditor);
+    const mobileRole=mobile.getByLabel('Rôle de l’image (obligatoire)',{exact:true});
+    const mobileAlt=mobile.locator('#daa_alt');
+    assert.equal(await mobileRole.inputValue(),'informative');
+    await mobileRole.scrollIntoViewIfNeeded();
+    assert.ok(await mobileRole.evaluate(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===e;}),'Touch target is not covered');
+    await mobileRole.selectOption('decorative');
+    await mobileAlt.fill('');
+    await mobile.getByRole('button',{name:'Enregistrer et valider le rôle',exact:true}).tap();
+    await mobile.getByText('Texte alternatif et rôle enregistrés dans la médiathèque.').waitFor();
+    await mobile.reload();
+    assert.equal(await mobileRole.inputValue(),'decorative','Decorative role persists on mobile');
+    assert.equal(await mobileAlt.inputValue(),'');
+    await mobile.screenshot({path:'test-results/media-role-touch.png'});
+    await mobileContext.close();
+    // Server-side fallback if JS/native constraint checks are bypassed: keep
+    // the text, identify the unvalidated role, and return to the image.
+    await page.goto(mediaEditor);
+    const nonce=await mediaForm.locator('input[name="_wpnonce"]').inputValue();
+    const fallback=await page.request.post(base+'/wp-admin/admin-post.php',{form:{action:'daa_media_review',daa_id:mediaId,_wpnonce:nonce,daa_purpose:'informative',daa_alt:''}});
+    assert.ok(fallback.ok());
+    await page.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant&daa_media='+mediaId+'&daa_media_saved=1&daa_media_error=role&daa_media_role=informative#daa-media-editor');
     await page.getByText('Le texte a été enregistré, mais le rôle n’a pas été validé.').waitFor();
-    assert.equal(await page.locator('#daa_alt').inputValue(),'Alternative conservée malgré un rôle manquant');
-    await page.locator('#daa_alt').fill('');
-    await page.getByRole('button',{name:'Enregistrer le texte alternatif',exact:true}).click();
-    await page.getByText('Texte alternatif enregistré dans la médiathèque.').waitFor();
+    assert.equal(await role.inputValue(),'informative','Attempted role redisplayed');
+    assert.equal(await alt.inputValue(),'','Server preserves supplied alt');
+    await role.selectOption('decorative');
+    await save.click();
+    await page.getByText('Texte alternatif et rôle enregistrés dans la médiathèque.').waitFor();
     await page.goto(base+'/wp-admin/upload.php?item='+mediaId);
     let native=page.locator('.daa-native-review').first();
     if(!(await native.isVisible())) {
@@ -409,9 +462,10 @@ async function main(){
     await native.locator('[role=status]').filter({hasText:'Usage par défaut validé'}).waitFor();
     await page.goto(mediaEditor);
     assert.equal(await page.locator('#daa_alt').inputValue(),'Texte enregistré par Dendrila');
+    assert.equal(await role.inputValue(),'informative','Native saved role visible in assistant');
     await page.locator('#daa_alt').fill('Alternative modifiée depuis le tableau de bord');
-    await page.getByRole('button',{name:'Enregistrer le texte alternatif',exact:true}).click();
-    await page.getByText('Texte alternatif enregistré dans la médiathèque.').waitFor();
+    await save.click();
+    await page.getByText('Texte alternatif et rôle enregistrés dans la médiathèque.').waitFor();
     assert.equal(await page.locator('#daa_alt').inputValue(),'Alternative modifiée depuis le tableau de bord');
     await page.reload();
     assert.equal(await page.locator('#daa_alt').inputValue(),'Alternative modifiée depuis le tableau de bord');

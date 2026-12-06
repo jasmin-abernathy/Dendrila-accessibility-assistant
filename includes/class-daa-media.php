@@ -189,9 +189,7 @@ final class DAA_Media
             ? sanitize_key(wp_unslash($_POST['daa_purpose'])) : '';
         $alt = isset($_POST['daa_alt']) && is_string($_POST['daa_alt'])
             ? sanitize_text_field(wp_unslash($_POST['daa_alt'])) : '';
-        $intent = isset($_POST['daa_intent']) && is_string($_POST['daa_intent']) ? sanitize_key(wp_unslash($_POST['daa_intent'])) : 'review';
-        $review = $intent === 'review';
-        if (!in_array($intent, array('review', 'save_alt'), true) || !isset($_POST['daa_alt']) || !is_string($_POST['daa_alt']) || !self::valid_alt($alt)) {
+        if (!isset($_POST['daa_alt']) || !is_string($_POST['daa_alt']) || !self::valid_alt($alt)) {
             wp_safe_redirect(add_query_arg(array(
                 'page' => 'dendrila-accessibility-assistant',
                 'daa_media' => $id,
@@ -204,8 +202,8 @@ final class DAA_Media
         if (!self::persist_alt($id, $alt)) {
             wp_die('Le texte alternatif n’a pas été enregistré. Revenez au formulaire et réessayez.', 'Enregistrement impossible', array('response' => 409, 'back_link' => true));
         }
-        $invalidRole = $review && !self::reviewed($purpose, $alt);
-        if ($review && !$invalidRole) {
+        $invalidRole = !self::reviewed($purpose, $alt);
+        if (!$invalidRole) {
             update_post_meta($id, self::META, $purpose);
             if (self::status($id) !== $purpose) {
                 wp_die('Le texte a été enregistré, mais pas la validation du rôle. Réessayez.', 'Validation impossible', array('response' => 409, 'back_link' => true));
@@ -226,6 +224,7 @@ final class DAA_Media
             'page' => 'dendrila-accessibility-assistant',
             'daa_media' => $id,
             'daa_media_saved' => '1', 'daa_media_error' => $invalidRole ? 'role' : '0',
+            'daa_media_role' => $invalidRole && in_array($purpose, array('informative', 'decorative'), true) ? $purpose : '',
             'daa_media_page' => $mediaPage, 'daa_post_page' => $postPage,
         ), admin_url('admin.php')) . '#daa-media-editor');
         exit;
@@ -244,35 +243,38 @@ final class DAA_Media
         echo '<p><strong>' . esc_html((string) get_the_title($id)) . '</strong> · ' .
             esc_html($state === 'legacy_missing' ? 'Ancienne image à revoir' :
                 ($state === 'pending' ? 'Nouvelle image à compléter' : 'Vérification des informations')) . '</p>';
-        echo '<p>Vous pouvez enregistrer le texte alternatif sans valider le rôle. Les anciennes images restent utilisables pendant leur mise à jour.</p>';
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice; media writes use the protected POST handler.
-        if (isset($_GET['daa_media_error']) && is_string($_GET['daa_media_error']) && sanitize_key(wp_unslash($_GET['daa_media_error'])) === '1') {
+        echo '<p>Choisissez le rôle de cette image, puis enregistrez son alternative.</p>';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only feedback after a protected POST.
+        $error = isset($_GET['daa_media_error']) && is_string($_GET['daa_media_error']) ? sanitize_key(wp_unslash($_GET['daa_media_error'])) : '';
+        if ($error === 'role') {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only redisplays a whitelisted attempted selection, never writes metadata.
+            $attempt = isset($_GET['daa_media_role']) && is_string($_GET['daa_media_role']) ? sanitize_key(wp_unslash($_GET['daa_media_role'])) : '';
+            $purpose = in_array($attempt, array('informative', 'decorative'), true) ? $attempt : '';
+        }
+        if ($error === '1') {
             echo '<p class="daa-caution" role="alert">Enregistrement impossible : vérifiez le texte (1 200 caractères maximum) et réessayez.</p>';
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice; media writes use the protected POST handler.
-        if (isset($_GET['daa_media_saved']) && is_string($_GET['daa_media_saved']) && sanitize_key(wp_unslash($_GET['daa_media_saved'])) === '1') {
-            echo '<p class="notice notice-success" role="status">Texte alternatif enregistré dans la médiathèque.</p>';
+        if ($error === '0' && isset($_GET['daa_media_saved']) && is_string($_GET['daa_media_saved']) && sanitize_key(wp_unslash($_GET['daa_media_saved'])) === '1') {
+            echo '<p class="notice notice-success" role="status">Texte alternatif et rôle enregistrés dans la médiathèque.</p>';
         }
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice after protected POST.
-        if (isset($_GET['daa_media_error']) && is_string($_GET['daa_media_error']) && sanitize_key(wp_unslash($_GET['daa_media_error'])) === 'role') {
+        if ($error === 'role') {
             echo '<p class="daa-caution" role="alert">Le texte a été enregistré, mais le rôle n’a pas été validé. Choisissez une image informative avec une alternative, ou une image décorative avec un texte vide.</p>';
         }
-        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        echo '<form id="daa-media-review-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="daa_media_review"><input type="hidden" name="daa_id" value="' . esc_attr((string) $id) . '">';
         echo '<input type="hidden" name="daa_media_page" value="' . esc_attr((string) $mediaPage) . '"><input type="hidden" name="daa_post_page" value="' . esc_attr((string) $postPage) . '">';
         wp_nonce_field('daa_media_review_' . $id);
-        echo '<fieldset><legend><strong>Cette image sert à…</strong></legend>';
-        echo '<label class="daa-choice"><input type="radio" name="daa_purpose" value="informative" ' .
-            checked($purpose, 'informative', false) . '> Transmettre une information ou illustrer le propos</label>';
-        echo '<label class="daa-choice"><input type="radio" name="daa_purpose" value="decorative" ' .
-            checked($purpose, 'decorative', false) . '> Décorer uniquement, sans information à transmettre</label>';
-        echo '</fieldset>';
-        echo '<p><label for="daa_alt"><strong>Texte alternatif</strong></label><br><textarea id="daa_alt" name="daa_alt" rows="3" maxlength="1200" class="large-text">' .
+        echo '<p class="daa-media-field"><label for="daa_purpose"><strong>Rôle de l’image (obligatoire)</strong></label>';
+        echo '<select id="daa_purpose" name="daa_purpose" required aria-describedby="daa-role-help">';
+        echo '<option value="" ' . selected(in_array($purpose, array('informative', 'decorative'), true) ? $purpose : '', '', false) . '>Choisir le rôle</option>';
+        echo '<option value="informative" ' . selected($purpose, 'informative', false) . '>Image informative</option>';
+        echo '<option value="decorative" ' . selected($purpose, 'decorative', false) . '>Image décorative</option></select></p>';
+        echo '<p id="daa-role-help" class="description">Informative : transmet une information ou illustre le propos. Décorative : ne transmet aucune information.</p>';
+        echo '<p class="daa-media-field"><label for="daa_alt"><strong>Texte alternatif</strong></label><textarea id="daa_alt" name="daa_alt" rows="3" maxlength="1200" class="large-text" aria-describedby="daa-alt-help">' .
             esc_textarea($alt) . '</textarea></p>';
-        echo '<p class="description">Pour une image informative, décrivez son rôle dans la page, en quelques mots. Pour une image décorative, laissez ce champ vide et sélectionnez l’option « Décorer uniquement ».</p>';
-        echo '<p class="description">Enregistrez le texte seul sans choisir de rôle, ou validez également le rôle de l’image. Une alternative déjà intégrée dans un bloc ou un constructeur peut être indépendante de celle de la médiathèque.</p>';
-        echo '<p class="submit"><button type="submit" class="button button-primary" name="daa_intent" value="save_alt">Enregistrer le texte alternatif</button> ';
-        echo '<button type="submit" class="button" name="daa_intent" value="review">Enregistrer et valider le rôle</button></p>';
+        echo '<p id="daa-alt-help" class="description">Décrivez une image informative en quelques mots. Pour une image décorative, laissez le texte vide. Une alternative déjà intégrée dans une page peut être indépendante de celle de la médiathèque.</p>';
+        echo '<p class="submit"><button type="submit" class="button button-primary">Enregistrer et valider le rôle</button></p>';
         echo '</form><p><a href="' . esc_url(admin_url('upload.php')) . '">Retour à la médiathèque</a></p></section>';
     }
 }

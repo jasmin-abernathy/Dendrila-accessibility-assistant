@@ -33,7 +33,7 @@ Le plugin aide à corriger des contenus, mais ne produit pas de certificat RGAA/
 | P15 | Naviguer dans l'interface d'administration au clavier, zoom 200 %, lecteur d'écran | Titres, boutons, radios, erreurs et progression utilisables ; documenter toute difficulté | Non testé |
 | P16 | Désactiver l'extension, recharger les pages de test et leurs éditeurs | Aucune donnée de constructeur perdue ou modifiée ; aucune dépendance introduite | Non testé |
 
-## Mode de lecture public (0.2.1-alpha)
+## Mode de lecture public (0.2.2-alpha)
 
 - Désactivé par défaut ; absence de script et de bouton. Activer à gauche puis à droite via un POST administrateur protégé. Rejeter nonce invalide et abonné. Vérifier la purge de cache sur un site réel.
 - Visiteur anonyme : bouton œil 44 px minimum à 320/390/430/768/1280 px, clavier, focus, état pressé, SVG intact, bascule aller/retour, conservation entre pages, stockage inaccessible et retour via historique.
@@ -73,4 +73,4 @@ Le run 47112842026 a construit et installé le ZIP dans WordPress 7.1.5 / PHP 8.
 
 ## Enregistrement des alternatives
 
-Tester la sauvegarde indépendante du rôle depuis l'assistant, le rechargement et la présence de la métadonnée native, l'enregistrement via l'interface native, le rejet des nonces invalides et la validation explicite du rôle. Vérifier séparément les alternatives stockées par les éditeurs dans le contenu.
+Tester le choix du rôle au clavier et sur mobile avec le sélecteur natif, le bouton unique, les choix manquants ou incompatibles, la conservation de la saisie, le rechargement et la présence des deux métadonnées, l'enregistrement via l'interface native et le rejet des nonces invalides. Vérifier séparément les alternatives stockées par les éditeurs dans le contenu.

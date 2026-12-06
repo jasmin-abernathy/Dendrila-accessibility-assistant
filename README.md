@@ -2,7 +2,7 @@
 
 Extension WordPress libre qui aide à **repérer et corriger** certains problèmes d'accessibilité éditoriale, sans prétendre certifier la conformité RGAA ou WCAG.
 
-**0.2.1-alpha : expérimental, sans essai en production.**
+**0.2.2-alpha : expérimental, sans essai en production.**
 
 ## Première version
 
@@ -42,7 +42,7 @@ Dans Accessibilité, section « Mode de lecture pour les visiteurs », choisir l
 
 ## Enregistrement des alternatives
 
-L'assistant de la médiathèque dispose d'une action « Enregistrer le texte alternatif » qui ne requiert pas de choix de rôle, et d'une action de validation du rôle. Dans les interfaces natives reconnues, le bouton d'enregistrement transmet le texte effectivement saisi. Le serveur vérifie la métadonnée relue avant de confirmer l'enregistrement. Si un bloc ou un constructeur a stocké sa propre alternative dans le contenu d'une page, celle-ci doit être corrigée dans son éditeur ; aucune réécriture automatique de contenu.
+L'assistant de la médiathèque utilise une liste native obligatoire pour choisir le rôle, et un seul bouton « Enregistrer et valider le rôle ». Le texte n'est pas effacé automatiquement lorsqu'un rôle est choisi. Une validation invalide est expliquée, sans perte de la saisie. Dans les interfaces natives reconnues, le bouton d'enregistrement transmet le texte effectivement saisi. Le serveur vérifie la métadonnée relue avant de confirmer l'enregistrement. Si un bloc ou un constructeur a stocké sa propre alternative dans le contenu d'une page, celle-ci doit être corrigée dans son éditeur ; aucune réécriture automatique de contenu.
 
 ## Installer sur un WordPress de test
 
