@@ -191,12 +191,12 @@ final class DAA_Media
             ? sanitize_text_field(wp_unslash($_POST['daa_alt'])) : '';
         $intent = isset($_POST['daa_intent']) && is_string($_POST['daa_intent']) ? sanitize_key(wp_unslash($_POST['daa_intent'])) : 'review';
         $review = $intent === 'review';
-        if (!in_array($intent, array('review', 'save_alt'), true) || !isset($_POST['daa_alt']) || !is_string($_POST['daa_alt']) || !self::valid_alt($alt) || ($review && !self::reviewed($purpose, $alt))) {
+        if (!in_array($intent, array('review', 'save_alt'), true) || !isset($_POST['daa_alt']) || !is_string($_POST['daa_alt']) || !self::valid_alt($alt)) {
             wp_safe_redirect(add_query_arg(array(
                 'page' => 'dendrila-accessibility-assistant',
                 'daa_media' => $id,
                 'daa_media_error' => '1', 'daa_media_page' => $mediaPage, 'daa_post_page' => $postPage,
-            ), admin_url('admin.php')));
+            ), admin_url('admin.php')) . '#daa-media-editor');
             exit;
         }
         // Media itself is never deleted, replaced, or modified beyond its
@@ -204,7 +204,8 @@ final class DAA_Media
         if (!self::persist_alt($id, $alt)) {
             wp_die('Le texte alternatif n’a pas été enregistré. Revenez au formulaire et réessayez.', 'Enregistrement impossible', array('response' => 409, 'back_link' => true));
         }
-        if ($review) {
+        $invalidRole = $review && !self::reviewed($purpose, $alt);
+        if ($review && !$invalidRole) {
             update_post_meta($id, self::META, $purpose);
             if (self::status($id) !== $purpose) {
                 wp_die('Le texte a été enregistré, mais pas la validation du rôle. Réessayez.', 'Validation impossible', array('response' => 409, 'back_link' => true));
@@ -224,8 +225,9 @@ final class DAA_Media
         wp_safe_redirect(add_query_arg(array(
             'page' => 'dendrila-accessibility-assistant',
             'daa_media' => $id,
-            'daa_media_saved' => '1', 'daa_media_page' => $mediaPage, 'daa_post_page' => $postPage,
-        ), admin_url('admin.php')));
+            'daa_media_saved' => '1', 'daa_media_error' => $invalidRole ? 'role' : '0',
+            'daa_media_page' => $mediaPage, 'daa_post_page' => $postPage,
+        ), admin_url('admin.php')) . '#daa-media-editor');
         exit;
     }
 
@@ -245,11 +247,15 @@ final class DAA_Media
         echo '<p>Vous pouvez enregistrer le texte alternatif sans valider le rôle. Les anciennes images restent utilisables pendant leur mise à jour.</p>';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice; media writes use the protected POST handler.
         if (isset($_GET['daa_media_error']) && is_string($_GET['daa_media_error']) && sanitize_key(wp_unslash($_GET['daa_media_error'])) === '1') {
-            echo '<p class="daa-caution" role="alert">Choisissez le rôle de l’image. Une image informative doit avoir une description ; une image décorative doit avoir un texte alternatif vide.</p>';
+            echo '<p class="daa-caution" role="alert">Enregistrement impossible : vérifiez le texte (1 200 caractères maximum) et réessayez.</p>';
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice; media writes use the protected POST handler.
         if (isset($_GET['daa_media_saved']) && is_string($_GET['daa_media_saved']) && sanitize_key(wp_unslash($_GET['daa_media_saved'])) === '1') {
             echo '<p class="notice notice-success" role="status">Texte alternatif enregistré dans la médiathèque.</p>';
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice after protected POST.
+        if (isset($_GET['daa_media_error']) && is_string($_GET['daa_media_error']) && sanitize_key(wp_unslash($_GET['daa_media_error'])) === 'role') {
+            echo '<p class="daa-caution" role="alert">Le texte a été enregistré, mais le rôle n’a pas été validé. Choisissez une image informative avec une alternative, ou une image décorative avec un texte vide.</p>';
         }
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="daa_media_review"><input type="hidden" name="daa_id" value="' . esc_attr((string) $id) . '">';

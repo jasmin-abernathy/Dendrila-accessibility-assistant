@@ -363,6 +363,22 @@ async function main(){
     assert.ok(!raw.includes('never-export-this-synthetic-value'));
     const mediaId=process.env.DAA_PILOT_MEDIA_ID;
     assert.ok(mediaId,'Real attachment seeded');
+    const mediaEditor=base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant&daa_media='+mediaId+'#daa-media-editor';
+    await page.goto(mediaEditor);
+    assert.equal(await page.locator('input[name="daa_purpose"]:checked').count(),0,'Initial image role unset');
+    await page.locator('#daa_alt').fill('Alternative sans rôle');
+    await page.getByRole('button',{name:'Enregistrer le texte alternatif',exact:true}).click();
+    await page.getByText('Texte alternatif enregistré dans la médiathèque.').waitFor();
+    assert.equal(new URL(page.url()).hash,'#daa-media-editor','Save returns to edited image');
+    assert.equal(await page.locator('#daa_alt').inputValue(),'Alternative sans rôle');
+    assert.equal(await page.locator('input[name="daa_purpose"]:checked').count(),0,'Role remains unset');
+    await page.locator('#daa_alt').fill('Alternative conservée malgré un rôle manquant');
+    await page.getByRole('button',{name:'Enregistrer et valider le rôle'}).click();
+    await page.getByText('Le texte a été enregistré, mais le rôle n’a pas été validé.').waitFor();
+    assert.equal(await page.locator('#daa_alt').inputValue(),'Alternative conservée malgré un rôle manquant');
+    await page.locator('#daa_alt').fill('');
+    await page.getByRole('button',{name:'Enregistrer le texte alternatif',exact:true}).click();
+    await page.getByText('Texte alternatif enregistré dans la médiathèque.').waitFor();
     await page.goto(base+'/wp-admin/upload.php?item='+mediaId);
     let native=page.locator('.daa-native-review').first();
     if(!(await native.isVisible())) {
@@ -391,7 +407,6 @@ async function main(){
     await native.locator('select').selectOption('informative');
     await native.getByRole('button',{name:'Enregistrer le texte et le rôle'}).click();
     await native.locator('[role=status]').filter({hasText:'Usage par défaut validé'}).waitFor();
-    const mediaEditor=base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant&daa_media='+mediaId+'#daa-media-editor';
     await page.goto(mediaEditor);
     assert.equal(await page.locator('#daa_alt').inputValue(),'Texte enregistré par Dendrila');
     await page.locator('#daa_alt').fill('Alternative modifiée depuis le tableau de bord');
@@ -400,6 +415,8 @@ async function main(){
     assert.equal(await page.locator('#daa_alt').inputValue(),'Alternative modifiée depuis le tableau de bord');
     await page.reload();
     assert.equal(await page.locator('#daa_alt').inputValue(),'Alternative modifiée depuis le tableau de bord');
+    assert.equal(new URL(page.url()).hash,'#daa-media-editor');
+    await page.locator('#daa-media-editor').scrollIntoViewIfNeeded();
     await page.screenshot({path:'test-results/media-saved.png'});
     await page.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant');
     await page.getByRole('button',{name:'Analyser maintenant'}).click();
