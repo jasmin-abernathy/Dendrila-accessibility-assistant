@@ -203,6 +203,14 @@ async function main(){
     const rightEye=right.locator('#daa-reading-eye');
     await rightEye.waitFor();
     assert.ok((await rightEye.boundingBox()).x>300,'Right placement');
+    const retroId=process.env.DAA_RETRO_FIXTURE_ID;
+    assert.ok(retroId);
+    await right.goto(base+'/?page_id='+retroId);
+    await right.waitForFunction(()=>window.DAAReadingProvider?.retro()&&!document.getElementById('daa-reading-eye'));
+    await right.locator('#retro-layout-accessible').focus();
+    await right.keyboard.press('Space');
+    assert.ok(await right.locator('#retro-layout-accessible').isChecked(),'Native toggle remains operable');
+    assert.equal(await right.locator('html').getAttribute('data-daa-readable'),null);
     await right.close();
     const restrictedStorage=await browser.newContext();
     await restrictedStorage.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage unavailable');}});});
@@ -213,8 +221,17 @@ async function main(){
     await restrictedStorage.close();
     await page.goto(base+'/?daa_render=1&daa_token=invalid');
     assert.equal(await page.locator('#daa-render-audit').count(),0,'Invalid nonce rejected for administrator');
+    await page.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant');
+    await page.locator('#daa-visitor-position').selectOption('off');
+    await page.getByRole('button',{name:'Enregistrer le mode de lecture'}).click();
+    await page.getByText('Réglage du mode de lecture enregistré.').waitFor();
+    await page.evaluate(()=>localStorage.setItem('daa-audit-test','unchanged'));
+    const storageBefore=await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
     await page.goto(auditLink);
-    assert.equal(await page.locator('#daa-reading-eye').count(),0,'Audit is independent of visitor mode');
+    assert.equal(await page.locator('#daa-reading-eye').count(),0,'No independent public eye in audit');
+    assert.equal(await page.locator('script[src*="visitor.js"]').count(),0,'No visitor storage initialization in audit');
+    assert.equal(await page.locator('html').getAttribute('data-daa-readable'),null);
+    assert.ok(await page.locator('link#daa-visitor-css').count(),'Reading stylesheet available even with public mode off');
     const panel=page.locator('#daa-render-audit').locator('#panel');
     await panel.waitFor();
     await panel.locator('#results article').first().waitFor({timeout:20000});
@@ -226,6 +243,51 @@ async function main(){
     assert.ok(findings.some(x=>x.rule==='aria_ref'&&x.locator==='#pilot-input'));
     assert.ok(findings.some(x=>x.rule==='contrast_unknown'));
     assert.ok(!JSON.stringify(findings).includes('never-export-this-synthetic-value'));
+    const extra=await page.evaluate(()=>{
+      const fixture=document.createElement('div');fixture.id='pilot-audit-extra';
+      fixture.innerHTML='<span id="visible-ref">Libellé visible</span><input id="aria-field" aria-labelledby="visible-ref"><label for="icon-field"><svg width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></label><input id="icon-field" type="checkbox" aria-label="Lecture"><input id="unlabelled-field" type="checkbox"><div aria-hidden="true"><button id="hidden-focus-button">Action</button><button id="aria-disabled-button" aria-disabled="true">Action</button><button id="disabled-button" disabled>Action</button><button id="minus-button" tabindex="-1">Action</button><div inert><button id="inert-button">Action</button></div><div style="opacity:0"><button id="transparent-button">Action</button></div><details><summary>Détails</summary><button id="closed-button">Action</button></details></div><div id="deep-a">'+ '<div>'.repeat(8)+'<div style="background-image:linear-gradient(white,black)">Fond A</div>'+'</div>'.repeat(8)+'</div><div id="deep-b">'+ '<div>'.repeat(8)+'<div style="background-image:linear-gradient(white,black)">Fond B</div>'+'</div>'.repeat(8)+'</div>';
+      document.body.append(fixture);
+      const findings=window.DAAAudit.audit(document).findings;
+      const result={rules:findings.filter(x=>fixture.contains(x.element)).map(({element,...x})=>x),
+        deep:findings.filter(x=>x.rule==='contrast_unknown'&&x.locator.includes('#deep-')).map(x=>document.querySelectorAll(x.locator).length===1&&document.querySelector(x.locator)===x.element),
+        hiddenFromAT:window.DAAAudit.assessFocus(fixture.querySelector('#hidden-focus-button'),null).hiddenFromAT};
+      fixture.remove();return result;
+    });
+    const has=(rule,id)=>extra.rules.some(x=>x.rule===rule&&x.locator==='#'+id);
+    assert.ok(!has('field_visible_label','aria-field'),'Visible ARIA reference recognized');
+    assert.ok(has('icon_control_label','icon-field'),'Graphical field label recognized');
+    assert.ok(has('field_label','unlabelled-field'),'Missing accessible name remains flagged');
+    for(const id of ['hidden-focus-button','aria-disabled-button','transparent-button'])assert.ok(has('hidden_focus',id),'Potential hidden tab stop: '+id);
+    for(const id of ['disabled-button','minus-button','inert-button','closed-button'])assert.ok(!has('hidden_focus',id),'Non-tab stop excluded: '+id);
+    assert.ok(extra.hiddenFromAT);
+    assert.equal(extra.deep.length,2,'Each complex background has its own observation');
+    assert.ok(extra.deep.every(Boolean),'Exact deep locators');
+    const originalMode=panel.locator('#mode-original'),readingMode=panel.locator('#mode-reading');
+    const waitAudit=()=>page.waitForFunction(()=>!Array.from(document.querySelector('#daa-render-audit').shadowRoot.querySelectorAll('button')).find(b=>b.textContent.includes('Exporter')).disabled);
+    await panel.locator('summary').click();
+    await panel.locator('.review select').first().selectOption('problem');
+    await readingMode.click();await waitAudit();
+    assert.equal(await page.locator('html').getAttribute('data-daa-readable'),'');
+    assert.equal(await page.locator('#pilot-contrast').evaluate(e=>getComputedStyle(e).color),'rgb(17, 24, 32)');
+    assert.equal(await panel.locator('.review select').first().inputValue(),'pending');
+    await panel.locator('.review select').first().selectOption('ok');
+    const readingDownload=page.waitForEvent('download');
+    await panel.getByRole('button',{name:'Exporter le rapport JSON'}).click();
+    const readingFile=await readingDownload;
+    const readingReport=JSON.parse(await fs.readFile(await readingFile.path(),'utf8'));
+    assert.equal(readingFile.suggestedFilename(),'dendrila-accessibilite-reading.json');
+    assert.equal(readingReport.renderMode,'reading');
+    assert.equal(readingReport.readingProvider,'dendrila');
+    assert.equal(readingReport.manual[0].status,'ok');
+    assert.ok(!readingReport.automated.findings.some(x=>x.rule==='contrast'&&x.locator==='#pilot-contrast'));
+    await originalMode.click();await waitAudit();
+    assert.equal(await page.locator('html').getAttribute('data-daa-readable'),null);
+    assert.equal(await panel.locator('.review select').first().inputValue(),'problem');
+    await readingMode.click();await waitAudit();
+    assert.equal(await panel.locator('.review select').first().inputValue(),'ok');
+    await originalMode.click();await waitAudit();
+    assert.equal(await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort())),storageBefore,'No persistent visitor changes');
+    await panel.locator('summary').click();
     for(const width of [320,390,430,768,1280]){
       await page.setViewportSize({width,height:820});
       await panel.getByRole('button',{name:'Analyser / actualiser'}).click();
@@ -235,6 +297,18 @@ async function main(){
       const overflow=await panel.evaluate(e=>e.scrollWidth-e.clientWidth);
       assert.ok(overflow<=2,'No horizontal overflow in panel at '+width);
       await page.screenshot({path:'test-results/render-'+width+'.png',fullPage:false});
+      await readingMode.click();await waitAudit();
+      assert.equal(await readingMode.getAttribute('aria-pressed'),'true');
+      const bounds=await panel.boundingBox();
+      assert.ok(bounds&&bounds.x>=-1&&bounds.x+bounds.width<=width+1,'Reading audit panel fits '+width);
+      assert.ok(await panel.evaluate(e=>e.scrollWidth-e.clientWidth<=2));
+      await page.screenshot({path:'test-results/render-reading-'+width+'.png'});
+      if(width===390||width===1280){
+        await panel.getByRole('button',{name:'Réduire',exact:true}).click();
+        await page.screenshot({path:'test-results/audit-reading-'+width+'.png',fullPage:true});
+        await page.locator('#daa-render-audit').getByRole('button',{name:'Audit · mode de lecture'}).click();
+      }
+      await originalMode.click();await waitAudit();
     }
     await panel.getByRole('combobox',{name:'Filtrer les observations'}).selectOption('contrast');
     const cards=panel.locator('#results article');
@@ -255,8 +329,37 @@ async function main(){
     const raw=await fs.readFile(await dl.path(),'utf8');
     const report=JSON.parse(raw);
     assert.ok(report.automated.findings.length);
+    assert.equal(report.renderMode,'original');
     assert.equal(report.manual[0].status,'problem');
     assert.ok(report.keyboard.length);
+    await readingMode.click();await waitAudit();
+    assert.equal(await panel.locator('.keyboard-list li').count(),0,'Separate keyboard logs');
+    await originalMode.click();await waitAudit();
+    assert.ok(await panel.locator('.keyboard-list li').count()>0,'Original keyboard log restored');
+    await page.goto(base+'/?page_id='+retroId);
+    const nativeAuditUrl=await page.locator('#wp-admin-bar-daa_render a').getAttribute('href');
+    await page.goto(nativeAuditUrl);
+    const nativePanel=page.locator('#daa-render-audit').locator('#panel');
+    await nativePanel.locator('#mode-reading').click();await waitAudit();
+    assert.ok(await page.locator('#retro-layout-accessible').isChecked());
+    assert.equal(await page.locator('html').getAttribute('data-daa-readable'),null,'Native reading uses theme CSS, not plugin overrides');
+    assert.equal(await page.locator('#retro-fixture-content').evaluate(el=>getComputedStyle(el).color),'rgb(18, 52, 86)');
+    const nativeDownload=page.waitForEvent('download');
+    await nativePanel.getByRole('button',{name:'Exporter le rapport JSON'}).click();
+    const nativeFile=await nativeDownload;
+    const nativeReport=JSON.parse(await fs.readFile(await nativeFile.path(),'utf8'));
+    assert.equal(nativeReport.readingProvider,'theme-retro');
+    assert.equal(nativeReport.renderMode,'reading');
+    await nativePanel.locator('#mode-original').click();await waitAudit();
+    assert.ok(!(await page.locator('#retro-layout-accessible').isChecked()));
+    await page.screenshot({path:'test-results/audit-retro-original.png'});
+    await nativePanel.locator('#mode-reading').click();await waitAudit();
+    await page.screenshot({path:'test-results/audit-retro-reading.png'});
+    // Restore public mode for the subsequent real Elementor visitor test.
+    await page.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant');
+    await page.locator('#daa-visitor-position').selectOption('right');
+    await page.getByRole('button',{name:'Enregistrer le mode de lecture'}).click();
+    await page.getByText('Réglage du mode de lecture enregistré.').waitFor();
     assert.ok(!raw.includes('never-export-this-synthetic-value'));
     const mediaId=process.env.DAA_PILOT_MEDIA_ID;
     assert.ok(mediaId,'Real attachment seeded');
@@ -272,11 +375,32 @@ async function main(){
     const denied=await page.request.post(info.url,{form:{action:'daa_native_media_review',id:mediaId,nonce:'invalid',purpose:'decorative'}});
     assert.equal(denied.status(),403,'Invalid media nonce rejected');
     await native.locator('select').selectOption('informative');
-    await native.getByRole('button',{name:'Valider l’accessibilité de cette image'}).click();
+    await native.getByRole('button',{name:'Enregistrer le texte et le rôle'}).click();
     await native.locator('[role=status]').filter({hasText:'Enregistrez d’abord'}).waitFor();
     await native.locator('select').selectOption('decorative');
-    await native.getByRole('button',{name:'Valider l’accessibilité de cette image'}).click();
+    await native.getByRole('button',{name:'Enregistrer le texte et le rôle'}).click();
     await native.locator('[role=status]').filter({hasText:'Usage par défaut validé'}).waitFor();
+    // Set the native field without dispatching a WordPress autosave event:
+    // this must be the plugin's explicit write, not a coincidental native save.
+    await native.evaluate((box)=>{
+      const scope=box.closest('.attachment-details, .media-sidebar, form#post')||box.closest('.compat-attachment-fields')||box.parentElement;
+      const field=scope.querySelector('[name="attachments['+box.dataset.id+'][image_alt]"]')||scope.querySelector('.setting[data-setting="alt"] textarea, .setting[data-setting="alt"] input, #attachment_alt');
+      if(!field)throw Error('Native alternative field not found');
+      field.value='Texte enregistré par Dendrila';
+    });
+    await native.locator('select').selectOption('informative');
+    await native.getByRole('button',{name:'Enregistrer le texte et le rôle'}).click();
+    await native.locator('[role=status]').filter({hasText:'Usage par défaut validé'}).waitFor();
+    const mediaEditor=base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant&daa_media='+mediaId+'#daa-media-editor';
+    await page.goto(mediaEditor);
+    assert.equal(await page.locator('#daa_alt').inputValue(),'Texte enregistré par Dendrila');
+    await page.locator('#daa_alt').fill('Alternative modifiée depuis le tableau de bord');
+    await page.getByRole('button',{name:'Enregistrer le texte alternatif',exact:true}).click();
+    await page.getByText('Texte alternatif enregistré dans la médiathèque.').waitFor();
+    assert.equal(await page.locator('#daa_alt').inputValue(),'Alternative modifiée depuis le tableau de bord');
+    await page.reload();
+    assert.equal(await page.locator('#daa_alt').inputValue(),'Alternative modifiée depuis le tableau de bord');
+    await page.screenshot({path:'test-results/media-saved.png'});
     await page.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant');
     await page.getByRole('button',{name:'Analyser maintenant'}).click();
     await page.getByRole('heading',{name:'Analyse terminée : 100 %'}).waitFor({timeout:60000});

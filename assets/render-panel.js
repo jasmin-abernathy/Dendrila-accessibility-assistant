@@ -74,7 +74,8 @@
   }
   function labelLauncher(){if(!recording)launcher.textContent=mode==='reading'?'Audit · mode de lecture':'Audit accessibilité';}
   function updateControls(){
-    originalButton.disabled=readingButton.disabled=scan.disabled=keyboard.disabled=!ready||busy;
+    originalButton.disabled=readingButton.disabled=!ready;
+    scan.disabled=keyboard.disabled=!ready||busy;
     download.disabled=busy||!report;
   }
   function appendFocus(data){
