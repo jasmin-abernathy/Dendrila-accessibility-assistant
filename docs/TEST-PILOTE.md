@@ -80,3 +80,9 @@ Tester le choix du rôle au clavier et sur mobile avec le sélecteur natif, le b
 Vérifier sur les cinq largeurs que le titre de site long ne recouvre pas le menu, le compte ou le panier ; que les commandes demeurent opérables et dans l'ordre DOM ; que le catalogue mobile est sur une colonne et le bouton de réservation multiligne forme un seul rectangle. Vérifier le retour au rendu d'origine et la navigation native. Ne pas assimiler les fixtures à la validation du site utilisateur. Le paquet de test reste à 0.2.1-alpha.
 
 Le pilote ajoute WooCommerce réel après les parcours Elementor et le contrôle de deux catalogues de fixture. Il construit un en-tête à blocs natifs et des produits factices, vérifie les cinq largeurs, ouverture/fermeture du menu et du panier, sans achat réel. Le DOM et les destinations des actions restent inchangés.
+
+## Persistance du mode natif Retro
+
+Vérifier sur deux pages avec le fournisseur PHP natif (mode visitor puis responsive) que le choix explicite survit à la navigation, au rechargement, à l'historique et à la synchronisation entre onglets, y compris si l'œil du plugin est désactivé. Sans choix, respecter le défaut du thème. Le stockage bloqué ne doit pas rendre le contrôle inutilisable. Ne charger ni styles propres au plugin ni bouton concurrent dans ce mode. L'audit ne doit pas modifier le choix public. Conserver 0.2.1-alpha pour cette recette.
+
+Pour la nouvelle version du thème qui expose dendrila_retro_manages_layout_preference(), vérifier que le plugin ne charge ni sa passerelle de stockage ni son œil. Le thème gère lui-même son cookie, l'audit reste séparé.

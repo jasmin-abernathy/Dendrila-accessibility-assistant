@@ -36,7 +36,16 @@ async function main(){
       const t=await title.boundingBox(),a=await actions.boundingBox();
       assert.ok(t&&a&&t.x>=0&&t.x+t.width<=width+1,'Long real title fits '+width);
       assert.ok(await title.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Actual title not clipped');
-      if(width<=768)assert.ok(a.y>=t.y+t.height-1,'Actual navigation follows title');
+      if(width<=768){
+        // Read both viewport-relative boxes in the same frame and allow font
+        // and responsive layout to settle, without weakening the constraint.
+        await page.waitForFunction(()=>{
+          const h=document.querySelector('#daa-woo-header');
+          const t=h.querySelector('.wp-block-site-title a').getBoundingClientRect();
+          const a=h.querySelector('#daa-woo-actions').getBoundingClientRect();
+          return t.height>0&&a.height>0&&a.top>=t.bottom-1;
+        },null,{timeout:5000});
+      }
       for(const control of [menu,cart,account]){
         const b=await control.boundingBox();
         assert.ok(b&&b.width>=44&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1,'Actual header action fits '+width);

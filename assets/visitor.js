@@ -4,9 +4,13 @@
   const eye = document.getElementById('daa-reading-eye');
   if (!eye || eye.dataset.ready === 'true') return;
   eye.dataset.ready = 'true';
-  // Fallback for installed Retro versions without the PHP integration.
-  if(window.DAAReadingProvider?.retro()) { eye.remove(); return; }
   const key = eye.dataset.storageKey;
+  // Fallback for older Retro versions without the PHP integration.
+  if(window.DAAReadingProvider?.retro()) {
+    window.DAAReadingProvider.rememberRetro(key.replace(/^daa-reading-/,'daa-retro-reading-'));
+    eye.remove();
+    return;
+  }
   const apply = enabled => {
     if(window.DAAReadingProvider?.setReading)window.DAAReadingProvider.setReading(enabled);
     else root.toggleAttribute('data-daa-readable', enabled);
