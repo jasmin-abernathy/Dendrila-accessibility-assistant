@@ -78,3 +78,5 @@ Tester le choix du rôle au clavier et sur mobile avec le sélecteur natif, le b
 ## Retours du laboratoire : en-tête et boutique
 
 Vérifier sur les cinq largeurs que le titre de site long ne recouvre pas le menu, le compte ou le panier ; que les commandes demeurent opérables et dans l'ordre DOM ; que le catalogue mobile est sur une colonne et le bouton de réservation multiligne forme un seul rectangle. Vérifier le retour au rendu d'origine et la navigation native. Ne pas assimiler les fixtures à la validation du site utilisateur. Le paquet de test reste à 0.2.1-alpha.
+
+Le pilote ajoute WooCommerce réel après les parcours Elementor et le contrôle de deux catalogues de fixture. Il construit un en-tête à blocs natifs et des produits factices, vérifie les cinq largeurs, ouverture/fermeture du menu et du panier, sans achat réel. Le DOM et les destinations des actions restent inchangés.

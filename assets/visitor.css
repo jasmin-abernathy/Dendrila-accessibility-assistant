@@ -121,12 +121,12 @@ html[data-daa-readable] header .wp-block-site-title a {
   font: inherit !important;
   text-decoration-thickness: .075em;
 }
-html[data-daa-readable] header .is-layout-flex:has(.wp-block-site-title) {
+html[data-daa-readable] :is(header.is-layout-flex,header .is-layout-flex):has(.wp-block-site-title) {
   min-width: 0 !important;
   max-width: 100% !important;
   flex-wrap: wrap !important;
 }
-html[data-daa-readable] header .is-layout-flex:has(> :is(.wp-block-navigation,.wc-block-mini-cart,.wc-block-customer-account,.wp-block-woocommerce-customer-account)) {
+html[data-daa-readable] :is(header.is-layout-flex,header .is-layout-flex):has(> :is(.wp-block-navigation,.wc-block-mini-cart,.wc-block-customer-account,.wp-block-woocommerce-customer-account)) {
   flex-wrap: wrap !important;
   min-width: 0 !important;
   max-width: 100% !important;
@@ -139,22 +139,22 @@ html[data-daa-readable] header :is(.wp-block-navigation,.wc-block-mini-cart,.wc-
   min-width: 0 !important;
 }
 @media (max-width: 781px) {
-  html[data-daa-readable] header .is-layout-flex:has(.wp-block-site-title):has(.wp-block-navigation,.wc-block-mini-cart,.wc-block-customer-account,.wp-block-woocommerce-customer-account) {
+  html[data-daa-readable] :is(header.is-layout-flex,header .is-layout-flex):has(.wp-block-site-title):has(.wp-block-navigation,.wc-block-mini-cart,.wc-block-customer-account,.wp-block-woocommerce-customer-account) {
     flex-direction: column !important;
     flex-wrap: nowrap !important;
     align-items: stretch !important;
     gap: .7rem !important;
   }
-  html[data-daa-readable] header .is-layout-flex:has(.wp-block-site-title):has(.wp-block-navigation,.wc-block-mini-cart,.wc-block-customer-account,.wp-block-woocommerce-customer-account) > * {
+  html[data-daa-readable] :is(header.is-layout-flex,header .is-layout-flex):has(.wp-block-site-title):has(.wp-block-navigation,.wc-block-mini-cart,.wc-block-customer-account,.wp-block-woocommerce-customer-account) > * {
     max-width: 100% !important;
     min-width: 0 !important;
     flex: 0 1 auto !important;
   }
-  html[data-daa-readable] header .is-layout-flex:has(.wp-block-site-title) .wp-block-site-title {
+  html[data-daa-readable] :is(header.is-layout-flex,header .is-layout-flex):has(.wp-block-site-title) .wp-block-site-title {
     width: 100% !important;
     flex-basis: 100% !important;
   }
-  html[data-daa-readable] header .is-layout-flex:not(:has(.wp-block-site-title)):has(> :is(.wp-block-navigation,.wc-block-mini-cart,.wc-block-customer-account,.wp-block-woocommerce-customer-account)) {
+  html[data-daa-readable] :is(header.is-layout-flex,header .is-layout-flex):not(:has(.wp-block-site-title)):has(> :is(.wp-block-navigation,.wc-block-mini-cart,.wc-block-customer-account,.wp-block-woocommerce-customer-account)) {
     flex-direction: row !important;
     justify-content: flex-start !important;
     width: 100% !important;
@@ -229,8 +229,8 @@ html[data-daa-readable] footer :is(.wp-block-navigation,.wp-block-navigation-ite
 
 /* Links used as buttons need their own contrasting foreground/background pair.
    A multiline CTA needs a single rectangular box rather than painted line fragments. */
-html[data-daa-readable] :is(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,a.add_to_cart_button,a.wc-block-components-product-button__button):not([hidden],[aria-hidden="true"]) {
-  display: inline-block !important;
+html[data-daa-readable] body :is(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,a.add_to_cart_button,a.wc-block-components-product-button__button)[data-daa-inline-cta]:not([hidden],[aria-hidden="true"],.hidden,.hide,.is-hidden,.d-none) {
+  display: inline-block;
   vertical-align: middle;
   border-radius: .45rem;
   overflow-wrap: anywhere;
@@ -262,7 +262,6 @@ html[data-daa-readable] :is(.woocommerce ul.products,.wc-block-product-template,
 }
 @media(max-width:600px) {
   html[data-daa-readable] :is(.woocommerce ul.products,.wc-block-product-template,.wc-block-grid__products):not([hidden],[aria-hidden="true"]) {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) !important;
     flex-direction: column !important;
     padding-inline: 0 !important;
@@ -413,3 +412,19 @@ html[data-daa-readable] :is(main,#main-content,.et-l--body) :is(.et_parallax_bg,
 
 /* Account and cart controls use the palette after the generic link rules. */
 html[data-daa-readable] body header :is(.wc-block-customer-account a,.wp-block-woocommerce-customer-account a):not([hidden],[aria-hidden="true"]) { color:#fff !important; background:#173d2b !important; text-decoration:none !important; }
+
+/* Only existing explicit accessible names on recognized icon-only controls
+   become visible text. The existing aria-label continues to name the control. */
+html[data-daa-readable] header [data-daa-icon-label][aria-label]::after {
+  content: attr(aria-label);
+  display: inline-block;
+  max-width: 100%;
+  color: inherit;
+  font: 500 .85rem/1.35 Verdana,Tahoma,Arial,sans-serif;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-daa-readable] header [data-daa-icon-label] {
+  flex-wrap: wrap;
+  white-space: normal !important;
+}

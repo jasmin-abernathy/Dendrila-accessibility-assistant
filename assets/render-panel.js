@@ -67,7 +67,8 @@
   let mode=native?.checked?'reading':'original',busy=false,ready=false,focusEpoch=0,scanEpoch=0;
   const drafts={original:{manual:[],keyboard:[]},reading:{manual:[],keyboard:[]}};
   function applyMode(){
-    pageRoot.toggleAttribute('data-daa-readable',!native&&mode==='reading');
+    if(window.DAAReadingProvider?.setReading)window.DAAReadingProvider.setReading(!native&&mode==='reading');
+    else pageRoot.toggleAttribute('data-daa-readable',!native&&mode==='reading');
     if(native)native.checked=mode==='reading';
     originalButton.setAttribute('aria-pressed',String(mode==='original'));
     readingButton.setAttribute('aria-pressed',String(mode==='reading'));

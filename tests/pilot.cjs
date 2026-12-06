@@ -223,11 +223,19 @@ async function main(){
       const cta=reader.locator('#pilot-booking');
       await assertReadingButton(reader,'#pilot-booking',width);
       assert.ok(await cta.evaluate(el=>{const b=el.getBoundingClientRect();return getComputedStyle(el).display!=='inline'&&el.getClientRects().length===1&&b.height>=44&&el.scrollWidth<=el.clientWidth+2;}),'Multiline booking CTA is a single box');
+      assert.equal(await reader.locator('#pilot-menu').evaluate(el=>getComputedStyle(el,'::after').content),'"Menu"','Existing icon name displayed');
+      assert.equal(await reader.locator('#pilot-account').evaluate(el=>getComputedStyle(el,'::after').content),'"Compte"','Existing account name displayed');
+      assert.equal(await reader.locator('#pilot-cart').getAttribute('data-daa-icon-label'),null,'Visible label not duplicated');
+      await cta.evaluate(el=>el.classList.add('is-hidden'));
+      await reader.waitForFunction(()=>!document.querySelector('#pilot-booking').getClientRects().length&&!document.querySelector('#pilot-booking').hasAttribute('data-daa-inline-cta'));
+      await cta.evaluate(el=>el.classList.remove('is-hidden'));
+      await reader.waitForFunction(()=>document.querySelector('#pilot-booking').hasAttribute('data-daa-inline-cta'));
       assert.ok(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'No layout overflow '+width);
       await reader.screenshot({path:'test-results/layout-reading-'+width+'.png',fullPage:true});
       await eye.click();
       assert.equal(await reader.locator('#pilot-header-row').evaluate(el=>getComputedStyle(el).flexDirection),'row','Original header layout restored');
       assert.equal(await reader.locator('#pilot-booking').evaluate(el=>getComputedStyle(el).display),'inline','Original CTA restored');
+      assert.equal(await reader.locator('#pilot-menu').getAttribute('data-daa-icon-label'),null,'Original icon appearance restored');
     }
     await anonymous.close();
     await page.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant');

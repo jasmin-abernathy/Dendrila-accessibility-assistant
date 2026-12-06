@@ -103,6 +103,19 @@ jobs:
           export DAA_ELEMENTOR_ID=$(wp post list --path="$WP" --post_type=page --name=daa-elementor-pilot --field=ID)
           test -n "$DAA_ELEMENTOR_ID"
           node tests/pilot-elementor.cjs
+      - name: WooCommerce réel et en-tête de blocs
+        env:
+          DAA_PILOT_URL: http://127.0.0.1:8765
+        run: |
+          set -euo pipefail
+          WP="$RUNNER_TEMP/daa-wp"
+          wp plugin deactivate elementor --path="$WP"
+          wp plugin install woocommerce --activate --path="$WP"
+          wp plugin get woocommerce --field=version --path="$WP"
+          wp eval-file "$GITHUB_WORKSPACE/tests/pilot-woo.php" --path="$WP" --user=pilot
+          export DAA_WOO_ID=$(wp post list --path="$WP" --post_type=page --name=daa-woo-pilot --field=ID)
+          test -n "$DAA_WOO_ID"
+          node tests/pilot-woo.cjs
       - name: Captures du pilote
         if: always()
         uses: actions/upload-artifact@v4
