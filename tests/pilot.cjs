@@ -61,6 +61,24 @@ async function assertReadingButton(page, selector, width) {
     throw new Error('Reading button '+selector+' at '+width+'px has '+details.color+' on '+details.background,{cause:error});
   }
 }
+// The synthetic WordPress instance may redirect to a slower first dashboard.
+// Wait for the committed admin URL and then check the authenticated UI.
+async function login(page, user, password, redirect) {
+  await page.goto(base+'/wp-login.php?redirect_to='+encodeURIComponent(base+redirect),{waitUntil:'domcontentloaded'});
+  await page.locator('#user_login').fill(user);
+  await page.locator('#user_pass').fill(password);
+  await page.locator('#wp-submit').click({noWaitAfter:true});
+  try{
+    await page.waitForURL(url=>url.pathname.startsWith('/wp-admin/'),{waitUntil:'commit',timeout:60000});
+    await page.locator('#wpadminbar').waitFor({state:'attached',timeout:60000});
+  }catch(error){
+    const location=new URL(page.url());
+    const message=await page.locator('#login_error,.login .message').allTextContents().catch(()=>[]);
+    console.error('DAA_PILOT_LOGIN '+JSON.stringify({user,path:location.pathname,queryKeys:[...location.searchParams.keys()],message}));
+    await page.screenshot({path:'test-results/login-'+user+'.png'}).catch(()=>{});
+    throw error;
+  }
+}
 async function main(){
   const browser=await chromium.launch({headless:true});
   try{
@@ -71,11 +89,7 @@ async function main(){
     assert.equal(await page.locator('script[src*="render-audit.js"]').count(),0,'No audit script for anonymous visitor');
     assert.equal(await page.locator('#daa-reading-eye').count(),0,'Visitor mode is off by default');
     assert.equal(await page.locator('script[src*="visitor.js"]').count(),0,'No public visitor script when disabled');
-    await page.goto(base+'/wp-login.php');
-    await page.locator('#user_login').fill('pilot');
-    await page.locator('#user_pass').fill(password);
-    await page.locator('#wp-submit').click();
-    await page.waitForURL(/wp-admin/);
+    await login(page,'pilot',password,'/wp-admin/admin.php?page=dendrila-accessibility-assistant');
     await page.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant');
     await page.getByRole('heading',{name:'Auditer la page réellement affichée'}).waitFor();
     const auditLink=await page.getByRole('link',{name:'Auditer l’accueil (nouvel onglet)'}).getAttribute('href');
@@ -115,6 +129,8 @@ async function main(){
       assert.equal(await eye.getAttribute('aria-pressed'),'true');
       assert.equal(await reader.locator('html').getAttribute('data-daa-readable'),'');
       assert.ok(await eye.locator('svg').isVisible(),'SVG remains after toggle');
+      await reader.waitForFunction(()=>getComputedStyle(document.querySelector('#daa-reading-eye svg path')).stroke==='rgb(255, 255, 255)');
+      assert.equal(await eye.locator('svg path').evaluate(e=>getComputedStyle(e).strokeOpacity),'1','Eye stroke remains visible');
       const rect=await eye.boundingBox();
       assert.ok(rect&&rect.width>=44&&rect.height>=44&&rect.x>=0&&rect.x+rect.width<=width,'Eye fits '+width);
       assert.equal(await reader.locator('#pilot-link').evaluate(e=>getComputedStyle(e).textDecorationLine),'underline');
@@ -269,11 +285,7 @@ async function main(){
     await page.screenshot({path:'test-results/admin-dashboard.png',fullPage:false});
     const restricted=await browser.newContext();
     const viewer=await restricted.newPage();
-    await viewer.goto(base+'/wp-login.php');
-    await viewer.locator('#user_login').fill('viewer');
-    await viewer.locator('#user_pass').fill(password);
-    await viewer.locator('#wp-submit').click();
-    await viewer.waitForURL(/wp-admin/);
+    await login(viewer,'viewer',password,'/wp-admin/profile.php');
     await viewer.goto(auditLink);
     assert.equal(await viewer.locator('script[src*="render-audit.js"]').count(),0,'Subscriber cannot audit');
     await viewer.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant');
