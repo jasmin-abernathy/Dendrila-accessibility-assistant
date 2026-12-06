@@ -25,6 +25,7 @@ jobs:
           php tests/job.php
           for script in assets/*.js; do node --check "$script"; done
           node tests/render-unit.cjs
+          node tests/retro-persistence.cjs
       - name: Préparer le ZIP
         run: |
           mkdir -p dist/dendrila-accessibility-assistant

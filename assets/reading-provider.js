@@ -57,5 +57,30 @@
     });
     observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','aria-label','aria-hidden']});
   }
-  window.DAAReadingProvider={retro,setReading};
+  // A native Retro checkbox is recreated by every WordPress page. Persist
+  // only an explicit visitor choice, and keep the theme default if none exists.
+  // This method is never initialized by the authenticated audit.
+  function rememberRetro(key){
+    const node=retro();
+    if(!node||typeof key!=='string'||!/^daa-retro-reading-[a-f0-9]{32}$/.test(key))return false;
+    if(node.dataset.daaRetroPersistence==='true')return true;
+    const initial=node.defaultChecked;
+    const restore=()=>{
+      try{
+        const saved=localStorage.getItem(key);
+        node.checked=saved==='true'?true:saved==='false'?false:initial;
+      }catch(_){ /* Native switch still works without storage. */ }
+    };
+    node.dataset.daaRetroPersistence='true';
+    restore();
+    node.addEventListener('change',()=>{
+      try{localStorage.setItem(key,String(node.checked));}catch(_){}
+    });
+    window.addEventListener('storage',event=>{
+      if(event.key===key||event.key===null)restore();
+    });
+    window.addEventListener('pageshow',event=>{if(event.persisted)restore();});
+    return true;
+  }
+  window.DAAReadingProvider={retro,setReading,rememberRetro};
 })();

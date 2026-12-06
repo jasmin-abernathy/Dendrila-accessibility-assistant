@@ -51,7 +51,7 @@ No. Stored checks run locally on WordPress. Rendered checks and exports run in t
 = 0.2.1-alpha =
 * Refine the same test version: native, labelled media role selector and one save action; improved responsive block header, catalogues, continuous multiline button backgrounds and reading typography.
 * Compare original and reading views directly in the authenticated audit, even with the public eye disabled; separate manual and keyboard observations and identify the current view and provider in JSON.
-* Recognize native Dendrila Retro reading controls, avoid a second public eye, and preview the theme's own mode.
+* Recognize native Dendrila Retro reading controls, preserve the visitor's explicit local choice between pages without adding another eye, and preview the theme's own mode without changing the saved choice.
 * Improve visual field-label checks, potential and observed hidden focus, individual unknown contrasts, and precise DOM locators.
 * Explicitly save and verify media alternative text and role, without losing the text when validation is incomplete.
 

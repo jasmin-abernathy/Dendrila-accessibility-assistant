@@ -28,13 +28,13 @@ final class DAA_Visitor
 
     public static function enqueue_provider(): void
     {
-        wp_enqueue_script('daa-reading-provider', plugins_url('assets/reading-provider.js', DAA_FILE), array(), DAA_VERSION . '-reading7', true);
+        wp_enqueue_script('daa-reading-provider', plugins_url('assets/reading-provider.js', DAA_FILE), array(), DAA_VERSION . '-reading8', true);
     }
 
-    private static function available(): bool
+    private static function public_context(): bool
     {
-        if (self::position() === 'off' || is_admin() || is_feed() || is_trackback()
-            || is_embed() || is_preview() || is_customize_preview() || DAA_Render::is_active() || self::native_retro()) { return false; }
+        if (is_admin() || is_feed() || is_trackback() || is_embed()
+            || is_preview() || is_customize_preview() || DAA_Render::is_active()) { return false; }
         // Keep authoring interfaces and the original rendered audit independent.
         if (is_user_logged_in()) {
             if (function_exists('et_fb_is_enabled') && et_fb_is_enabled()) { return false; }
@@ -46,14 +46,28 @@ final class DAA_Visitor
         return true;
     }
 
+    private static function available(): bool
+    {
+        return self::position() !== 'off' && self::public_context() && !self::native_retro();
+    }
+
     public static function assets(): void
     {
         $audit = DAA_Render::is_active();
+        if (!$audit && !self::public_context()) { return; }
+        if (!$audit && self::native_retro()) {
+            // Keep the theme's CSS-only switch. Load only its persistence bridge,
+            // even when the plugin's own eye is disabled; never in an audit.
+            self::enqueue_provider();
+            $url = add_query_arg('daa_site', md5(home_url('/')), plugins_url('assets/retro-persistence.js', DAA_FILE));
+            wp_enqueue_script('daa-retro-persistence', $url, array('daa-reading-provider'), DAA_VERSION . '-retro1', true);
+            return;
+        }
         if (!$audit && !self::available()) { return; }
         wp_enqueue_style('daa-visitor', plugins_url('assets/visitor.css', DAA_FILE), array(), DAA_VERSION . '-reading7');
         self::enqueue_provider();
         if (!$audit) {
-            wp_enqueue_script('daa-visitor', plugins_url('assets/visitor.js', DAA_FILE), array('daa-reading-provider'), DAA_VERSION . '-reading7', true);
+            wp_enqueue_script('daa-visitor', plugins_url('assets/visitor.js', DAA_FILE), array('daa-reading-provider'), DAA_VERSION . '-reading8', true);
         }
     }
 
@@ -86,7 +100,7 @@ final class DAA_Visitor
         ?>
         <section class="daa-panel">
             <h2>Mode de lecture pour les visiteurs</h2>
-            <p>Un bouton œil permet de choisir une présentation plus lisible : contraste, typographie, liens, focus et réduction des animations. Le choix reste dans le navigateur. Les colonnes Divi reconnues dans le contenu principal sont disposées verticalement ; les contenus et la mise en page enregistrés restent inchangés. L’audit permet de prévisualiser le mode même si le bouton public est désactivé. Lorsque Retro propose son propre œil, aucun second bouton n’est affiché.</p>
+            <p>Un bouton œil permet de choisir une présentation plus lisible : contraste, typographie, liens, focus et réduction des animations. Le choix reste dans le navigateur. Les colonnes Divi reconnues dans le contenu principal sont disposées verticalement ; les contenus et la mise en page enregistrés restent inchangés. L’audit permet de prévisualiser le mode même si le bouton public est désactivé. Lorsque Retro propose son propre œil, aucun second bouton n’est affiché et son choix de lecture est mémorisé localement, même si l’œil de Dendrila est désactivé.</p>
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                 <input type="hidden" name="action" value="daa_visitor_settings">
                 <?php wp_nonce_field('daa_visitor_settings'); ?>

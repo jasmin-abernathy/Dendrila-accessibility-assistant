@@ -47,6 +47,7 @@ jobs:
           php tests/job.php
           for script in assets/*.js; do node --check "$script"; done
           node tests/render-unit.cjs
+          node tests/retro-persistence.cjs
           mkdir -p dist/dendrila-accessibility-assistant
           cp dendrila-accessibility-assistant.php readme.txt LICENSE dist/dendrila-accessibility-assistant/
           cp -R includes assets dist/dendrila-accessibility-assistant/
@@ -71,6 +72,12 @@ jobs:
           wp option update page_on_front "$ID" --path="$WP"
           RETRO=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title='Native reading fixture' --post_content="$(cat tests/pilot-retro-fixture.html)" --porcelain)
           echo "DAA_RETRO_FIXTURE_ID=$RETRO" >> "$GITHUB_ENV"
+          NATIVE_ONE=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_name=daa-retro-native-one --post_title='Retro visitor default' --post_content="$(cat tests/pilot-retro-fixture.html)" --porcelain)
+          NATIVE_TWO=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_name=daa-retro-native-two --post_title='Retro responsive default' --post_content="$(sed 's/autocomplete="off"/autocomplete="off" checked/' tests/pilot-retro-fixture.html)" --porcelain)
+          echo "DAA_RETRO_NATIVE_ONE=$NATIVE_ONE" >> "$GITHUB_ENV"
+          echo "DAA_RETRO_NATIVE_TWO=$NATIVE_TWO" >> "$GITHUB_ENV"
+          mkdir -p "$WP/wp-content/mu-plugins"
+          cp tests/pilot-retro-provider.php "$WP/wp-content/mu-plugins/daa-pilot-retro-provider.php"
           LAYOUT=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title='Layout and shop fixture' --post_content="$(cat tests/pilot-layout-fixture.html)" --porcelain)
           echo "DAA_LAYOUT_FIXTURE_ID=$LAYOUT" >> "$GITHUB_ENV"
           for i in $(seq 1 13); do wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title="Fixture $i" --post_content='<p>Exemple</p>' --porcelain; done
