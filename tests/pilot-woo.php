@@ -1,6 +1,10 @@
 <?php
 /** Synthetic shop and actual block header, used only inside the isolated pilot. */
 if (!class_exists('WC_Product_Simple')) { throw new RuntimeException('WooCommerce not loaded'); }
+// The pilot is synthetic and isolated. New stores default to Coming Soon,
+// which intentionally omits the native minicart for anonymous visitors.
+update_option('woocommerce_coming_soon', 'no');
+update_option('woocommerce_store_pages_only', 'no');
 update_option('blogname', 'WordPress — laboratoire du Potager');
 foreach (array('Affiche botanique A3','Carnet recyclé A5','Guide pratique fictif','Prestation de test') as $index => $name) {
     $product = new WC_Product_Simple();

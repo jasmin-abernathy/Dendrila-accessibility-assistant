@@ -16,7 +16,13 @@ async function main(){
     const menu=header.locator('.wp-block-navigation__responsive-container-open');
     const cart=header.locator('.wc-block-mini-cart__button');
     const account=header.locator(':is(.wc-block-customer-account,.wp-block-woocommerce-customer-account) a').first();
-    await menu.waitFor();await cart.waitFor();await account.waitFor();
+    try{
+      await menu.waitFor();await cart.waitFor();await account.waitFor();
+    }catch(error){
+      console.error('DAA_WOO_HEADER '+JSON.stringify(await header.evaluate(el=>Array.from(el.querySelectorAll('button,a,[class*="mini-cart"],[class*="customer-account"]')).map(n=>({tag:n.tagName,cls:n.className,label:n.getAttribute('aria-label'),visible:!!n.getClientRects().length})))));
+      await page.screenshot({path:'test-results/woo-header-failure.png',fullPage:true});
+      throw error;
+    }
     const products=page.locator('.woocommerce ul.products li.product');
     assert.equal(await products.count(),4,'Actual WooCommerce product loop');
     const add=products.first().locator('a.add_to_cart_button');
@@ -46,9 +52,9 @@ async function main(){
         await header.locator('.wp-block-navigation__responsive-container-close').click();
         await header.locator('.wp-block-navigation__responsive-container.is-menu-open').waitFor({state:'hidden'});
         await cart.click();
-        const drawer=page.locator('.wc-block-mini-cart__drawer,[role="dialog"].wc-block-mini-cart__drawer').first();
+        const drawer=page.locator('.wc-block-mini-cart__drawer[aria-modal="true"],.wc-block-mini-cart__drawer[role="dialog"]:not([aria-hidden="true"])').first();
         await drawer.waitFor({timeout:20000});
-        const close=drawer.locator('button.wc-block-components-drawer__close,button[aria-label*="Close"],button[aria-label*="Fermer"]').first();
+        const close=drawer.getByRole('button',{name:/close|fermer/i}).first();
         await close.click();
         await drawer.waitFor({state:'hidden',timeout:20000});
       }
