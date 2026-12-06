@@ -7,6 +7,7 @@
     control_name: ['4.1.2 / 2.4.4','6.1 / 7.1','Donner un nom explicite au bouton ou au lien ; vérifier le nom annoncé.'],
     field_label: ['3.3.2 / 4.1.2','11.1','Associer une étiquette au champ, via label et id ou un nom ARIA pertinent.'],
     field_visible_label: ['3.3.2','11.2','Préférer un libellé visible et vérifier la concordance avec le nom accessible.'],
+    icon_control_label: ['3.3.2 / 4.1.2','11.2 / 11.1','Vérifier que le pictogramme est compréhensible et que le nom accessible décrit le contrôle et son état.'],
     group_label: ['1.3.1 / 3.3.2','11.5 / 11.6','Regrouper les choix liés dans un fieldset avec legend ou un groupe nommé.'],
     aria_ref: ['4.1.2','7.1','Corriger les références ARIA inexistantes ; vérifier le nom et les descriptions.'],
     duplicate_id: ['4.1.2','8.2','Vérifier que les identifiants référencés par les labels et ARIA sont uniques.'],
@@ -32,14 +33,22 @@
   const cssEscape = value => global.CSS && global.CSS.escape ? global.CSS.escape(value) : String(value).replace(/[^a-z0-9_-]/gi,'_');
   function locator(el) {
     if (!el || el.nodeType !== 1) return 'document';
-    const id = el.id;
-    if (id && id.length <= 80 && el.ownerDocument.querySelectorAll('#' + cssEscape(id)).length === 1) return '#' + cssEscape(id);
-    const parts = [];
-    let node = el;
-    while (node && node.nodeType === 1 && parts.length < 6) {
-      let i=1, prev=node;
-      while ((prev=prev.previousElementSibling)) { if (prev.localName===node.localName) ++i; }
-      parts.unshift(node.localName + ':nth-of-type(' + i + ')');
+    const doc=el.ownerDocument,parts=[];
+    let node=el;
+    while(node&&node.nodeType===1){
+      if(node.id&&node.id.length<=80){
+        const id='#'+cssEscape(node.id);
+        try{
+          if(doc.querySelectorAll(id).length===1){
+            const candidate=[id,...parts].join(' > ');
+            const found=doc.querySelectorAll(candidate);
+            if(found.length===1&&found[0]===el)return candidate;
+          }
+        }catch(_){}
+      }
+      let i=1,prev=node;
+      while((prev=prev.previousElementSibling)){if(prev.localName===node.localName)++i;}
+      parts.unshift(cssEscape(node.localName)+':nth-of-type('+i+')');
       node=node.parentElement;
     }
     return parts.join(' > ');
@@ -104,11 +113,57 @@
     const findings=[],counts={nodes:0,contrastTested:0,contrastUnknown:0,frames:0,shadowRoots:0}, partial=[];
     const ignored=el=>!!(el&&el.closest&&el.closest('#wpadminbar,#daa-render-audit'));
     const styles=new WeakMap(),style=el=>{if(!styles.has(el))styles.set(el,win.getComputedStyle(el));return styles.get(el);};
-    const visuallyPresent=el=>{
-      if(ignored(el)||el.closest('[hidden], [inert]')||el.getClientRects().length===0)return false;
+    function rendered(el){
+      if(ignored(el)||el.closest('[hidden],[inert]')||!el.getClientRects().length)return false;
       const s=style(el);
-      return s.visibility!=='hidden'&&s.visibility!=='collapse'&&+s.opacity!==0;
+      if(s.visibility==='hidden'||s.visibility==='collapse')return false;
+      for(let node=el.parentElement;node;node=node.parentElement){
+        if(style(node).contentVisibility==='hidden')return false;
+        if(node.localName==='details'&&!node.open){
+          const summary=Array.from(node.children).find(child=>child.localName==='summary');
+          if(!summary||!summary.contains(el))return false;
+        }
+      }
+      return true;
+    }
+    const visuallyPresent=el=>{
+      if(!rendered(el))return false;
+      for(let node=el;node;node=node.parentElement)if(Number(style(node).opacity)===0)return false;
+      return true;
     };
+    function visibleBox(el){
+      if(!visuallyPresent(el))return false;
+      const r=el.getBoundingClientRect(),s=style(el);
+      return r.width>1&&r.height>1&&s.clip!=='rect(0px, 0px, 0px, 0px)'&&!/^inset\(50%/.test(s.clipPath||'');
+    }
+    function visibleText(el){
+      if(!el||ariaHidden(el))return false;
+      const walker=doc.createTreeWalker(el,win.NodeFilter.SHOW_TEXT);let node;
+      while((node=walker.nextNode())){
+        if(!clean(node.nodeValue)||!node.parentElement||node.parentElement.closest('script,style,[aria-hidden="true"]')||!visibleBox(node.parentElement))continue;
+        const range=doc.createRange();range.selectNodeContents(node);
+        if(Array.from(range.getClientRects()).some(r=>r.width>1&&r.height>1))return true;
+      }
+      return false;
+    }
+    function graphicalLabel(el){
+      if(!el)return false;
+      if([el,...el.querySelectorAll('svg,img,[role="img"]')].some(node=>node.matches('svg,img,[role="img"]')&&visibleBox(node)))return true;
+      if(!visibleBox(el))return false;
+      if(style(el).backgroundImage!=='none')return true;
+      return ['::before','::after'].some(pseudo=>{
+        const s=win.getComputedStyle(el,pseudo);
+        return s.display!=='none'&&s.visibility!=='hidden'&&(!['none','normal','""',"''"].includes(s.content)||s.backgroundImage!=='none');
+      });
+    }
+    function labelKind(el){
+      const labels=Array.from(el.labels||[]);
+      const refs=clean(el.getAttribute('aria-labelledby')).split(' ').filter(Boolean).map(id=>doc.getElementById(id)).filter(Boolean);
+      const candidates=[...labels,...refs];
+      if(candidates.some(visibleText))return 'text';
+      if(candidates.some(graphicalLabel))return 'icon';
+      return 'unknown';
+    }
     const ariaHidden=el=>!!el.closest('[aria-hidden="true"]');
     const add=(rule,severity,el,detail)=>{
       if(findings.length<maxIssues)findings.push(issue(rule,severity,el,detail));
@@ -147,7 +202,7 @@
     if(!clean(doc.title))add('title','problem',doc.documentElement,'Titre de page vide.');
     const body=doc.body;
     if(!body)return {findings,counts,partial:['Document non disponible.'],viewport:{width:win.innerWidth,height:win.innerHeight}};
-    let lastHeading=0,mainCount=0,skipFound=false,contrastUnknownExample=null;
+    let lastHeading=0,mainCount=0,skipFound=false;
     const ids=new Map(),groups=new Map();
     const walker=doc.createTreeWalker(body,win.NodeFilter.SHOW_ELEMENT);
     let el;
@@ -159,8 +214,13 @@
         if(ids.has(el.id))add('duplicate_id','review',el,'Identifiant présent plusieurs fois.');
         else ids.set(el.id,el);
       }
+      const hidden=ariaHidden(el),nativeDisabled=el.matches(':disabled');
+      // ARIA-disabled does not automatically remove an element from the tab order.
+      if(hidden&&!nativeDisabled&&el.tabIndex>=0&&rendered(el)){
+        add('hidden_focus','review',el,'Candidat à la tabulation dans une zone aria-hidden'+(visuallyPresent(el)?'':' (visuellement masqué)')+'. Confirmer au clavier dans cet état du composant ; aria-hidden ne retire pas le focus.');
+      }
       if(!visuallyPresent(el))continue;
-      const tag=el.localName,role=clean(el.getAttribute('role')).split(' ')[0],hidden=ariaHidden(el);
+      const tag=el.localName,role=clean(el.getAttribute('role')).split(' ')[0];
       const isField=el.matches('input:not([type="hidden"]):not([type="submit"]):not([type="reset"]):not([type="button"]):not([type="image"]),select,textarea,[role="textbox"],[role="combobox"],[role="slider"],[role="spinbutton"]');
       const control=el.matches('a[href],button,input[type="button"],input[type="submit"],input[type="reset"],input[type="image"],summary,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="menuitem"]');
       const disabled=el.matches(':disabled,[aria-disabled="true"]');
@@ -171,7 +231,11 @@
         }
         if(isField&&!disabled){
           if(!name(el,true))add('field_label','review',el,'Aucun nom accessible détecté par les contrôles simples.');
-          else if(!(el.labels&&Array.from(el.labels).some(l=>visuallyPresent(l)&&contentName(l))))add('field_visible_label','review',el,'Pas d’étiquette HTML visible repérée ; vérifier le libellé présenté.');
+          else {
+            const kind=labelKind(el);
+            if(kind==='icon')add('icon_control_label','review',el,'Nom accessible repéré et étiquette graphique possible ; vérifier la compréhension du pictogramme et de son état.');
+            else if(kind==='unknown')add('field_visible_label','review',el,'Aucun libellé visuel textuel ou graphique repéré ; vérifier le libellé présenté.');
+          }
         }
         if(control&&!disabled&&!name(el,false))add('control_name','review',el,'Nom accessible non repéré.');
         if(el.matches('input[type="radio"],input[type="checkbox"]')&&el.name){
@@ -205,7 +269,6 @@
       }
       if(!disabled){
         if(el.tabIndex>0)add('tabindex','review',el,'Ordre de tabulation positif ('+el.tabIndex+').');
-        if(hidden&&el.tabIndex>=0)add('hidden_focus','review',el,'Élément focalisable à l’intérieur d’une zone aria-hidden.');
         if(control&&!hidden&&el.tabIndex<0&&!el.matches('input,button,summary')&&!(tag==='a'&&el.hasAttribute('href')))add('keyboard_role','review',el,'Contrôle personnalisé hors tabulation ; vérifier le clavier, y compris les groupes composites.');
         if((control||isField)&&!hidden){
           const r=el.getBoundingClientRect();
@@ -213,12 +276,12 @@
           if(r.width>1&&r.height>1&&(r.width<24||r.height<24)&&!el.closest('p,li,label'))add('target','review',el,'Petite cible ('+Math.round(r.width)+' × '+Math.round(r.height)+' px) ; vérifier espacement et exceptions.');
         }
       }
-      if(!disabled&&!el.matches('script,style,svg,option,textarea,input,select')&&Array.from(el.childNodes).some(n=>n.nodeType===3&&clean(n.nodeValue))){
+      if(!disabled&&visibleBox(el)&&!el.matches('script,style,svg,option,textarea,input,select')&&Array.from(el.childNodes).some(n=>n.nodeType===3&&clean(n.nodeValue))){
         const value=contrast(el,style);
         if(value){
           counts.contrastTested++;
           if(value.ratio<value.limit)add('contrast','review',el,'Contraste calculé sur fond uni : '+value.ratio.toFixed(2)+' : 1 (repère '+value.limit+' : 1). Vérifier les exceptions et le fond réel.');
-        }else{counts.contrastUnknown++;if(!contrastUnknownExample)contrastUnknownExample=el;}
+        }else{counts.contrastUnknown++;add('contrast_unknown','review',el,'Contraste de cette zone de texte indéterminé : fond complexe, transparent ou état non calculable avec prudence.');}
       }
     }
     for(const map of groups.values())for(const list of map.values()){
@@ -228,7 +291,6 @@
     }
     if(mainCount!==1)add('landmark','review',body,'Nombre de zones principales visibles repérées : '+mainCount+'.');
     if(!skipFound)add('skip','review',body,'Lien d’évitement vers la zone principale non repéré (d’autres mécanismes peuvent exister).');
-    if(contrastUnknownExample)add('contrast_unknown','review',contrastUnknownExample,counts.contrastUnknown+' zone(s) de texte : fond complexe, transparent ou état non calculable avec prudence.');
     if(counts.frames)partial.push('Contenu interne des cadres non inspecté ; ouvrir et vérifier séparément.');
     if(counts.shadowRoots)partial.push('Composants Shadow DOM : contenu interne non inspecté.');
     const width=doc.documentElement.clientWidth;
@@ -247,7 +309,7 @@
     const x=Math.max(0,Math.min(win.innerWidth-1,(r.left+r.right)/2)),y=Math.max(0,Math.min(win.innerHeight-1,(r.top+r.bottom)/2));
     const top=el.ownerDocument.elementFromPoint(x,y);
     const blocked=r.bottom<=0||r.top>=win.innerHeight||r.right<=0||r.left>=win.innerWidth||!!(top&&!el.contains(top)&&!top.contains(el));
-    return {locator:locator(el),source:context(el),cue:!!(before===null?styleCue:changed),blocked};
+    return {locator:locator(el),source:context(el),cue:!!(before===null?styleCue:changed),blocked,hiddenFromAT:!!el.closest('[aria-hidden="true"]')};
   }
   const api={audit,parseColor,composite,luminance,ratio,contrast,focusSignature,assessFocus,locator,context,RULES};
   global.DAAAudit=api;
