@@ -33,13 +33,13 @@ Le plugin aide à corriger des contenus, mais ne produit pas de certificat RGAA/
 | P15 | Naviguer dans l'interface d'administration au clavier, zoom 200 %, lecteur d'écran | Titres, boutons, radios, erreurs et progression utilisables ; documenter toute difficulté | Non testé |
 | P16 | Désactiver l'extension, recharger les pages de test et leurs éditeurs | Aucune donnée de constructeur perdue ou modifiée ; aucune dépendance introduite | Non testé |
 
-## Mode de lecture public (0.2.0-alpha)
+## Mode de lecture public (0.2.1-alpha)
 
 - Désactivé par défaut ; absence de script et de bouton. Activer à gauche puis à droite via un POST administrateur protégé. Rejeter nonce invalide et abonné. Vérifier la purge de cache sur un site réel.
 - Visiteur anonyme : bouton œil 44 px minimum à 320/390/430/768/1280 px, clavier, focus, état pressé, SVG intact, bascule aller/retour, conservation entre pages, stockage inaccessible et retour via historique.
 - Vérifier le contraste de texte, des liens et CTA, la lisibilité des formulaires, l'absence de masquage de navigation et de débordement ; tester aussi sur Elementor Free/Pro et Divi 4/5 installés. Pour Divi, vérifier les lignes et colonnes standard (empilement dans l’ordre DOM), les CTA, formulaires et contenus masqués, les en-têtes et pieds de page, le retour au rendu d’origine et les modules complexes.
 - Vérifier le contraste des textes avec style inline, la neutralisation des dégradés décoratifs, les cibles de 44 px, le titre du site sans mots fragmentés et l'absence de débordement horizontal aux cinq largeurs ; vérifier le retour aux couleurs et fonds d'origine.
-- L'audit administrateur doit toujours analyser la présentation d'origine. Le mode de lecture ne change ni les données enregistrées ni les permissions. Vérifier humainement le lecteur d'écran et les contrastes non automatisables avant production.
+- Comparer les deux rendus dans l'audit ; vérifier le mode natif Retro lorsqu'il existe, les exports par présentation, le clavier et la checklist séparés, l'absence de préférence modifiée et la restauration. Le mode de lecture ne change ni les données enregistrées ni les permissions. Vérifier humainement le lecteur d'écran et les contrastes non automatisables avant production.
 
 ## Données à relever
 
@@ -70,3 +70,7 @@ Un résultat « 100 % » décrit uniquement la fin des contrôles programmés. I
 ## Résultat de référence — 3 décembre 2026
 
 Le run 47112842026 a construit et installé le ZIP dans WordPress 7.1.5 / PHP 8.3 avec MySQL. Chromium a validé : accès administrateur et refus d'un nonce invalide/visiteur, DOM rendu, contraste faible sur fond uni, fond complexe indéterminé, repérage de contextes Elementor/Divi sur fixtures DOM, navigation clavier observée, export JSON sans valeur de champ, scan multi-lots et géométrie à 320/390/430/768/1280 px. Captures inspectées à 390 et 1280 px et tableau de bord. Voir https://github.com/jasmin-abernathy/Dendrila-accessibility-assistant/actions/runs/47112842026. Ce pilote ne contient pas les extensions propriétaires ni une validation lecteur d'écran humaine.
+
+## Enregistrement des alternatives
+
+Tester la sauvegarde indépendante du rôle depuis l'assistant, le rechargement et la présence de la métadonnée native, l'enregistrement via l'interface native, le rejet des nonces invalides et la validation explicite du rôle. Vérifier séparément les alternatives stockées par les éditeurs dans le contenu.

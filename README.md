@@ -2,7 +2,7 @@
 
 Extension WordPress libre qui aide à **repérer et corriger** certains problèmes d'accessibilité éditoriale, sans prétendre certifier la conformité RGAA ou WCAG.
 
-**0.2.0-alpha : expérimental, sans essai en production.**
+**0.2.1-alpha : expérimental, sans essai en production.**
 
 ## Première version
 
@@ -38,7 +38,11 @@ Le scanner résout aussi les compositions Gutenberg synchronisées publiques, y 
 
 ## Mode de lecture des visiteurs
 
-Dans Accessibilité, section « Mode de lecture pour les visiteurs », choisir le bouton œil en bas à gauche ou à droite (désactivé par défaut). Le visiteur choisit lui-même la présentation : typographie système lisible, interligne, fonds opaques sur surfaces reconnues, liens textuels soulignés, boutons contrastés, focus et animations réduites. La préférence locale est réversible et conservée sur les pages du site. Aucun service externe ni modification des contenus. Auditer le rendu d'origine séparément ; tester les thèmes, menus, formulaires, CTA, contrastes complexes et widgets propriétaires avant production. Sur les pages Divi, les lignes et colonnes standard reconnues dans le contenu principal sont linéarisées, sans supprimer les images, liens, formulaires, navigation ou contenus masqués. Les modules interactifs restent en place ; les variantes propriétaires et compositions complexes doivent être validées sur site pilote. Les caches de pages doivent être purgés après changement du réglage.
+Dans Accessibilité, section « Mode de lecture pour les visiteurs », choisir le bouton œil en bas à gauche ou à droite (désactivé par défaut). Le visiteur choisit lui-même la présentation : typographie système lisible, interligne, fonds opaques sur surfaces reconnues, liens textuels soulignés, boutons contrastés, focus et animations réduites. La préférence locale est réversible et conservée sur les pages du site. Aucun service externe ni modification des contenus. Dans « Auditer ce rendu », les boutons **Rendu original** et **Mode de lecture** relancent l'analyse avec la présentation choisie, même si l'œil est désactivé. Réduire le panneau pour examiner la page. Avec Dendrila Retro, le vrai contrôle natif du thème est utilisé, sans superposition du CSS Dendrila ; le plugin n'ajoute pas un deuxième œil lorsque le mode natif est proposé. Les réglages publics et préférences restent inchangés. Chaque vue conserve son propre parcours clavier et sa checklist ; le JSON contient `renderMode` et `readingProvider`. Tester les thèmes, menus, formulaires, CTA, contrastes complexes et widgets propriétaires avant production. Sur les pages Divi, les lignes et colonnes standard reconnues dans le contenu principal sont linéarisées, sans supprimer les images, liens, formulaires, navigation ou contenus masqués. Les modules interactifs restent en place ; les variantes propriétaires et compositions complexes doivent être validées sur site pilote. Les caches de pages doivent être purgés après changement du réglage.
+
+## Enregistrement des alternatives
+
+L'assistant de la médiathèque dispose d'une action « Enregistrer le texte alternatif » qui ne requiert pas de choix de rôle, et d'une action de validation du rôle. Dans les interfaces natives reconnues, le bouton d'enregistrement transmet le texte effectivement saisi. Le serveur vérifie la métadonnée relue avant de confirmer l'enregistrement. Si un bloc ou un constructeur a stocké sa propre alternative dans le contenu d'une page, celle-ci doit être corrigée dans son éditeur ; aucune réécriture automatique de contenu.
 
 ## Installer sur un WordPress de test
 
