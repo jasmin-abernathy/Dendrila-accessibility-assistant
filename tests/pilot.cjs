@@ -214,11 +214,19 @@ async function main(){
       }
       assert.equal(await reader.locator('.wp-block-navigation__responsive-container-close[hidden]').count(),1);
       assert.ok(!await reader.locator('.wp-block-navigation__responsive-container-close[hidden]').isVisible(),'Closed control remains hidden');
-      const product=await reader.locator('#pilot-product-first').boundingBox(),second=await reader.locator('#pilot-product-second').boundingBox();
-      const block1=await reader.locator('#pilot-block-first').boundingBox(),block2=await reader.locator('#pilot-block-second').boundingBox();
       if(width<=600){
-        assert.ok(second.y>=product.y+product.height-1,'Classic products linear');
-        assert.ok(block2.y>=block1.y+block1.height-1,'Block products linear');
+        // Read both boxes in the same frame: scroll anchoring or late font
+        // layout can change their viewport-relative positions between calls.
+        try{
+          await reader.waitForFunction(()=>{
+            const stacked=(a,b)=>{const first=document.querySelector(a).getBoundingClientRect(),second=document.querySelector(b).getBoundingClientRect();return first.height>0&&second.height>0&&second.top>=first.bottom-1;};
+            return document.documentElement.hasAttribute('data-daa-readable')&&stacked('#pilot-product-first','#pilot-product-second')&&stacked('#pilot-block-first','#pilot-block-second');
+          },null,{timeout:5000});
+        }catch(error){
+          console.error('DAA_LAYOUT_GRID '+JSON.stringify(await reader.evaluate(()=>({width:innerWidth,mode:document.documentElement.hasAttribute('data-daa-readable'),items:['#pilot-product-first','#pilot-product-second','#pilot-block-first','#pilot-block-second'].map(id=>{const el=document.querySelector(id),style=getComputedStyle(el.parentElement);return {id,rect:el.getBoundingClientRect().toJSON(),display:style.display,columns:style.gridTemplateColumns};})}))));
+          await reader.screenshot({path:'test-results/layout-grid-failure-'+width+'.png',fullPage:true});
+          throw error;
+        }
       }
       const cta=reader.locator('#pilot-booking');
       await assertReadingButton(reader,'#pilot-booking',width);

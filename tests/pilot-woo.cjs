@@ -41,8 +41,12 @@ async function main(){
         const b=await control.boundingBox();
         assert.ok(b&&b.width>=44&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1,'Actual header action fits '+width);
       }
-      const p1=await products.nth(0).boundingBox(),p2=await products.nth(1).boundingBox();
-      if(width<=600)assert.ok(p2.y>=p1.y+p1.height-1,'Real products stacked');
+      if(width<=600)await page.waitForFunction(()=>{
+        const items=document.querySelectorAll('.woocommerce ul.products li.product');
+        if(items.length<2)return false;
+        const first=items[0].getBoundingClientRect(),second=items[1].getBoundingClientRect();
+        return first.height>0&&second.height>0&&second.top>=first.bottom-1;
+      },null,{timeout:5000});
       assert.equal(await add.getAttribute('href'),href,'Add to cart action preserved');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Real shop has no horizontal overflow');
       await page.screenshot({path:'test-results/woo-reading-'+width+'.png',fullPage:true});
