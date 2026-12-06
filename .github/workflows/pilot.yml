@@ -76,6 +76,8 @@ jobs:
           NATIVE_TWO=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_name=daa-retro-native-two --post_title='Retro responsive default' --post_content="$(sed 's/autocomplete="off"/autocomplete="off" checked/' tests/pilot-retro-fixture.html)" --porcelain)
           echo "DAA_RETRO_NATIVE_ONE=$NATIVE_ONE" >> "$GITHUB_ENV"
           echo "DAA_RETRO_NATIVE_TWO=$NATIVE_TWO" >> "$GITHUB_ENV"
+          OWNED=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_name=daa-retro-native-owned --post_title='Retro theme-owned preference' --post_content='<input id="retro-layout-accessible" type="checkbox" checked hidden disabled><a class="retro-layout-switch" data-retro-layout-persistent="true" href="?dendrila_layout=0">Accessible mode</a>' --porcelain)
+          echo "DAA_RETRO_NATIVE_OWNED=$OWNED" >> "$GITHUB_ENV"
           mkdir -p "$WP/wp-content/mu-plugins"
           cp tests/pilot-retro-provider.php "$WP/wp-content/mu-plugins/daa-pilot-retro-provider.php"
           LAYOUT=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title='Layout and shop fixture' --post_content="$(cat tests/pilot-layout-fixture.html)" --porcelain)

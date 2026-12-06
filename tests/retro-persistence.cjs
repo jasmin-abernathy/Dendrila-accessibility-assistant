@@ -10,7 +10,7 @@ function load(defaultChecked,stored,blocked=false){
   const node={defaultChecked,checked:defaultChecked,dataset:{},labels:[label],disabled:false,matches:()=>true,closest:()=>null,addEventListener:(name,fn)=>{nativeEvents[name]=fn;}};
   const window={addEventListener:(name,fn)=>{events[name]=fn;}};
   const localStorage={getItem:k=>{if(blocked)throw Error('blocked');return values.get(k)??null;},setItem:(k,v)=>{if(blocked)throw Error('blocked');values.set(k,v);}};
-  const document={getElementById:id=>id==='retro-layout-accessible'?node:null,baseURI:'https://example.test/',currentScript:{src:'https://example.test/retro-persistence.js?daa_site='+site}};
+  const document={querySelector:()=>null,getElementById:id=>id==='retro-layout-accessible'?node:null,baseURI:'https://example.test/',currentScript:{src:'https://example.test/retro-persistence.js?daa_site='+site}};
   const context={window,document,getComputedStyle:()=>({visibility:'visible'}),localStorage,URL};
   vm.createContext(context);vm.runInContext(source,context);vm.runInContext(bridge,context);
   return {node,values,events,nativeEvents,provider:window.DAAReadingProvider};

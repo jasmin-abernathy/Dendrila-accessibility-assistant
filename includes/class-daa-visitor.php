@@ -56,7 +56,9 @@ final class DAA_Visitor
         $audit = DAA_Render::is_active();
         if (!$audit && !self::public_context()) { return; }
         if (!$audit && self::native_retro()) {
-            // Keep the theme's CSS-only switch. Load only its persistence bridge,
+            // Recent Retro versions own their server-side display preference.
+            if (function_exists('dendrila_retro_manages_layout_preference') && dendrila_retro_manages_layout_preference()) { return; }
+            // Keep the older theme's CSS-only switch. Load only its persistence bridge,
             // even when the plugin's own eye is disabled; never in an audit.
             self::enqueue_provider();
             $url = add_query_arg('daa_site', md5(home_url('/')), plugins_url('assets/retro-persistence.js', DAA_FILE));

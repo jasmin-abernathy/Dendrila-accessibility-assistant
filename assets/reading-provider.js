@@ -61,6 +61,7 @@
   // only an explicit visitor choice, and keep the theme default if none exists.
   // This method is never initialized by the authenticated audit.
   function rememberRetro(key){
+    if(document.querySelector('[data-retro-layout-persistent="true"]'))return false;
     const node=retro();
     if(!node||typeof key!=='string'||!/^daa-retro-reading-[a-f0-9]{32}$/.test(key))return false;
     if(node.dataset.daaRetroPersistence==='true')return true;

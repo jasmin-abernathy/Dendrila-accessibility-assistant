@@ -84,3 +84,5 @@ Le pilote ajoute WooCommerce réel après les parcours Elementor et le contrôle
 ## Persistance du mode natif Retro
 
 Vérifier sur deux pages avec le fournisseur PHP natif (mode visitor puis responsive) que le choix explicite survit à la navigation, au rechargement, à l'historique et à la synchronisation entre onglets, y compris si l'œil du plugin est désactivé. Sans choix, respecter le défaut du thème. Le stockage bloqué ne doit pas rendre le contrôle inutilisable. Ne charger ni styles propres au plugin ni bouton concurrent dans ce mode. L'audit ne doit pas modifier le choix public. Conserver 0.2.1-alpha pour cette recette.
+
+Pour la nouvelle version du thème qui expose dendrila_retro_manages_layout_preference(), vérifier que le plugin ne charge ni sa passerelle de stockage ni son œil. Le thème gère lui-même son cookie, l'audit reste séparé.
