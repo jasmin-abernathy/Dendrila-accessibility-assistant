@@ -428,6 +428,25 @@ async function main(){
     await panel.locator('summary').click();
     for(const width of [320,390,430,768,1280]){
       await page.setViewportSize({width,height:820});
+      if(width===320){
+        const reflow=await page.evaluate(()=>{
+          const fixture=document.createElement('div');
+          fixture.innerHTML=`
+            <div id="reading-frame" style="width:240px;overflow-x:auto">
+              <main style="width:420px">Contenu principal à largeur fixe</main>
+            </div>
+            <div id="isolated-table" style="width:240px;overflow-x:auto">
+              <table style="width:420px"><tbody><tr><th>Tableau isolé</th></tr></tbody></table>
+            </div>`;
+          const content=document.querySelector('#pilot-content');
+          content.append(fixture);
+          const locations=window.DAAAudit.audit(document).findings.filter(x=>x.rule==='reflow').map(x=>x.locator);
+          fixture.remove();
+          return locations;
+        });
+        assert.ok(reflow.includes('#reading-frame'),'A fixed main area can overflow inside its own scroll frame');
+        assert.ok(!reflow.includes('#isolated-table'),'An isolated scrollable table does not make the entire page overflow');
+      }
       await panel.getByRole('button',{name:'Analyser / actualiser'}).click();
       await page.waitForFunction(()=>!Array.from(document.querySelector('#daa-render-audit').shadowRoot.querySelectorAll('button')).find(b=>b.textContent.includes('Analyser')).disabled);
       const rect=await panel.boundingBox();

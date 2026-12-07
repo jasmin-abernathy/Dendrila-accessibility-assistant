@@ -215,7 +215,8 @@
     const body=doc.body;
     if(!body)return {findings,counts,partial:['Document non disponible.'],viewport:{width:win.innerWidth,height:win.innerHeight}};
     let lastHeading=0,mainCount=0,skipFound=false;
-    const ids=new Map(),groups=new Map();
+    const width=doc.documentElement.clientWidth;
+    const ids=new Map(),groups=new Map(),mainScrollers=new Set();
     const walker=doc.createTreeWalker(body,win.NodeFilter.SHOW_ELEMENT);
     let el;
     while((el=walker.nextNode())){
@@ -262,7 +263,17 @@
           if(!level||level<1||level>6||lastHeading&&level>lastHeading+1)add('heading','review',el,'Niveau de titre à vérifier dans la structure.');
           if(level>=1&&level<=6)lastHeading=level;
         }
-        if(tag==='main'||role==='main')mainCount++;
+        if(tag==='main'||role==='main'){
+          mainCount++;
+          if(width<=330){
+            for(let container=el;container&&container!==body;container=container.parentElement){
+              if(container.clientWidth>0&&container.scrollWidth>container.clientWidth+2&&['auto','scroll'].includes(style(container).overflowX)){
+                mainScrollers.add(container);
+                break;
+              }
+            }
+          }
+        }
         if(tag==='a'){
           const href=el.getAttribute('href')||'';
           if(href.startsWith('#')&&href.length>1){
@@ -307,8 +318,10 @@
     if(!skipFound)add('skip','review',body,'Lien d’évitement vers la zone principale non repéré (d’autres mécanismes peuvent exister).');
     if(counts.frames)partial.push('Contenu interne des cadres non inspecté ; ouvrir et vérifier séparément.');
     if(counts.shadowRoots)partial.push('Composants Shadow DOM : contenu interne non inspecté.');
-    const width=doc.documentElement.clientWidth;
-    if(width<=330&&Math.max(doc.documentElement.scrollWidth,body.scrollWidth)>width+2)add('reflow','review',body,'Défilement horizontal détecté à '+width+' px ; contrôler les exceptions.');
+    if(width<=330){
+      if(Math.max(doc.documentElement.scrollWidth,body.scrollWidth)>width+2)add('reflow','review',body,'Défilement horizontal détecté à '+width+' px ; contrôler les exceptions.');
+      else for(const container of mainScrollers)add('reflow','review',container,'Le contenu principal défile horizontalement dans son conteneur à '+width+' px ; contrôler les exceptions.');
+    }
     if(width>330)partial.push('Redistribution à 320 px non testée à cette largeur.');
     return {findings,counts,partial,viewport:{width,height:win.innerHeight}};
   }
