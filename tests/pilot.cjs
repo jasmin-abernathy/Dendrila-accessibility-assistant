@@ -406,6 +406,7 @@ async function main(){
     await readingMode.click();await waitAudit();
     assert.equal(await page.locator('html').getAttribute('data-daa-readable'),'');
     assert.equal(await page.locator('#pilot-contrast').evaluate(e=>getComputedStyle(e).color),'rgb(17, 24, 32)');
+    assert.equal(await page.locator('#pilot-contrast').evaluate(e=>getComputedStyle(e).transitionDuration),'0s','The audit cannot sample a transition from the original palette');
     assert.equal(await panel.locator('.review select').first().inputValue(),'pending');
     await panel.locator('.review select').first().selectOption('ok');
     const readingDownload=page.waitForEvent('download');
