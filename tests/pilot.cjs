@@ -202,9 +202,10 @@ async function main(){
       await reader.setViewportSize({width,height:820});
       await eye.click();
       const longTitle=reader.locator('#pilot-long-title a');
-      const navs=reader.locator('#pilot-header-actions');
-      const titleBox=await longTitle.boundingBox();
-      const actionsBox=await navs.boundingBox();
+      const {titleBox,actionsBox}=await longTitle.evaluate(title=>({
+        titleBox:title.getBoundingClientRect().toJSON(),
+        actionsBox:document.querySelector('#pilot-header-actions').getBoundingClientRect().toJSON()
+      }));
       assert.ok(titleBox&&actionsBox&&titleBox.x>=0&&titleBox.x+titleBox.width<=width+1,'Long title fits '+width);
       assert.ok(await longTitle.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Title does not clip');
       if(width<=768)assert.ok(actionsBox.y>=titleBox.y+titleBox.height-1,'Controls below title '+width);
@@ -349,6 +350,32 @@ async function main(){
     const extra=await page.evaluate(()=>{
       const fixture=document.createElement('div');fixture.id='pilot-audit-extra';
       fixture.innerHTML='<span id="visible-ref">Libellé visible</span><input id="aria-field" aria-labelledby="visible-ref"><label for="icon-field"><svg width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></label><input id="icon-field" type="checkbox" aria-label="Lecture"><input id="unlabelled-field" type="checkbox"><div aria-hidden="true"><button id="hidden-focus-button">Action</button><button id="aria-disabled-button" aria-disabled="true">Action</button><button id="disabled-button" disabled>Action</button><button id="minus-button" tabindex="-1">Action</button><div inert><button id="inert-button">Action</button></div><div style="opacity:0"><button id="transparent-button">Action</button></div><details><summary>Détails</summary><button id="closed-button">Action</button></details></div><div id="deep-a">'+ '<div>'.repeat(8)+'<div style="background-image:linear-gradient(white,black)">Fond A</div>'+'</div>'.repeat(8)+'</div><div id="deep-b">'+ '<div>'.repeat(8)+'<div style="background-image:linear-gradient(white,black)">Fond B</div>'+'</div>'.repeat(8)+'</div>';
+      fixture.insertAdjacentHTML('beforeend', `
+        <button id="hidden-icon"><span><span aria-hidden="true">×</span></span></button>
+        <button id="nested-image"><span><img alt="Ouvrir le menu"></span></button>
+        <button id="explicitly-named" aria-labelledby="hidden-name"><span aria-hidden="true">×</span></button>
+        <span id="hidden-name" hidden>Fermer le menu</span>
+        <form>
+          <fieldset>
+            <legend>Format</legend>
+            <label><input id="valid-group" type="checkbox" name="options">PDF</label>
+            <label><input type="checkbox" name="options">EPUB</label>
+          </fieldset>
+          <fieldset>
+            <legend></legend>
+            <label><input id="empty-legend" type="checkbox" name="options">Grand</label>
+            <label><input type="checkbox" name="options">Petit</label>
+          </fieldset>
+          <div role="group" aria-labelledby="named-group-label">
+            <span id="named-group-label">Couleur</span>
+            <label><input id="named-group" type="checkbox" name="colors">Bleu</label>
+            <label><input type="checkbox" name="colors">Vert</label>
+          </div>
+          <div role="group">
+            <label><input id="unnamed-group" type="checkbox" name="sizes">Large</label>
+            <label><input type="checkbox" name="sizes">Étroit</label>
+          </div>
+        </form>`);
       document.body.append(fixture);
       const findings=window.DAAAudit.audit(document).findings;
       const result={rules:findings.filter(x=>fixture.contains(x.element)).map(({element,...x})=>x),
@@ -360,6 +387,13 @@ async function main(){
     assert.ok(!has('field_visible_label','aria-field'),'Visible ARIA reference recognized');
     assert.ok(has('icon_control_label','icon-field'),'Graphical field label recognized');
     assert.ok(has('field_label','unlabelled-field'),'Missing accessible name remains flagged');
+    assert.ok(has('control_name','hidden-icon'),'Decorative icon nested in a span is not a name');
+    assert.ok(!has('control_name','nested-image'),'Nested image alternative contributes to the button name');
+    assert.ok(!has('control_name','explicitly-named'),'An explicit reference can name a control from hidden text');
+    assert.ok(!has('group_label','valid-group'),'A fieldset legend names its choices');
+    assert.ok(has('group_label','empty-legend'),'A separate fieldset with an empty legend is flagged');
+    assert.ok(!has('group_label','named-group'),'A group with an ARIA reference has a name');
+    assert.ok(has('group_label','unnamed-group'),'Individual choice labels do not name their group');
     for(const id of ['hidden-focus-button','aria-disabled-button','transparent-button'])assert.ok(has('hidden_focus',id),'Potential hidden tab stop: '+id);
     for(const id of ['disabled-button','minus-button','inert-button','closed-button'])assert.ok(!has('hidden_focus',id),'Non-tab stop excluded: '+id);
     assert.ok(extra.hiddenFromAT);
