@@ -66,7 +66,7 @@ final class DAA_Visitor
             return;
         }
         if (!$audit && !self::available()) { return; }
-        wp_enqueue_style('daa-visitor', plugins_url('assets/visitor.css', DAA_FILE), array(), DAA_VERSION . '-reading7');
+        wp_enqueue_style('daa-visitor', plugins_url('assets/visitor.css', DAA_FILE), array(), DAA_VERSION . '-reading8');
         self::enqueue_provider();
         if (!$audit) {
             wp_enqueue_script('daa-visitor', plugins_url('assets/visitor.js', DAA_FILE), array('daa-reading-provider'), DAA_VERSION . '-reading8', true);

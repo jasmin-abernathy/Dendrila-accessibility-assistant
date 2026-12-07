@@ -339,7 +339,8 @@ html[data-daa-readable] :where(input,textarea):where(:not(#wpadminbar *))::place
 html[data-daa-readable] *, html[data-daa-readable] *::before, html[data-daa-readable] *::after {
   animation-duration: .01ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: .01ms !important;
+  /* Even a tiny nonzero transition can expose the previous colors to the audit. */
+  transition-duration: 0s !important;
   transition-delay: 0s !important;
   scroll-behavior: auto !important;
 }

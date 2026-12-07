@@ -170,21 +170,33 @@
       else if(!partial.includes('Plafond des observations atteint.'))partial.push('Plafond des observations atteint.');
     };
     // Conservative name heuristic, not the browser accessibility tree algorithm.
-    function contentName(el) {
+    function hiddenNameNode(el) {
+      return el.matches('[aria-hidden="true"],[hidden]') ||
+        style(el).display==='none'||['hidden','collapse'].includes(style(el).visibility);
+    }
+    function contentName(el, includeHidden=false) {
       let text='';
       for(const child of el.childNodes){
         if(child.nodeType===3) text+=' '+child.nodeValue;
-        else if(child.nodeType===1&&!child.matches('[aria-hidden="true"],[hidden],script,style,input,select,textarea')) {
-          if(child.localName==='img')text+=' '+(child.getAttribute('alt')||'');
+        else if(child.nodeType===1&&!child.matches('script,style,input,select,textarea')&&(includeHidden||!hiddenNameNode(child))) {
+          if(child.localName==='img')text+=' '+(child.getAttribute('aria-label')||child.getAttribute('alt')||'');
           else if(child.localName==='svg')text+=' '+(child.getAttribute('aria-label')||child.querySelector('title')?.textContent||'');
-          else text+=' '+(child.getAttribute('aria-label')||child.innerText||child.textContent||'');
+          else text+=' '+(child.getAttribute('aria-label')||contentName(child,includeHidden));
         }
       }
       return clean(text);
     }
     function name(el,field=false) {
       const refs=clean(el.getAttribute('aria-labelledby')).split(' ').filter(Boolean);
-      const refName=refs.map(id=>{const target=doc.getElementById(id);return target?(target.getAttribute('aria-label')||contentName(target)):'';}).join(' ');
+      const refName=refs.map(id=>{
+        const target=doc.getElementById(id);
+        if(!target)return '';
+        let hiddenReference=false;
+        for(let node=target;node;node=node.parentElement){
+          if(hiddenNameNode(node)){hiddenReference=true;break;}
+        }
+        return target.getAttribute('aria-label')||target.getAttribute('alt')||contentName(target,hiddenReference);
+      }).join(' ');
       if(clean(refName))return clean(refName);
       if(clean(el.getAttribute('aria-label')))return clean(el.getAttribute('aria-label'));
       if(el.labels&&Array.from(el.labels).some(l=>contentName(l)))return 'label';
@@ -203,7 +215,8 @@
     const body=doc.body;
     if(!body)return {findings,counts,partial:['Document non disponible.'],viewport:{width:win.innerWidth,height:win.innerHeight}};
     let lastHeading=0,mainCount=0,skipFound=false;
-    const ids=new Map(),groups=new Map();
+    const width=doc.documentElement.clientWidth;
+    const ids=new Map(),groups=new Map(),mainScrollers=new Set();
     const walker=doc.createTreeWalker(body,win.NodeFilter.SHOW_ELEMENT);
     let el;
     while((el=walker.nextNode())){
@@ -239,7 +252,8 @@
         }
         if(control&&!disabled&&!name(el,false))add('control_name','review',el,'Nom accessible non repéré.');
         if(el.matches('input[type="radio"],input[type="checkbox"]')&&el.name){
-          const parent=el.form||el.closest('fieldset,[role="group"],[role="radiogroup"]')||body;
+          const group=el.closest('fieldset,[role="group"],[role="radiogroup"]');
+          const parent=group||el.form||body;
           let map=groups.get(parent);if(!map){map=new Map();groups.set(parent,map);}
           const key=el.type+':'+el.name; const list=map.get(key)||[];list.push(el);map.set(key,list);
         }
@@ -249,7 +263,17 @@
           if(!level||level<1||level>6||lastHeading&&level>lastHeading+1)add('heading','review',el,'Niveau de titre à vérifier dans la structure.');
           if(level>=1&&level<=6)lastHeading=level;
         }
-        if(tag==='main'||role==='main')mainCount++;
+        if(tag==='main'||role==='main'){
+          mainCount++;
+          if(width<=330){
+            for(let container=el;container&&container!==body;container=container.parentElement){
+              if(container.clientWidth>0&&container.scrollWidth>container.clientWidth+2&&['auto','scroll'].includes(style(container).overflowX)){
+                mainScrollers.add(container);
+                break;
+              }
+            }
+          }
+        }
         if(tag==='a'){
           const href=el.getAttribute('href')||'';
           if(href.startsWith('#')&&href.length>1){
@@ -287,14 +311,17 @@
     for(const map of groups.values())for(const list of map.values()){
       if(list.length<2)continue;
       const group=list[0].closest('fieldset,[role="group"],[role="radiogroup"]');
-      if(!group||!(group.querySelector('legend')||name(group,false)))add('group_label','review',list[0],'Groupe de choix à vérifier : intitulé de groupe non repéré.');
+      const legend=group?.localName==='fieldset'?Array.from(group.children).find(child=>child.localName==='legend'):null;
+      if(!group||!(name(group,true)||legend&&!hiddenNameNode(legend)&&contentName(legend)))add('group_label','review',list[0],'Groupe de choix à vérifier : intitulé de groupe non repéré.');
     }
     if(mainCount!==1)add('landmark','review',body,'Nombre de zones principales visibles repérées : '+mainCount+'.');
     if(!skipFound)add('skip','review',body,'Lien d’évitement vers la zone principale non repéré (d’autres mécanismes peuvent exister).');
     if(counts.frames)partial.push('Contenu interne des cadres non inspecté ; ouvrir et vérifier séparément.');
     if(counts.shadowRoots)partial.push('Composants Shadow DOM : contenu interne non inspecté.');
-    const width=doc.documentElement.clientWidth;
-    if(width<=330&&Math.max(doc.documentElement.scrollWidth,body.scrollWidth)>width+2)add('reflow','review',body,'Défilement horizontal détecté à '+width+' px ; contrôler les exceptions.');
+    if(width<=330){
+      if(Math.max(doc.documentElement.scrollWidth,body.scrollWidth)>width+2)add('reflow','review',body,'Défilement horizontal détecté à '+width+' px ; contrôler les exceptions.');
+      for(const container of mainScrollers)add('reflow','review',container,'Le contenu principal défile horizontalement dans son conteneur à '+width+' px ; contrôler les exceptions.');
+    }
     if(width>330)partial.push('Redistribution à 320 px non testée à cette largeur.');
     return {findings,counts,partial,viewport:{width,height:win.innerHeight}};
   }
