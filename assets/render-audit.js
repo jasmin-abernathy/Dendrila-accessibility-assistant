@@ -320,7 +320,7 @@
     if(counts.shadowRoots)partial.push('Composants Shadow DOM : contenu interne non inspecté.');
     if(width<=330){
       if(Math.max(doc.documentElement.scrollWidth,body.scrollWidth)>width+2)add('reflow','review',body,'Défilement horizontal détecté à '+width+' px ; contrôler les exceptions.');
-      else for(const container of mainScrollers)add('reflow','review',container,'Le contenu principal défile horizontalement dans son conteneur à '+width+' px ; contrôler les exceptions.');
+      for(const container of mainScrollers)add('reflow','review',container,'Le contenu principal défile horizontalement dans son conteneur à '+width+' px ; contrôler les exceptions.');
     }
     if(width>330)partial.push('Redistribution à 320 px non testée à cette largeur.');
     return {findings,counts,partial,viewport:{width,height:win.innerHeight}};
