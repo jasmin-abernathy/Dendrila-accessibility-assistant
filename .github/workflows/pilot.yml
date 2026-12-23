@@ -22,10 +22,10 @@ jobs:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: root-pilot
+          MYSQL_ROOT_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-root-local
           MYSQL_DATABASE: wordpress
           MYSQL_USER: wp
-          MYSQL_PASSWORD: wp
+          MYSQL_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-db-local
         ports:
           - 3306:3306
         options: >-
@@ -46,21 +46,27 @@ jobs:
           php tests/media.php
           php tests/job.php
           for script in assets/*.js; do node --check "$script"; done
+          node tests/editor-images.cjs
           node tests/render-unit.cjs
           node tests/retro-persistence.cjs
           mkdir -p dist/dendrila-accessibility-assistant
           cp dendrila-accessibility-assistant.php readme.txt LICENSE dist/dendrila-accessibility-assistant/
           cp -R includes assets dist/dendrila-accessibility-assistant/
           (cd dist && zip -q -r dendrila-accessibility-assistant.zip dendrila-accessibility-assistant)
+      - name: Générer le mot de passe éphémère du pilote local
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "DAA_PILOT_PASSWORD=$password" >> "$GITHUB_ENV"
       - name: Installer WordPress et le ZIP dans un environnement isolé
         env:
-          DAA_PILOT_PASSWORD: daa-pilot-only-2026
+          DAA_DB_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-db-local
         run: |
           set -euo pipefail
           WP="$RUNNER_TEMP/daa-wp"
           mkdir -p "$WP"
           wp core download --path="$WP"
-          wp config create --path="$WP" --dbname=wordpress --dbuser=wp --dbpass=wp --dbhost=127.0.0.1:3306
+          wp config create --path="$WP" --dbname=wordpress --dbuser=wp --dbpass="$DAA_DB_PASSWORD" --dbhost=127.0.0.1:3306
           wp core install --path="$WP" --url=http://127.0.0.1:8765 --title='DAA pilot' --admin_user=pilot --admin_password="$DAA_PILOT_PASSWORD" --admin_email=pilot@example.test --skip-email
           # The isolated HTTP pilot needs no remote WordPress update requests.
           # WP-CLI must retain network access for the real Elementor installation.
@@ -94,15 +100,14 @@ jobs:
       - name: Chromium et validation des parcours
         env:
           DAA_PILOT_URL: http://127.0.0.1:8765
-          DAA_PILOT_PASSWORD: daa-pilot-only-2026
         run: |
           npm install --no-save --no-package-lock playwright@1.51.1
           npx playwright install --with-deps chromium
           node tests/pilot.cjs
+          node tests/pilot-editor-images.cjs
       - name: Elementor Free réel dans le même pilote
         env:
           DAA_PILOT_URL: http://127.0.0.1:8765
-          DAA_PILOT_PASSWORD: daa-pilot-only-2026
         run: |
           set -euo pipefail
           WP="$RUNNER_TEMP/daa-wp"
@@ -153,7 +158,7 @@ jobs:
       - name: ZIP pilote validé
         uses: actions/upload-artifact@v4
         with:
-          name: dendrila-accessibility-assistant-0.2.1-alpha-pilot
+          name: dendrila-accessibility-assistant-0.2.2-alpha-pilot
           path: dist/dendrila-accessibility-assistant.zip
           if-no-files-found: error
           retention-days: 14

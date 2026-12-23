@@ -36,7 +36,7 @@ final class DAA_Media
 
     public static function reviewed(string $purpose, string $alt): bool
     {
-        return ($purpose === 'informative' && trim($alt) !== '') ||
+        return (in_array($purpose, array('informative', 'complex'), true) && trim($alt) !== '') ||
             ($purpose === 'decorative' && trim($alt) === '');
     }
 
@@ -88,7 +88,7 @@ final class DAA_Media
         if (isset($fields['image_alt'])) {
             $fields['image_alt']['helps'] =
                 'Décrivez ce que cette image apporte au contenu. Ne commencez pas par « image de ». ' .
-                'Pour une image seulement décorative, le texte alternatif doit être laissé vide volontairement.';
+                'Pour une image seulement décorative, le texte alternatif doit être laissé vide volontairement. Exemple : « Deux bénévoles plantent des tomates ». Pour un graphique, prévoyez aussi une description détaillée accessible dans la page.';
         }
         if (isset($fields['post_excerpt'])) {
             $fields['post_excerpt']['helps'] =
@@ -107,11 +107,12 @@ final class DAA_Media
                 '" data-url="' . esc_url(admin_url('admin-ajax.php')) . '">';
             $html .= '<label>Usage par défaut de cette image<select class="daa-native-purpose"><option value="">Choisir son rôle</option>' .
                 '<option value="informative" ' . selected($purpose, 'informative', false) . '>Informative</option>' .
-                '<option value="decorative" ' . selected($purpose, 'decorative', false) . '>Décorative</option></select></label>';
-            $html .= '<p class="description">Renseignez le champ natif « Texte alternatif », puis enregistrez-le ici. Le rôle est facultatif pour enregistrer le texte. Une image informative doit avoir une alternative ; une décoration doit rester vide.</p>';
+                '<option value="decorative" ' . selected($purpose, 'decorative', false) . '>Décorative</option>' .
+                '<option value="complex" ' . selected($purpose, 'complex', false) . '>Complexe (graphique, carte…)</option></select></label>';
+            $html .= '<p class="description">Renseignez le champ natif « Texte alternatif », puis enregistrez-le ici. Le rôle est facultatif pour enregistrer le texte. Une image informative ou complexe doit avoir une alternative ; une décoration doit rester vide. Pour une image complexe, ajoutez aussi une description détaillée accessible dans le contenu de la page.</p>';
             $html .= '<button type="button" class="button daa-native-confirm">Enregistrer le texte et le rôle</button>';
             $html .= '<p class="daa-native-status" role="status">' .
-                esc_html(in_array($state, array('informative','decorative'), true) ? 'Rôle déjà validé ; à vérifier dans chaque usage.' : 'À vérifier.') . '</p></div>';
+                esc_html(in_array($state, array('informative','decorative','complex'), true) ? 'Rôle et alternative validés ; vérifiez chaque usage, notamment la description détaillée des images complexes.' : 'À vérifier.') . '</p></div>';
             if (current_user_can('manage_options')) {
                 $url = add_query_arg(array('page' => 'dendrila-accessibility-assistant', 'daa_media' => $id), admin_url('admin.php'));
                 $html .= '<p><a href="' . esc_url($url . '#daa-media-editor') . '" target="_blank" rel="noopener">Ouvrir l’assistant complet (nouvel onglet)</a></p>';
@@ -124,10 +125,11 @@ final class DAA_Media
     public static function enqueue(string $hook): void
     {
         if (in_array($hook, array('upload.php', 'post.php', 'post-new.php'), true)) {
+            wp_enqueue_style('daa-builder-guide', plugins_url('assets/builder-guide.css', DAA_FILE), array(), DAA_VERSION . '-guide2');
             wp_enqueue_script(
                 'daa-media-help',
                 plugins_url('assets/media-help.js', DAA_FILE),
-                array(), DAA_VERSION . '-native3', true
+                array(), DAA_VERSION . '-native4', true
             );
         }
     }
@@ -156,7 +158,7 @@ final class DAA_Media
         $purpose = isset($_POST['purpose']) && is_string($_POST['purpose']) ? sanitize_key(wp_unslash($_POST['purpose'])) : '';
         $hasAlt = isset($_POST['alt']) && is_string($_POST['alt']);
         $alt = $hasAlt ? sanitize_text_field(wp_unslash($_POST['alt'])) : (string) get_post_meta($id, '_wp_attachment_image_alt', true);
-        if (!self::valid_alt($alt) || ($purpose !== '' && !in_array($purpose, array('informative', 'decorative'), true))) {
+        if (!self::valid_alt($alt) || ($purpose !== '' && !in_array($purpose, array('informative', 'decorative', 'complex'), true))) {
             wp_send_json_error(array('message' => 'Texte alternatif ou rôle invalide.'), 422);
         }
         if ($hasAlt && !self::persist_alt($id, $alt)) {
@@ -167,7 +169,7 @@ final class DAA_Media
             wp_send_json_success(array('message' => 'Texte alternatif enregistré. Vous pouvez encore préciser le rôle.', 'alt' => $alt));
         }
         if (!self::reviewed($purpose, $alt)) {
-            wp_send_json_error(array('message' => ($hasAlt ? 'Texte alternatif enregistré. ' : '') . 'Enregistrez d’abord une alternative si l’image est informative, ou videz-la volontairement si elle est décorative.'), 422);
+            wp_send_json_error(array('message' => ($hasAlt ? 'Texte alternatif enregistré. ' : '') . 'Enregistrez d’abord une alternative si l’image est informative ou complexe, ou videz-la volontairement si elle est décorative.'), 422);
         }
         update_post_meta($id, self::META, $purpose);
         if (self::status($id) !== $purpose) {
@@ -224,7 +226,7 @@ final class DAA_Media
             'page' => 'dendrila-accessibility-assistant',
             'daa_media' => $id,
             'daa_media_saved' => '1', 'daa_media_error' => $invalidRole ? 'role' : '0',
-            'daa_media_role' => $invalidRole && in_array($purpose, array('informative', 'decorative'), true) ? $purpose : '',
+            'daa_media_role' => $invalidRole && in_array($purpose, array('informative', 'decorative', 'complex'), true) ? $purpose : '',
             'daa_media_page' => $mediaPage, 'daa_post_page' => $postPage,
         ), admin_url('admin.php')) . '#daa-media-editor');
         exit;
@@ -249,17 +251,17 @@ final class DAA_Media
         if ($error === 'role') {
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only redisplays a whitelisted attempted selection, never writes metadata.
             $attempt = isset($_GET['daa_media_role']) && is_string($_GET['daa_media_role']) ? sanitize_key(wp_unslash($_GET['daa_media_role'])) : '';
-            $purpose = in_array($attempt, array('informative', 'decorative'), true) ? $attempt : '';
+            $purpose = in_array($attempt, array('informative', 'decorative', 'complex'), true) ? $attempt : '';
         }
         if ($error === '1') {
             echo '<p class="daa-caution" role="alert">Enregistrement impossible : vérifiez le texte (1 200 caractères maximum) et réessayez.</p>';
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice; media writes use the protected POST handler.
         if ($error === '0' && isset($_GET['daa_media_saved']) && is_string($_GET['daa_media_saved']) && sanitize_key(wp_unslash($_GET['daa_media_saved'])) === '1') {
-            echo '<p class="notice notice-success" role="status">Texte alternatif et rôle enregistrés dans la médiathèque.</p>';
+            echo '<p class="notice notice-success" role="status">Texte alternatif et rôle enregistrés dans la médiathèque. Vérifiez la description détaillée dans la page pour une image complexe.</p>';
         }
         if ($error === 'role') {
-            echo '<p class="daa-caution" role="alert">Le texte a été enregistré, mais le rôle n’a pas été validé. Choisissez une image informative avec une alternative, ou une image décorative avec un texte vide.</p>';
+            echo '<p class="daa-caution" role="alert">Le texte a été enregistré, mais le rôle n’a pas été validé. Choisissez une image informative avec une alternative, ou complexe avec une alternative, ou une image décorative avec un texte vide.</p>';
         }
         echo '<form id="daa-media-review-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="daa_media_review"><input type="hidden" name="daa_id" value="' . esc_attr((string) $id) . '">';
@@ -267,13 +269,14 @@ final class DAA_Media
         wp_nonce_field('daa_media_review_' . $id);
         echo '<p class="daa-media-field"><label for="daa_purpose"><strong>Rôle de l’image (obligatoire)</strong></label>';
         echo '<select id="daa_purpose" name="daa_purpose" required aria-describedby="daa-role-help">';
-        echo '<option value="" ' . selected(in_array($purpose, array('informative', 'decorative'), true) ? $purpose : '', '', false) . '>Choisir le rôle</option>';
+        echo '<option value="" ' . selected(in_array($purpose, array('informative', 'decorative', 'complex'), true) ? $purpose : '', '', false) . '>Choisir le rôle</option>';
         echo '<option value="informative" ' . selected($purpose, 'informative', false) . '>Image informative</option>';
-        echo '<option value="decorative" ' . selected($purpose, 'decorative', false) . '>Image décorative</option></select></p>';
-        echo '<p id="daa-role-help" class="description">Informative : transmet une information ou illustre le propos. Décorative : ne transmet aucune information.</p>';
+        echo '<option value="decorative" ' . selected($purpose, 'decorative', false) . '>Image décorative</option>';
+        echo '<option value="complex" ' . selected($purpose, 'complex', false) . '>Image complexe (graphique, carte…)</option></select></p>';
+        echo '<p id="daa-role-help" class="description">Informative : transmet une information ou illustre le propos. Décorative : ne transmet aucune information. Complexe : demande une alternative courte et une description détaillée accessible dans la page (par exemple un tableau de données).</p>';
         echo '<p class="daa-media-field"><label for="daa_alt"><strong>Texte alternatif</strong></label><textarea id="daa_alt" name="daa_alt" rows="3" maxlength="1200" class="large-text" aria-describedby="daa-alt-help">' .
             esc_textarea($alt) . '</textarea></p>';
-        echo '<p id="daa-alt-help" class="description">Décrivez une image informative en quelques mots. Pour une image décorative, laissez le texte vide. Une alternative déjà intégrée dans une page peut être indépendante de celle de la médiathèque.</p>';
+        echo '<p id="daa-alt-help" class="description">Exemple informatif : « Trois bénévoles plantent des tomates ». Exemple complexe : « Graphique de fréquentation de janvier à juin ; données dans le tableau suivant ». Pour une image décorative, laissez le texte vide. Une alternative déjà intégrée dans une page peut être indépendante de celle de la médiathèque.</p>';
         echo '<p class="submit"><button type="submit" class="button button-primary">Enregistrer et valider le rôle</button></p>';
         echo '</form><p><a href="' . esc_url(admin_url('upload.php')) . '">Retour à la médiathèque</a></p></section>';
     }

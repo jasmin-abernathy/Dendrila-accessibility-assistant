@@ -32,6 +32,11 @@ verify_media(!DAA_Media::reviewed('informative', ''), 'nouvelle informative vide
 verify_media(!DAA_Media::reviewed('decorative', 'texte inutile'), 'décorative non vide rejetée');
 verify_media(!DAA_Media::reviewed('', ''), 'choix obligatoire');
 verify_media(DAA_Media::reviewed('informative', 'Trois personnes en train de jardiner'), 'bonne alternative');
+verify_media(DAA_Media::reviewed('complex', 'Graphique des récoltes'), 'rôle complexe avec alternative');
+verify_media(!DAA_Media::reviewed('complex', ''), 'rôle complexe sans alternative non validé');
+$GLOBALS['purpose'][13] = 'complex';
+verify_media(DAA_Media::status(13) === 'complex', 'statut complexe reconnu');
+$GLOBALS['purpose'][13] = 'informative';
 DAA_Media::new_attachment(10);
 verify_media(DAA_Media::status(10) === 'pending', 'nouvel import à compléter');
 verify_media(DAA_Media::status(11) === 'legacy_missing',

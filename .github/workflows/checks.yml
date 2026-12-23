@@ -42,5 +42,6 @@ jobs:
           php tests/media.php
           php tests/job.php
           for script in assets/*.js; do node --check "$script"; done
+          node tests/editor-images.cjs
           node tests/render-unit.cjs
           node tests/retro-persistence.cjs
