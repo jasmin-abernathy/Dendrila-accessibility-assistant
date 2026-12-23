@@ -56,7 +56,7 @@ WordPress 6.5+ et PHP 8.1+ (extension DOM/XML requise pour l'analyse HTML).
 5. Corriger dans l'éditeur ou dans le constructeur concerné, enregistrer puis relancer l'analyse. Dans la section **Médiathèque : images à compléter**, choisir une image, préciser son rôle, puis valider son texte alternatif. Les anciennes images ne sont pas bloquées.
 6. Ouvrir « Auditer le rendu », repérer les éléments, effectuer le parcours clavier, compléter les vérifications humaines et relancer après correction.
 
-Le ZIP du pilote est produit après les tests sur une instance WordPress réelle ; le workflow indépendant « WordPress Plugin Check » vérifie les règles de publication. Les métadonnées indiquent la version alpha et la branche WordPress 7.1 testée (7.1.5). Le champ Stable tag du répertoire désigne le paquet, pas une certification de stabilité. Aucun dépôt WordPress.org ni déploiement client n'est effectué par ces workflows.
+Le ZIP du pilote est produit après les tests sur une instance WordPress réelle ; le workflow indépendant « WordPress Plugin Check » vérifie les règles de publication. Les métadonnées indiquent la version alpha et la branche WordPress 7.2 testée (pilote du 23 décembre 2026). Le champ Stable tag du répertoire désigne le paquet, pas une certification de stabilité. Aucun dépôt WordPress.org ni déploiement client n'est effectué par ces workflows.
 
 Voir le [protocole de test pilote](docs/TEST-PILOTE.md) avant d'annoncer une compatibilité réelle avec un constructeur.
 
@@ -64,7 +64,7 @@ Voir le [protocole de test pilote](docs/TEST-PILOTE.md) avant d'annoncer une com
 
 ## Développement
 
-Exécuter `php tests/smoke.php`, `php tests/media.php` et `php tests/job.php` avec DOM/XML, puis `find . -name '*.php' -print0 | xargs -0 -n1 php -l`. La CI vérifie PHP 8.1 et 8.3. Les tests isolés ne remplacent pas une installation WordPress. Le workflow WordPress pilote et ZIP alpha installe le paquet construit, utilise Chromium sur cinq largeurs et produit un ZIP après réussite des parcours. Premier pilote réussi : WordPress 7.1.5, PHP 8.3, run 47112842026.
+Exécuter `php tests/smoke.php`, `php tests/media.php` et `php tests/job.php` avec DOM/XML, puis `find . -name '*.php' -print0 | xargs -0 -n1 php -l`. La CI vérifie PHP 8.1 et 8.3. Les tests isolés ne remplacent pas une installation WordPress. Le workflow WordPress pilote et ZIP alpha installe le paquet construit, utilise Chromium sur cinq largeurs et produit un ZIP après réussite des parcours. Premier pilote réussi : WordPress 7.1.5, PHP 8.3, run 47112842026. Nouveau pilote réussi sur WordPress 7.2, PHP 8.3, Elementor Free 4.4.4 et WooCommerce 11.4.1 : [run 51402677242](https://github.com/jasmin-abernathy/Dendrila-accessibility-assistant/actions/runs/51402677242).
 
 Avant de rendre le dépôt public, consulter [docs/PUBLICATION.md](docs/PUBLICATION.md) et [CONTRIBUTING.md](CONTRIBUTING.md).
 

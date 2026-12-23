@@ -2,7 +2,7 @@
 Contributors: juliane16
 Tags: accessibility, alt text, elementor, divi, content
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 0.2.1-alpha
 Requires PHP: 8.1
 License: GPLv2 or later
