@@ -201,6 +201,22 @@ async function main(){
     for(const width of [320,390,430,768,1280]){
       await reader.setViewportSize({width,height:820});
       await eye.click();
+      const palette=await reader.evaluate(()=>{
+        const css=id=>getComputedStyle(document.querySelector(id));
+        return {header:css('#pilot-layout-header').backgroundColor,cardBorder:css('#pilot-archive-card').borderInlineStartWidth,cardRadius:css('#pilot-archive-card').borderRadius,
+          icons:['#pilot-event-search','#pilot-event-view','#pilot-event-date','#pilot-event-disabled'].map(id=>({color:css(id).color,fill:css(id+' path').fill,background:css(id).backgroundColor})),
+          stroke:css('#pilot-stroke path').stroke,strokeFill:css('#pilot-stroke path').fill,
+          art:[...document.querySelectorAll('#pilot-artwork rect')].map(e=>getComputedStyle(e).fill)};
+      });
+      assert.equal(palette.header,'rgb(232, 241, 235)','Header keeps an accent surface at '+width);
+      assert.equal(palette.cardBorder,'4px','Archive card has a visible accent border');
+      assert.notEqual(palette.cardRadius,'0px');
+      for(const icon of palette.icons)assert.equal(icon.fill,icon.color,'Calendar command icon uses the button foreground');
+      assert.equal(palette.icons[0].color,'rgb(255, 255, 255)');
+      assert.equal(palette.icons[3].background,'rgb(232, 236, 233)','Disabled calendar command remains visible');
+      assert.equal(palette.stroke,'rgb(255, 255, 255)');
+      assert.equal(palette.strokeFill,'none','Do not fill stroke-only icons');
+      assert.deepEqual(palette.art,['rgb(176, 0, 0)','rgb(0, 0, 187)'],'Multicolor artwork remains unchanged');
       const longTitle=reader.locator('#pilot-long-title a');
       const {titleBox,actionsBox}=await longTitle.evaluate(title=>({
         titleBox:title.getBoundingClientRect().toJSON(),
@@ -245,6 +261,9 @@ async function main(){
       assert.equal(await reader.locator('#pilot-header-row').evaluate(el=>getComputedStyle(el).flexDirection),'row','Original header layout restored');
       assert.equal(await reader.locator('#pilot-booking').evaluate(el=>getComputedStyle(el).display),'inline','Original CTA restored');
       assert.equal(await reader.locator('#pilot-menu').getAttribute('data-daa-icon-label'),null,'Original icon appearance restored');
+      assert.equal(await reader.locator('#pilot-event-search path').evaluate(e=>getComputedStyle(e).fill),'rgb(20, 24, 39)','Original SVG paint restored');
+      assert.equal(await reader.locator('#pilot-event-search svg').getAttribute('data-daa-command-icon'),null);
+
     }
     await anonymous.close();
     await page.goto(base+'/wp-admin/admin.php?page=dendrila-accessibility-assistant');

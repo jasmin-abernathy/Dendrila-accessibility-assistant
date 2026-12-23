@@ -125,6 +125,21 @@ jobs:
           export DAA_WOO_ID=$(wp post list --path="$WP" --post_type=page --name=daa-woo-pilot --field=ID)
           test -n "$DAA_WOO_ID"
           node tests/pilot-woo.cjs
+      - name: Hello Elementor et The Events Calendar réels
+        env:
+          DAA_PILOT_URL: http://127.0.0.1:8765
+        run: |
+          set -euo pipefail
+          WP="$RUNNER_TEMP/daa-wp"
+          wp plugin deactivate woocommerce --path="$WP"
+          wp theme install hello-elementor --activate --path="$WP"
+          wp plugin install the-events-calendar --activate --path="$WP"
+          wp theme get hello-elementor --field=version --path="$WP"
+          wp plugin get the-events-calendar --field=version --path="$WP"
+          wp option update show_on_front posts --path="$WP"
+          wp post create --path="$WP" --user=pilot --post_type=post --post_status=publish --post_title='Archive fixture' --post_content='<p>Archive example.</p>' --porcelain
+          wp eval --path="$WP" --user=pilot 'if (!tribe_events()->set_args(["title"=>"Past fixture","status"=>"publish","start_date"=>date("Y-m-d H:i:s",strtotime("-2 days")),"end_date"=>date("Y-m-d H:i:s",strtotime("-2 days +1 hour"))])->create()) { exit(1); }'
+          node tests/pilot-events.cjs
       - name: Captures du pilote
         if: always()
         uses: actions/upload-artifact@v4
