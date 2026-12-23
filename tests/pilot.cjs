@@ -399,6 +399,47 @@ async function main(){
     assert.ok(extra.hiddenFromAT);
     assert.equal(extra.deep.length,2,'Each complex background has its own observation');
     assert.ok(extra.deep.every(Boolean),'Exact deep locators');
+    // Exercise relation and bypass heuristics independently of the active WP theme.
+    const relationPage=await context.newPage();
+    try {
+      await relationPage.setContent(`<!doctype html><html lang="fr"><head><title>Relations</title><style>body{background:white;color:black}label{display:inline-block}</style></head><body>
+        <a id="bad-skip" href="#content" tabindex="-1">Aller au contenu</a>
+        <main id="content">
+          <a href="#section">Sommaire</a><h2 id="section">Section</h2>
+          <label id="missing-label" for="missing-field">Absent</label>
+          <label id="invalid-label" for="not-a-field">Invalide</label><div id="not-a-field">Texte</div>
+          <label id="valid-label" for="ok-field">Correct</label><input id="ok-field">
+          <label id="duplicate-label" for="duplicate-field">Ambigu</label>
+          <input id="duplicate-field"><input id="duplicate-field" hidden>
+          <button id="ambiguous-name" aria-labelledby="duplicate-name">Action</button>
+          <span id="duplicate-name">Nom</span><span id="duplicate-name" hidden>Autre nom</span>
+          <div id="missing-active" role="combobox" tabindex="0" aria-label="Choix" aria-activedescendant="missing-option"></div>
+          <button id="missing-details" aria-details="missing-description">Détails</button>
+          <button id="valid-ref" aria-labelledby="later">Action</button><span id="later" hidden>Nom valide</span>
+          <div id="unnamed-search" role="searchbox" tabindex="0" style="min-height:24px"></div>
+          <div id="unnamed-option" role="option" tabindex="0" style="min-height:24px"></div>
+        </main><footer><a href="#content">Retour au contenu</a></footer>
+      </body></html>`);
+      await relationPage.addScriptTag({path:require('node:path').join(__dirname,'../assets/render-audit.js')});
+      for(const width of [320,1280]){
+        await relationPage.setViewportSize({width,height:850});
+        const found=await relationPage.evaluate(()=>DAAAudit.audit(document).findings.map(({element,...x})=>x));
+        const includes=(rule,id)=>found.some(x=>x.rule===rule&&x.locator==='#'+id);
+        for(const id of ['missing-label','invalid-label','duplicate-label'])assert.ok(includes('label_ref',id),id);
+        assert.ok(!includes('label_ref','valid-label'));
+        for(const id of ['ambiguous-name','missing-active','missing-details'])assert.ok(includes('aria_ref',id),id);
+        assert.ok(!includes('aria_ref','valid-ref'));
+        assert.ok(includes('field_label','unnamed-search'));
+        assert.ok(includes('control_name','unnamed-option'));
+        assert.ok(found.some(x=>x.rule==='skip'),'TOC, footer and negative tabindex do not establish bypass');
+      }
+      await relationPage.evaluate(()=>{
+        const link=document.querySelector('#bad-skip');
+        link.removeAttribute('tabindex');
+        link.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
+      });
+      assert.equal(await relationPage.evaluate(()=>DAAAudit.audit(document).findings.some(x=>x.rule==='skip')),false,'Visually clipped but keyboard-reachable skip link is a candidate');
+    } finally { await relationPage.close(); }
     const originalMode=panel.locator('#mode-original'),readingMode=panel.locator('#mode-reading');
     const waitAudit=()=>page.waitForFunction(()=>!Array.from(document.querySelector('#daa-render-audit').shadowRoot.querySelectorAll('button')).find(b=>b.textContent.includes('Exporter')).disabled);
     await panel.locator('summary').click();

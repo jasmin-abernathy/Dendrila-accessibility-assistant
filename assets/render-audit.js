@@ -9,7 +9,8 @@
     field_visible_label: ['3.3.2','11.2','Préférer un libellé visible et vérifier la concordance avec le nom accessible.'],
     icon_control_label: ['3.3.2 / 4.1.2','11.2 / 11.1','Vérifier que le pictogramme est compréhensible et que le nom accessible décrit le contrôle et son état.'],
     group_label: ['1.3.1 / 3.3.2','11.5 / 11.6','Regrouper les choix liés dans un fieldset avec legend ou un groupe nommé.'],
-    aria_ref: ['4.1.2','7.1','Corriger les références ARIA inexistantes ; vérifier le nom et les descriptions.'],
+    aria_ref: ['4.1.2','7.1','Corriger les références ARIA inexistantes ou ambiguës ; vérifier le nom, les descriptions et les relations.'],
+    label_ref: ['1.3.1 / 3.3.2','11.1','Associer le libellé à un champ étiquetable existant et utiliser un identifiant unique.'],
     duplicate_id: ['4.1.2','8.2','Vérifier que les identifiants référencés par les labels et ARIA sont uniques.'],
     heading: ['1.3.1 / 2.4.6','9.1','Vérifier que le titre est informatif et s’insère dans une hiérarchie logique.'],
     landmark: ['1.3.1 / 2.4.1','9.2 / 12.6','Identifier le contenu principal et les zones de navigation.'],
@@ -215,8 +216,9 @@
     const body=doc.body;
     if(!body)return {findings,counts,partial:['Document non disponible.'],viewport:{width:win.innerWidth,height:win.innerHeight}};
     let lastHeading=0,mainCount=0,skipFound=false;
+    const relationChecks=[];
     const width=doc.documentElement.clientWidth;
-    const ids=new Map(),groups=new Map(),mainScrollers=new Set();
+    const ids=new Map(),duplicateIds=new Set(),groups=new Map(),mainScrollers=new Set();
     const walker=doc.createTreeWalker(body,win.NodeFilter.SHOW_ELEMENT);
     let el;
     while((el=walker.nextNode())){
@@ -224,7 +226,7 @@
       if(++counts.nodes>maxNodes){partial.push('Plafond de '+maxNodes+' éléments atteint.');break;}
       if(el.shadowRoot){counts.shadowRoots++;} // Shadow-root internals need a distinct pass.
       if(el.id){
-        if(ids.has(el.id))add('duplicate_id','review',el,'Identifiant présent plusieurs fois.');
+        if(ids.has(el.id)){duplicateIds.add(el.id);add('duplicate_id','review',el,'Identifiant présent plusieurs fois.');}
         else ids.set(el.id,el);
       }
       const hidden=ariaHidden(el),nativeDisabled=el.matches(':disabled');
@@ -234,8 +236,8 @@
       }
       if(!visuallyPresent(el))continue;
       const tag=el.localName,role=clean(el.getAttribute('role')).split(' ')[0];
-      const isField=el.matches('input:not([type="hidden"]):not([type="submit"]):not([type="reset"]):not([type="button"]):not([type="image"]),select,textarea,[role="textbox"],[role="combobox"],[role="slider"],[role="spinbutton"]');
-      const control=el.matches('a[href],button,input[type="button"],input[type="submit"],input[type="reset"],input[type="image"],summary,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="menuitem"]');
+      const isField=el.matches('input:not([type="hidden"]):not([type="submit"]):not([type="reset"]):not([type="button"]):not([type="image"]),select,textarea,[role="textbox"],[role="searchbox"],[role="combobox"],[role="slider"],[role="spinbutton"]');
+      const control=el.matches('a[href],button,input[type="button"],input[type="submit"],input[type="reset"],input[type="image"],summary,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"]');
       const disabled=el.matches(':disabled,[aria-disabled="true"]');
       if(!hidden){
         if(tag==='img'&&!['none','presentation'].includes(role)){
@@ -274,10 +276,15 @@
             }
           }
         }
-        if(tag==='a'){
+        if(tag==='label'&&el.hasAttribute('for')){
+          relationChecks.push({el,attr:'for',refs:[el.getAttribute('for')]});
+        }
+        // A table of contents or footer link to the main area is not evidence of a bypass link.
+        // Clipped links that become visible on focus remain candidates.
+        if(tag==='a'&&el.tabIndex>=0&&name(el,false)&&!el.closest('main,[role="main"],footer,[role="contentinfo"]')){
           const href=el.getAttribute('href')||'';
           if(href.startsWith('#')&&href.length>1){
-            try{const target=doc.getElementById(decodeURIComponent(href.slice(1)));if(target&&(target.matches('main,[role="main"]')||target.closest('main,[role="main"]')))skipFound=true;}catch(_){}
+            try{const target=doc.getElementById(decodeURIComponent(href.slice(1)));if(target&&rendered(target)&&!ariaHidden(target)&&(el.compareDocumentPosition(target)&win.Node.DOCUMENT_POSITION_FOLLOWING)&&(target.matches('main,[role="main"]')||target.closest('main,[role="main"]')))skipFound=true;}catch(_){}
           }
         }
         if(tag==='iframe'){
@@ -287,9 +294,9 @@
         if(tag==='table'&&role!=='presentation'&&role!=='none'&&!el.querySelector('th,[role="columnheader"],[role="rowheader"]'))add('table','review',el,'Tableau sans en-tête repéré ; vérifier s’il s’agit de données ou de mise en page.');
         if(tag==='video'&&!el.querySelector('track[kind="captions"]'))add('media','review',el,'Aucune piste de sous-titres détectée ; vérifier si nécessaire.');
       }
-      for(const attr of ['aria-labelledby','aria-describedby','aria-controls','aria-errormessage']){
+      for(const attr of ['aria-labelledby','aria-describedby','aria-controls','aria-errormessage','aria-activedescendant','aria-details','aria-owns','aria-flowto']){
         const v=clean(el.getAttribute(attr));
-        if(v&&v.split(' ').some(id=>!doc.getElementById(id)))add('aria_ref','review',el,'Référence '+attr+' non résolue dans cet état de la page.');
+        if(v)relationChecks.push({el,attr,refs:v.split(' ')});
       }
       if(!disabled){
         if(el.tabIndex>0)add('tabindex','review',el,'Ordre de tabulation positif ('+el.tabIndex+').');
@@ -308,6 +315,18 @@
         }else{counts.contrastUnknown++;add('contrast_unknown','review',el,'Contraste de cette zone de texte indéterminé : fond complexe, transparent ou état non calculable avec prudence.');}
       }
     }
+    // Resolve relations after scanning IDs, including targets declared later in the DOM.
+    // Outside the bounded pass, getElementById still detects missing references, but
+    // ambiguity is only reported for duplicates actually visited.
+    for(const {el,attr,refs} of relationChecks){
+      if(attr==='for'){
+        if(!el.control||duplicateIds.has(refs[0]))add('label_ref','review',el,'Association du libellé absente, non étiquetable ou ambiguë ; vérifier le champ visé.');
+      }else if(refs.some(id=>!doc.getElementById(id))){
+        add('aria_ref','review',el,'Référence '+attr+' non résolue dans cet état de la page.');
+      }else if(refs.some(id=>duplicateIds.has(id))){
+        add('aria_ref','review',el,'Référence '+attr+' ambiguë : identifiant présent plusieurs fois.');
+      }
+    }
     for(const map of groups.values())for(const list of map.values()){
       if(list.length<2)continue;
       const group=list[0].closest('fieldset,[role="group"],[role="radiogroup"]');
@@ -315,7 +334,7 @@
       if(!group||!(name(group,true)||legend&&!hiddenNameNode(legend)&&contentName(legend)))add('group_label','review',list[0],'Groupe de choix à vérifier : intitulé de groupe non repéré.');
     }
     if(mainCount!==1)add('landmark','review',body,'Nombre de zones principales visibles repérées : '+mainCount+'.');
-    if(!skipFound)add('skip','review',body,'Lien d’évitement vers la zone principale non repéré (d’autres mécanismes peuvent exister).');
+    if(!skipFound)add('skip','review',body,'Lien d’évitement candidat vers la zone principale non repéré avant le contenu (d’autres mécanismes peuvent exister). Vérifier au clavier.');
     if(counts.frames)partial.push('Contenu interne des cadres non inspecté ; ouvrir et vérifier séparément.');
     if(counts.shadowRoots)partial.push('Composants Shadow DOM : contenu interne non inspecté.');
     if(width<=330){

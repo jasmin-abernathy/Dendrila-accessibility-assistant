@@ -2,7 +2,7 @@
 Contributors: juliane16
 Tags: accessibility, alt text, elementor, divi, content
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 0.2.1-alpha
 Requires PHP: 8.1
 License: GPLv2 or later
@@ -19,7 +19,7 @@ Dendrila Accessibility Assistant is an experimental, read-only editorial accessi
 * Inspect known Elementor settings, including images, headings, buttons, rich text, HTML, tabs and form labels. Inspect Divi 4 shortcodes and known Divi 5 native text, image, button, heading, blurb and contact-field settings. Follow public synced Gutenberg patterns within explicit limits. Builder data is never rewritten.
 * Receive contextual guidance on selected Gutenberg blocks and recognized Elementor or Divi editor fields. Open the appropriate editor from the report.
 * Review image alt text, captions and descriptions. Explicitly confirm an informative or decorative default role in supported media interfaces after saving the native alternative; existing media and imports are not blocked. An image's role depends on its use.
-* Open an authenticated, explicit browser audit of the rendered page. Review images, headings, links, controls, labels, ARIA references, landmarks, frames, tables, media, simple computed text contrast, small targets and narrow-screen overflow. Locate findings on the page and rerun after changes.
+* Open an authenticated, explicit browser audit of the rendered page. Review images, headings, links, controls, labels (including broken or ambiguous label associations), missing or ambiguous ARIA references, candidate skip links, landmarks, frames, tables, media, simple computed text contrast, small targets and narrow-screen overflow. Locate findings on the page and rerun after changes.
 * Observe actual keyboard focus transitions during a guided pass. Complete the manual checklist for keyboard operation, assistive technology, zoom, complex contrast and dynamic behavior. Findings link to relevant WCAG 2.2 and RGAA 4.1.2 test families.
 * Optionally enable a compact eye button on public pages in Accessibility settings. Visitors can switch to a reversible reading style with clearer text, strong contrast on supported content surfaces, decorative gradient removal, larger controls, underlined text links, visible focus and reduced motion. Recognized standard Divi content rows and columns are displayed vertically without removing links, images or forms. The reading presentation reflows supported block headers and WooCommerce product catalogues at narrow widths. The preference is stored in their browser, not sent to a server. Administrators choose the lower left or right position; off by default. This is a supplementary reading aid, not a substitute for correcting accessibility issues.
 * Preview and audit the reading presentation from the administrator's audit panel, without changing public settings or visitor preferences. Dendrila Retro's native reading mode takes precedence when available; the plugin avoids a duplicate public eye. Reports identify the presentation and provider.
@@ -49,6 +49,7 @@ No. Stored checks run locally on WordPress. Rendered checks and exports run in t
 == Changelog ==
 
 = 0.2.1-alpha =
+* Refine rendered checks for broken and ambiguous label/ARIA associations, composite controls and candidate bypass links.
 * Refine the same test version: native, labelled media role selector and one save action; improved responsive block header, catalogues, continuous multiline button backgrounds and reading typography.
 * Compare original and reading views directly in the authenticated audit, even with the public eye disabled; separate manual and keyboard observations and identify the current view and provider in JSON.
 * Recognize native Dendrila Retro reading controls, defer to themes with native preference persistence, preserve the visitor's explicit local choice on older compatible versions without another eye, and preview the theme's own mode without changing the saved choice.
