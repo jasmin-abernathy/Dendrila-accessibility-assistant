@@ -29,6 +29,7 @@ Le scanner résout aussi les compositions Gutenberg synchronisées publiques, y 
 ## Audit du rendu et correction guidée
 
 - Depuis le tableau de bord, les résultats ou la barre d’administration, ouvrir « Auditer le rendu » : contrôle du DOM affiché, images, titres, libellés, noms accessibles apparents, références ARIA, cadres, tableaux, zones principales, liens d’évitement et risques de navigation.
+- Les références ARIA incluent aussi les relations de contrôles composites ; les identifiants ambigus et les libellés HTML associés à un champ absent ou invalide sont signalés. Un lien de sommaire ou de pied de page ne suffit pas à identifier un lien d’évitement.
 - Contrastes calculés sur fonds unis (avec traitement prudent des fonds translucides), signalement des fonds indéterminés et petits contrôles. Contrôle du défilement horizontal à largeur étroite ; pas de verdict automatique sur les exceptions.
 - Repérage dans la page avec contexte Gutenberg/Divi/Elementor, actualisation après ouverture de composants ou changement de largeur, filtrage et export JSON local.
 - Parcours clavier réel : observer Tab/Maj+Tab, indices visuels et masquage possible du focus. Checklist humaine pour les pièges clavier, lecteur d’écran, zoom, formulaires, multimédia et contrastes complexes. Références WCAG 2.2 et RGAA 4.1.2 comme repères, jamais comme score.
