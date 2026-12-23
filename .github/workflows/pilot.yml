@@ -139,6 +139,8 @@ jobs:
           wp option update show_on_front posts --path="$WP"
           wp post create --path="$WP" --user=pilot --post_type=post --post_status=publish --post_title='Archive fixture' --post_content='<p>Archive example.</p>' --porcelain
           wp eval --path="$WP" --user=pilot 'if (!tribe_events()->set_args(["title"=>"Past fixture","status"=>"publish","start_date"=>date("Y-m-d H:i:s",strtotime("-2 days")),"end_date"=>date("Y-m-d H:i:s",strtotime("-2 days +1 hour"))])->create()) { exit(1); }'
+          IMAGE=$(wp post get "$DAA_PILOT_MEDIA_ID" --field=guid --path="$WP")
+          export DAA_COVER_ID=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title='Gutenberg cover fixture' --post_content="$(sed "s|DAA_PILOT_IMAGE|$IMAGE|g" tests/pilot-cover-fixture.html)" --porcelain)
           node tests/pilot-events.cjs
       - name: Captures du pilote
         if: always()

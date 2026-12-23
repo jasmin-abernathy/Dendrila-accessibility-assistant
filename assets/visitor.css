@@ -163,6 +163,104 @@ html[data-daa-readable] main.site-main > .page-content > article.post > p {
   html[data-daa-readable] :is(header.site-header,footer.site-footer) :is(.header-inner,.footer-inner) { padding-inline: 1rem !important; }
 }
 
+/* Gutenberg coloured sections: keep grouping, readable pale surfaces and
+   the visual distinction of authored solid-colour groups. Background photos
+   are separated from text, not removed; video and parallax covers are untouched. */
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) :is(.wp-block-group,.wp-block-column).has-background:not([hidden],[aria-hidden="true"]) {
+  background-color: #e8f1eb !important;
+  color: #111820 !important;
+  border: 1px solid #8a9e90;
+  border-radius: .65rem;
+  padding: clamp(1rem, 3vw, 2rem) !important;
+  box-sizing: border-box;
+  min-width: 0;
+}
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) :is(.wp-block-group,.wp-block-column).has-background[data-daa-tone="warm"] {
+  background-color: #f8ebdf !important;
+  border-color: #b29a83;
+}
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) :is(.wp-block-group,.wp-block-column).has-background[data-daa-tone="cool"] {
+  background-color: #e8eff7 !important;
+  border-color: #859baf;
+}
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) :is(.wp-block-group,.wp-block-column).has-background[data-daa-tone="neutral"] {
+  background-color: #edf0f1 !important;
+  border-color: #929eaa;
+}
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) :is(.wp-block-group,.wp-block-column).has-background[data-daa-tone="dark"] {
+  border-inline-start: 4px solid #35634b;
+}
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) .wp-block-cover:has(> img.wp-block-cover__image-background):not(.has-parallax,[hidden],[aria-hidden="true"]) {
+  display: grid !important;
+  grid-template-columns: minmax(0,1.05fr) minmax(0,1fr);
+  grid-template-areas: "copy photo";
+  gap: 0;
+  align-items: stretch !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid #8a9e90;
+  border-radius: .8rem;
+  background: #e8f1eb !important;
+}
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) .wp-block-cover:has(> img.wp-block-cover__image-background):not(.has-parallax,[hidden],[aria-hidden="true"]) > img.wp-block-cover__image-background {
+  grid-area: photo;
+  position: static !important;
+  inset: auto !important;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  object-fit: cover;
+  margin: 0 !important;
+}
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) .wp-block-cover:has(> img.wp-block-cover__image-background):not(.has-parallax,[hidden],[aria-hidden="true"]) > .wp-block-cover__background[aria-hidden="true"] {
+  display: none !important;
+}
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) .wp-block-cover:has(> img.wp-block-cover__image-background):not(.has-parallax,[hidden],[aria-hidden="true"]) > .wp-block-cover__inner-container {
+  grid-area: copy;
+  align-self: center;
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2.5rem) !important;
+  background: #e8f1eb !important;
+  color: #111820 !important;
+}
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) :is(.wp-block-group.has-background,.wp-block-column.has-background,.wp-block-cover__inner-container) > :is(h1,h2,h3,h4,h5,h6,p,blockquote,ul,ol),
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) :is(.wp-block-group.has-background,.wp-block-column.has-background,.wp-block-cover__inner-container) > :is(p,ul,ol,blockquote) :is(li,a:not(.wp-block-button__link)) {
+  background-color: transparent !important;
+}
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) :is(.wp-block-group.has-background,.wp-block-column.has-background,.wp-block-cover__inner-container) > :is(h1,h2,h3,h4,h5,h6) {
+  font-weight: 700 !important;
+  margin-block: 0 .65rem !important;
+}
+html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) :is(.wp-block-group.has-background,.wp-block-column.has-background,.wp-block-cover__inner-container) > .wp-block-buttons {
+  gap: .65rem !important;
+  flex-wrap: wrap !important;
+}
+@media (max-width: 781px) {
+  html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) .wp-block-cover:has(> img.wp-block-cover__image-background):not(.has-parallax,[hidden],[aria-hidden="true"]) {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "photo" "copy";
+  }
+  html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) .wp-block-cover:has(> img.wp-block-cover__image-background):not(.has-parallax,[hidden],[aria-hidden="true"]) > img.wp-block-cover__image-background {
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-width: 480px) {
+  html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) :is(.wp-block-group.has-background,.wp-block-column.has-background,.wp-block-cover__inner-container) > .wp-block-buttons > .wp-block-button {
+    width: 100%;
+  }
+  html[data-daa-readable] :is(main,#main-content,.entry-content,.wp-block-post-content) :is(.wp-block-group.has-background,.wp-block-column.has-background,.wp-block-cover__inner-container) > .wp-block-buttons > .wp-block-button > a {
+    display: block;
+    width: 100%;
+  }
+}
+
 /* Core block headers: permit a complete title and keep the interactive blocks
    in DOM order. Never override menu/dialog visibility, position or open state. */
 html[data-daa-readable] header .wp-block-site-title {
