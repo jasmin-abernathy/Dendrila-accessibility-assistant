@@ -1,1 +1,9 @@
 .daa-builder-hint{box-sizing:border-box;display:block;font:400 12px/1.5 system-ui,sans-serif;color:#245436;background:#f1f8f2;border-left:3px solid #467951;margin:8px 0;padding:8px 10px;overflow-wrap:anywhere;white-space:normal;max-width:100%}
+.daa-image-summary,.daa-image-warning,.daa-builder-recap{box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;max-width:100%;font:400 13px/1.5 system-ui,sans-serif}
+.daa-image-summary ul{list-style:none;padding:0;margin:8px 0}
+.daa-image-summary li{margin:8px 0;padding:8px;background:#f1f8f2;color:#234d34;border-left:3px solid #467951}
+.daa-image-select,.daa-builder-recap button{max-width:100%;white-space:normal!important;min-height:44px;text-align:left;overflow-wrap:anywhere}
+.daa-image-select:focus-visible,.daa-builder-recap button:focus-visible{outline:2px solid #245436;outline-offset:2px}
+.daa-builder-recap{padding:10px;background:#f1f8f2;color:#234d34;border:1px solid #467951;margin:8px 0}
+.daa-builder-recap summary{cursor:pointer;min-height:44px}
+.daa-image-warning{padding:8px;border-left:3px solid #a85800;background:#fff3dd;color:#542b00}

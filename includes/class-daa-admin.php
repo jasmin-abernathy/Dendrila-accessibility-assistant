@@ -20,7 +20,7 @@ final class DAA_Admin
             wp_enqueue_style('daa-admin', plugins_url('assets/admin.css', DAA_FILE), array(), DAA_VERSION . '-render2');
             if ($hook === 'toplevel_page_dendrila-accessibility-assistant') {
                 wp_enqueue_script('daa-scan', plugins_url('assets/scan.js', DAA_FILE), array(), DAA_VERSION . '-scan1', true);
-                wp_enqueue_script('daa-media-role', plugins_url('assets/media-role.js', DAA_FILE), array(), DAA_VERSION . '-media2', true);
+                wp_enqueue_script('daa-media-role', plugins_url('assets/media-role.js', DAA_FILE), array(), DAA_VERSION . '-media3', true);
             }
         }
     }
@@ -326,7 +326,27 @@ final class DAA_Admin
             <?php if ($selected > 0) { DAA_Media::editor($selected, (int) ($media['report_page'] ?? 1), (int) ($last['report_page'] ?? 1)); } ?>
             <section class="daa-panel" id="daa-media">
                 <h2>Médiathèque : images à compléter</h2>
-                <p>Les nouvelles images sont mises « à compléter » après leur import. Pour finir, indiquez si l’image apporte une information ou sert seulement à décorer. Les anciennes images continuent de fonctionner, même sans texte alternatif.</p>
+                <?php
+                // A fresh bounded sample is useful even before the first full scan.
+                try { $recentMedia = DAA_Media::library(0, 100); }
+                catch (Throwable $error) { $recentMedia = null; }
+                ?>
+                <?php if ($recentMedia !== null) : ?>
+                    <p><strong><?php echo esc_html((string) $recentMedia['pending']); ?> image(s) à compléter</strong>
+                        parmi les <?php echo esc_html((string) $recentMedia['scanned']); ?> images les plus récentes.
+                        <?php if ($recentMedia['partial']) : ?>Lancez l’inventaire par lots pour examiner le reste.<?php endif; ?></p>
+                    <?php if ($recentMedia['pending']) : ?>
+                        <details><summary>Corriger les images récentes</summary><ul>
+                        <?php foreach ($recentMedia['items'] as $recent) :
+                            if (!in_array($recent['status'], array('pending', 'needs_review', 'legacy_missing', 'error'), true) || !current_user_can('edit_post', (int) $recent['id'])) { continue; }
+                            $recentUrl = add_query_arg(array('page' => 'dendrila-accessibility-assistant', 'daa_media' => (int) $recent['id']), admin_url('admin.php'));
+                            ?>
+                            <li><a href="<?php echo esc_url($recentUrl . '#daa-media-editor'); ?>"><?php echo esc_html($recent['title'] ?: 'Image sans titre'); ?> — compléter</a></li>
+                        <?php endforeach; ?>
+                        </ul></details>
+                    <?php endif; ?>
+                <?php endif; ?>
+                <p>Les nouvelles images sont mises « à compléter » après leur import. Pour finir, indiquez si l’image apporte une information, sert seulement à décorer ou nécessite une description détaillée. Les anciennes images continuent de fonctionner, même sans texte alternatif.</p>
                 <?php if (!empty($media['scanned_at'])) : ?>
                     <p><strong><?php echo $job && !$summary['done'] ? 'Inventaire des images en cours' : 'Inventaire des images terminé'; ?></strong> — <?php echo esc_html((string) ($job ? $job['images'] : ($media['scanned'] ?? 0))); ?> images examinées,
                         <?php echo esc_html((string) count($mediaToReview)); ?> à revoir dans ce lot.
