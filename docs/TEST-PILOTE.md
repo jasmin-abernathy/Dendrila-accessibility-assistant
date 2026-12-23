@@ -90,3 +90,7 @@ Pour la nouvelle version du thème qui expose dendrila_retro_manages_layout_pref
 ## Relations et liens d’évitement
 
 Le pilote vérifie les associations label/for valides, absentes, non étiquetables et ambiguës, les références ARIA manquantes et ambiguës, les références valides vers du texte masqué, les contrôles composites sans nom et les liens candidats à l’évitement à 320 et 1280 px. Un sommaire interne, un lien de pied de page ou un lien retiré de la tabulation ne suffisent pas. Le lien masqué visuellement jusqu’au focus reste un candidat ; tester son activation réelle et le déplacement du focus au clavier.
+
+## Présentation de lecture : surfaces et pictogrammes
+
+Le pilote vérifie sur cinq largeurs les cartes d’archives, la bande d’en-tête, les pictogrammes remplis et tracés inspirés de The Events Calendar, les commandes désactivées et la préservation des SVG multicolores. Le retour au rendu d’origine retire les marqueurs de présentation.

@@ -11,8 +11,13 @@
 .woocommerce ul.products .product .pilot-inline-booking {display:inline;background:transparent;color:#151515;max-width:100%;padding:0}
 .woocommerce #pilot-catalogue .product .pilot-inline-booking.is-hidden{display:none!important}
 #pilot-catalogue img{width:100%;height:auto}
+.tribe-events .tribe-common-c-svgicon path {fill:#141827;}
+#pilot-stroke path {fill:none;stroke:#141827;}
+#pilot-search-icon {width:20px;height:20px;}
+#pilot-event-controls {display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+
 </style>
-<header id="pilot-layout-header"><div class="wp-block-group is-layout-flex" id="pilot-header-row">
+<header id="pilot-layout-header" class="site-header"><div class="wp-block-group is-layout-flex" id="pilot-header-row">
   <p class="wp-block-site-title" id="pilot-long-title"><a href="#pilot-shop">WordPress — laboratoire du Potager</a></p>
   <div class="wp-block-group is-layout-flex" id="pilot-header-actions">
     <nav class="wp-block-navigation"><button class="wp-block-navigation__responsive-container-open always-shown" id="pilot-menu" aria-label="Menu" type="button" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor"/></svg></button><button class="wp-block-navigation__responsive-container-close" hidden type="button">Fermer</button></nav>
@@ -20,7 +25,18 @@
     <div class="wc-block-mini-cart"><button id="pilot-cart" class="wc-block-mini-cart__button" aria-label="Panier" type="button">Panier</button></div>
   </div>
 </div></header>
-<main class="woocommerce" id="pilot-shop"><h1>Boutique de test</h1>
+<main class="woocommerce site-main" id="pilot-shop">
+<div class="page-header"><h1>Archives de test</h1></div>
+<div class="page-content"><article id="pilot-archive-card" class="post"><h2 class="entry-title"><a href="#pilot-shop">Un projet collectif</a></h2><p>Un extrait de l’article.</p></article><article class="post"><h2 class="entry-title">Deuxième article</h2><p>Deuxième extrait.</p></article></div>
+<div class="tribe-events"><div class="tribe-events-l-container"><div id="pilot-event-controls">
+<button id="pilot-event-search" class="tribe-events-c-events-bar__search-button" type="button" aria-label="Recherche"><svg id="pilot-search-icon" class="tribe-common-c-svgicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h7v7H1z"/></svg></button>
+<button id="pilot-event-view" class="tribe-events-c-view-selector__button" type="button" aria-label="Vues"><svg class="tribe-common-c-svgicon" width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h7v7H1z"/></svg></button>
+<button id="pilot-event-date" class="tribe-events-c-top-bar__datepicker-button" type="button">À venir <svg class="tribe-common-c-svgicon" width="12" height="12" viewBox="0 0 10 7" aria-hidden="true"><path d="M0 0l5 5 5-5z"/></svg></button>
+<button id="pilot-event-disabled" disabled type="button" aria-label="Suivant"><svg class="tribe-common-c-svgicon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0l5 5 5-5z"/></svg></button>
+<button id="pilot-stroke" type="button" aria-label="Trait"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16" stroke="#141827" fill="none"/></svg></button>
+<button id="pilot-artwork" type="button" aria-label="Illustration"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect width="8" height="8" fill="#b00000"/><rect x="10" width="8" height="8" fill="#0000bb"/></svg></button>
+</div></div></div>
+<h1>Boutique de test</h1>
 <p class="woocommerce-result-count">2 résultats affichés</p>
 <form class="woocommerce-ordering"><label for="pilot-order">Trier les produits</label><select id="pilot-order"><option>Tri par défaut</option><option>Prix croissant</option></select></form>
 <ul class="products" id="pilot-catalogue">

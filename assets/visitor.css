@@ -103,6 +103,66 @@ html[data-daa-readable] :is(main,#main-content,.et-l--body,.entry-content,.wp-bl
   background-image: none !important;
 }
 
+/* Reading mode is a designed alternative, not a CSS reset. Accent surfaces
+   remain pale and paired with dark ink; the actual theme layout stays intact. */
+html[data-daa-readable] :is(header.site-header,footer.site-footer) {
+  background: #e8f1eb !important;
+  border-block-end: 1px solid #769080;
+  padding-block: clamp(.85rem, 2vw, 1.5rem) !important;
+}
+html[data-daa-readable] footer.site-footer {
+  border-block-end: 0;
+  border-block-start: 1px solid #769080;
+  margin-block-start: 1.5rem;
+}
+html[data-daa-readable] :is(header.site-header,footer.site-footer) :is(.site-title,.site-description,.copyright p,.wp-block-site-title,.wp-block-site-tagline) {
+  background-color: transparent !important;
+  color: #173d2b !important;
+}
+html[data-daa-readable] header.site-header .site-title a {
+  font: 700 clamp(1.25rem, 3vw, 2rem)/1.35 Verdana,Tahoma,Arial,sans-serif !important;
+  color: #173d2b !important;
+  background-color: transparent !important;
+  overflow-wrap: anywhere;
+}
+html[data-daa-readable] :is(header.site-header,footer.site-footer) .site-description {
+  font-size: 1rem !important;
+  line-height: 1.6 !important;
+  margin-block: .4rem 0 !important;
+}
+html[data-daa-readable] main.site-main > .page-header {
+  margin-block: 1rem 1.25rem;
+  padding-block-end: .65rem;
+  border-block-end: 2px solid #769080;
+}
+html[data-daa-readable] main.site-main > .page-header h1 {
+  font-weight: 700 !important;
+  color: #173d2b !important;
+}
+/* Hello Elementor and compatible classic archive lists: separate entries
+   without altering grids, columns, navigation, or single-post templates. */
+html[data-daa-readable] main.site-main > .page-content > article.post {
+  box-sizing: border-box;
+  background: #fff !important;
+  border: 1px solid #a2b3a8 !important;
+  border-inline-start: 4px solid #35634b !important;
+  border-radius: .65rem !important;
+  margin-block: 0 1rem !important;
+  padding: clamp(.9rem, 2vw, 1.35rem) !important;
+  min-width: 0;
+}
+html[data-daa-readable] main.site-main > .page-content > article.post > .entry-title {
+  margin-block: 0 .45rem !important;
+  font-weight: 700 !important;
+}
+html[data-daa-readable] main.site-main > .page-content > article.post > p {
+  margin-block: .4rem 0 !important;
+}
+@media (max-width: 600px) {
+  html[data-daa-readable] .site-main:has(> .page-content > article.post) { padding-inline: 1rem !important; }
+  html[data-daa-readable] :is(header.site-header,footer.site-footer) :is(.header-inner,.footer-inner) { padding-inline: 1rem !important; }
+}
+
 /* Core block headers: permit a complete title and keep the interactive blocks
    in DOM order. Never override menu/dialog visibility, position or open state. */
 html[data-daa-readable] header .wp-block-site-title {
@@ -322,7 +382,40 @@ html[data-daa-readable] body :is(a[role="button"],a.button,a.btn,a.wp-block-butt
   background: #0b281b !important;
 }
 html[data-daa-readable] :is(a[role="button"],a.button,a.btn,a.wp-block-button__link,a.wp-element-button,a.elementor-button,a.et_pb_button,a.add_to_cart_button,a.wc-block-components-product-button__button,button) :is(span,strong,em) { color: inherit !important; background-color: transparent !important; }
+/* The reading provider marks only non-transparent monochrome SVG paints
+   in decorative command icons. Keep none, gradients, images and logos intact. */
+html[data-daa-readable] body :is(button,a,[role="button"]):not(#daa-reading-eye) svg[data-daa-command-icon],
+html[data-daa-readable] body :is(button,a,[role="button"]):not(#daa-reading-eye) svg[data-daa-command-icon] * {
+  color: inherit !important;
+}
+html[data-daa-readable] body :is(button,a,[role="button"]):not(#daa-reading-eye) svg[data-daa-command-icon] [data-daa-icon-fill] {
+  fill: currentColor !important;
+}
+html[data-daa-readable] body :is(button,a,[role="button"]):not(#daa-reading-eye) svg[data-daa-command-icon] [data-daa-icon-stroke] {
+  stroke: currentColor !important;
+}
+/* The Events Calendar controls: retain native icon positioning, menus and
+   datepicker functionality; give search text space beside its icon. */
+html[data-daa-readable] .tribe-events .tribe-events-l-container {
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) !important;
+  min-height: 0 !important;
+}
+html[data-daa-readable] .tribe-events .tribe-events-c-search__input-control input {
+  padding-inline-start: 2.4rem !important;
+}
+html[data-daa-readable] .tribe-events .tribe-events-c-search__input-control-icon-svg {
+  color: #173d2b !important;
+}
+html[data-daa-readable] .tribe-events :is(.tribe-events-c-events-bar__search-button,.tribe-events-c-view-selector__button,.tribe-events-c-top-bar__datepicker-button) {
+  border-radius: .45rem !important;
+}
 html[data-daa-readable] :where(button:disabled,input:disabled,[role="button"][aria-disabled="true"]):where(:not(#wpadminbar,#wpadminbar *)) { opacity: .7 !important; cursor: not-allowed !important; }
+html[data-daa-readable] body .tribe-events button:disabled:not(#daa-reading-eye) {
+  color: #455361 !important;
+  background: #e8ece9 !important;
+  border-color: #839087 !important;
+  opacity: 1 !important;
+}
 html[data-daa-readable] :where(input:not([type="checkbox"],[type="radio"],[type="hidden"],[type="button"],[type="submit"],[type="reset"],[type="image"],[type="range"],[type="color"]),textarea,select):where(:not(#wpadminbar,#wpadminbar *)) {
   color: #111820 !important;
   background: #fff !important;

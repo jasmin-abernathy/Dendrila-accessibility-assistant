@@ -24,9 +24,47 @@
     }
     return false;
   }
+  const commandSelector='button:not(#daa-reading-eye),'+ctaSelector+',.tribe-events a.tribe-events-c-top-bar__nav-link,header :is(.wc-block-customer-account a,.wp-block-woocommerce-customer-account a)';
+  const paintedShape='path,circle,ellipse,rect,line,polyline,polygon,use';
+  const iconMarks='[data-daa-command-icon],[data-daa-icon-fill],[data-daa-icon-stroke]';
+  function clearIconMarks(){
+    document.querySelectorAll(iconMarks).forEach(node=>{
+      node.removeAttribute('data-daa-command-icon');
+      node.removeAttribute('data-daa-icon-fill');
+      node.removeAttribute('data-daa-icon-stroke');
+    });
+  }
+  function refreshIcons(){
+    clearIconMarks();
+    for(const control of document.querySelectorAll(commandSelector)){
+      if(control.closest('#wpadminbar,#daa-render-audit')||!control.getClientRects().length)continue;
+      for(const svg of control.querySelectorAll('svg[aria-hidden="true"]')){
+        // Only ordinary monochrome icons, never artwork or gradient paints.
+        const items=[],paints=new Set();let complex=false;
+        for(const shape of svg.querySelectorAll(paintedShape)){
+          if(shape.closest('defs,clipPath,mask,pattern,marker,symbol'))continue;
+          const style=getComputedStyle(shape);
+          const paint=(value,opacity)=>{
+            if(value==='none'||value==='transparent'||Number(opacity)===0)return false;
+            if(!/^rgba?\(/.test(value)){complex=true;return false;}
+            paints.add(value);return true;
+          };
+          const fill=paint(style.fill,style.fillOpacity),stroke=paint(style.stroke,style.strokeOpacity);
+          items.push({shape,fill,stroke});
+        }
+        if(complex||paints.size!==1)continue;
+        svg.setAttribute('data-daa-command-icon','');
+        for(const {shape,fill,stroke} of items){
+          if(fill)shape.setAttribute('data-daa-icon-fill','');
+          if(stroke)shape.setAttribute('data-daa-icon-stroke','');
+        }
+      }
+    }
+  }
   function refresh(){
     frame=0;
     if(!document.documentElement.hasAttribute('data-daa-readable'))return;
+    refreshIcons();
     for(const node of document.querySelectorAll(iconSelector)){
       node.toggleAttribute('data-daa-icon-label',Boolean(node.getAttribute('aria-label')?.trim()&&!visibleText(node)));
     }
@@ -45,6 +83,7 @@
     if(observer){observer.disconnect();observer=null;}
     if(frame){cancelAnimationFrame(frame);frame=0;}
     if(!enabled){
+      clearIconMarks();
       document.querySelectorAll('[data-daa-icon-label],[data-daa-inline-cta]').forEach(node=>{
         node.removeAttribute('data-daa-icon-label');node.removeAttribute('data-daa-inline-cta');
       });
@@ -55,7 +94,7 @@
       if(!records.some(record=>!record.target.closest?.('#daa-render-audit,#wpadminbar')))return;
       if(!frame)frame=requestAnimationFrame(refresh);
     });
-    observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','aria-label','aria-hidden']});
+    observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','aria-label','aria-hidden','fill','stroke','disabled','aria-expanded','aria-pressed']});
   }
   // A native Retro checkbox is recreated by every WordPress page. Persist
   // only an explicit visitor choice, and keep the theme default if none exists.
