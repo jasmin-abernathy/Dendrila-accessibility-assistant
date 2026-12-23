@@ -61,10 +61,24 @@
       }
     }
   }
+  // Derive only a safe palette category from explicit solid Gutenberg colours.
+  // Never reuse arbitrary site colours as reading-mode foreground/background.
+  function refreshTones(){
+    document.querySelectorAll('[data-daa-tone]').forEach(node=>node.removeAttribute('data-daa-tone'));
+    for(const node of document.querySelectorAll('main :is(.wp-block-group,.wp-block-column).has-background,.entry-content :is(.wp-block-group,.wp-block-column).has-background,.wp-block-post-content :is(.wp-block-group,.wp-block-column).has-background')){
+      const rgb=node.style.backgroundColor.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/);
+      if(!rgb)continue;
+      const [r,g,b]=rgb.slice(1).map(Number);
+      const max=Math.max(r,g,b),min=Math.min(r,g,b);
+      const tone=max<125?'dark':max-min<15?'neutral':r>b&&r>=g?'warm':b>g&&b>=r?'cool':'green';
+      node.setAttribute('data-daa-tone',tone);
+    }
+  }
   function refresh(){
     frame=0;
     if(!document.documentElement.hasAttribute('data-daa-readable'))return;
     refreshIcons();
+    refreshTones();
     for(const node of document.querySelectorAll(iconSelector)){
       node.toggleAttribute('data-daa-icon-label',Boolean(node.getAttribute('aria-label')?.trim()&&!visibleText(node)));
     }
@@ -84,6 +98,7 @@
     if(frame){cancelAnimationFrame(frame);frame=0;}
     if(!enabled){
       clearIconMarks();
+      document.querySelectorAll('[data-daa-tone]').forEach(node=>node.removeAttribute('data-daa-tone'));
       document.querySelectorAll('[data-daa-icon-label],[data-daa-inline-cta]').forEach(node=>{
         node.removeAttribute('data-daa-icon-label');node.removeAttribute('data-daa-inline-cta');
       });

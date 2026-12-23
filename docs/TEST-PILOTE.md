@@ -94,3 +94,5 @@ Le pilote vérifie les associations label/for valides, absentes, non étiquetabl
 ## Présentation de lecture : surfaces et pictogrammes
 
 Le pilote vérifie sur cinq largeurs les cartes d’archives, la bande d’en-tête, les pictogrammes remplis et tracés inspirés de The Events Calendar, les commandes désactivées et la préservation des SVG multicolores. Le retour au rendu d’origine retire les marqueurs de présentation.
+
+Le pilote Hello Elementor vérifie aussi un véritable bloc Gutenberg Cover avec photo séparée du texte, groupes colorés à palette sûre et restauration du rendu normal à 320/390/430/768/1280 px.
