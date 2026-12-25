@@ -80,10 +80,6 @@ final class DAA_Visitor
         $rendered = true;
         $enable = __('Enable accessible reading mode', 'dendrila-accessibility-assistant');
         $disable = __('Disable accessible reading mode', 'dendrila-accessibility-assistant');
-        if (str_starts_with(get_locale(), 'fr')) {
-            $enable = 'Activer le mode de lecture accessible';
-            $disable = 'Désactiver le mode de lecture accessible';
-        }
         ?>
         <button id="daa-reading-eye" type="button" class="daa-reading-eye daa-reading-<?php echo esc_attr(self::position()); ?>"
             aria-label="<?php echo esc_attr($enable); ?>" title="<?php echo esc_attr($enable); ?>" aria-pressed="false"
@@ -101,20 +97,20 @@ final class DAA_Visitor
         if (!current_user_can('manage_options')) { return; }
         ?>
         <section class="daa-panel">
-            <h2>Mode de lecture pour les visiteurs</h2>
-            <p>Un bouton œil permet de choisir une présentation plus lisible : contraste, typographie, liens, focus et réduction des animations. Le choix reste dans le navigateur. Les colonnes Divi reconnues dans le contenu principal sont disposées verticalement ; les contenus et la mise en page enregistrés restent inchangés. L’audit permet de prévisualiser le mode même si le bouton public est désactivé. Lorsque Retro propose son propre œil, aucun second bouton n’est affiché et son choix de lecture est mémorisé localement, même si l’œil de Dendrila est désactivé.</p>
+            <h2><?php echo esc_html__('Reading mode for visitors', 'dendrila-accessibility-assistant'); ?></h2>
+            <p><?php echo esc_html__('An eye button lets visitors choose a more readable presentation: contrast, typography, links, focus and reduced motion. The choice stays in the browser. Recognized Divi columns in the main content are arranged vertically; saved content and layout are unchanged. The audit can preview the mode even when the public button is disabled. When Retro provides its own eye button, no second button is shown and the reading choice is remembered locally, even if the Dendrila eye is disabled.', 'dendrila-accessibility-assistant'); ?></p>
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                 <input type="hidden" name="action" value="daa_visitor_settings">
                 <?php wp_nonce_field('daa_visitor_settings'); ?>
-                <p><label for="daa-visitor-position"><strong>Afficher le bouton œil</strong></label></p>
+                <p><label for="daa-visitor-position"><strong><?php echo esc_html__('Show the eye button', 'dendrila-accessibility-assistant'); ?></strong></label></p>
                 <select id="daa-visitor-position" name="daa_visitor_position">
-                    <option value="off" <?php selected(self::position(), 'off'); ?>>Désactivé</option>
-                    <option value="left" <?php selected(self::position(), 'left'); ?>>En bas à gauche</option>
-                    <option value="right" <?php selected(self::position(), 'right'); ?>>En bas à droite</option>
+                    <option value="off" <?php selected(self::position(), 'off'); ?>><?php echo esc_html__('Disabled', 'dendrila-accessibility-assistant'); ?></option>
+                    <option value="left" <?php selected(self::position(), 'left'); ?>><?php echo esc_html__('Bottom left', 'dendrila-accessibility-assistant'); ?></option>
+                    <option value="right" <?php selected(self::position(), 'right'); ?>><?php echo esc_html__('Bottom right', 'dendrila-accessibility-assistant'); ?></option>
                 </select>
-                <?php submit_button('Enregistrer le mode de lecture', 'secondary', 'submit', false); ?>
+                <?php submit_button((__('Save reading mode', 'dendrila-accessibility-assistant')), 'secondary', 'submit', false); ?>
             </form>
-            <p class="description">Testez les pages, les menus et formulaires du thème avant activation en production ; choisissez le côté qui ne masque aucun contrôle. Purgez le cache de pages après modification. Ce mode ne remplace ni les corrections éditoriales ni un audit d’accessibilité.</p>
+            <p class="description"><?php echo esc_html__('Test the theme’s pages, menus and forms before enabling this in production; choose a side that does not cover any controls. Clear the page cache after changes. This mode does not replace editorial corrections or an accessibility audit.', 'dendrila-accessibility-assistant'); ?></p>
         </section>
         <?php
     }
@@ -122,13 +118,13 @@ final class DAA_Visitor
     public static function save(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die('Action réservée à l’administration.', 'Accès refusé', array('response' => 403));
+            wp_die((__('Administration only.', 'dendrila-accessibility-assistant')), (__('Access denied', 'dendrila-accessibility-assistant')), array('response' => 403));
         }
         check_admin_referer('daa_visitor_settings');
         $position = isset($_POST['daa_visitor_position']) && is_string($_POST['daa_visitor_position'])
             ? sanitize_key(wp_unslash($_POST['daa_visitor_position'])) : '';
         if (!in_array($position, array('off', 'left', 'right'), true)) {
-            wp_die('Réglage invalide.', 'Réglage invalide', array('response' => 400));
+            wp_die((__('Invalid setting.', 'dendrila-accessibility-assistant')), (__('Invalid setting', 'dendrila-accessibility-assistant')), array('response' => 400));
         }
         update_option(self::OPTION, $position, false);
         wp_safe_redirect(add_query_arg(array('page' => 'dendrila-accessibility-assistant', 'daa_notice' => 'visitor_saved'), admin_url('admin.php')));

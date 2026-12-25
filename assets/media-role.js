@@ -1,5 +1,6 @@
 (function(){
   'use strict';
+  const __ = globalThis.wp?.i18n?.__ || ((text) => text);
   const form=document.getElementById('daa-media-review-form');
   if(!form)return;
   const role=form.querySelector('#daa_purpose'),alt=form.querySelector('#daa_alt');
@@ -7,9 +8,9 @@
   function validate(){
     alt.required=['informative','complex'].includes(role.value);
     alt.setCustomValidity(['informative','complex'].includes(role.value)&&!alt.value.trim()
-      ? 'Renseignez le texte alternatif de cette image informative ou complexe.'
+      ? (__('Enter alternative text for this informative or complex image.', 'dendrila-accessibility-assistant'))
       : role.value==='decorative'&&alt.value.trim()
-      ? 'Une image décorative doit avoir un texte alternatif vide. Effacez le texte si ce rôle est correct.' : '');
+      ? (__('A decorative image must have empty alternative text. Clear the text if this purpose is correct.', 'dendrila-accessibility-assistant')) : '');
   }
   role.addEventListener('change',validate);
   alt.addEventListener('input',validate);

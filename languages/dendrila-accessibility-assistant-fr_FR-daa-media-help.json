@@ -1,0 +1,54 @@
+{
+  "translation-revision-date": "2026-12-25 00:00+0000",
+  "generator": "Dendrila Accessibility Assistant",
+  "source": "assets/media-help.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "fr_FR",
+        "plural-forms": "nplurals=2; plural=(n > 1);"
+      },
+      "A purely decorative image must have an empty alternative.": [
+        "Une décoration pure doit avoir une alternative vide."
+      ],
+      "Alternative deliberately empty: check that this image is decorative in the page.": [
+        "Alternative vide volontairement : vérifiez que cette image est décorative dans la page."
+      ],
+      "Check this text in the page context.": [
+        "Vérifiez ce texte dans le contexte de la page."
+      ],
+      "Complex image: add an accessible detailed description to the page.": [
+        "Image complexe : ajoutez une description détaillée accessible dans la page."
+      ],
+      "Connection interrupted; try again.": [
+        "Connexion interrompue ; réessayez."
+      ],
+      "Could not save. Try again.": [
+        "Enregistrement impossible. Réessayez."
+      ],
+      "Example: “Two volunteers planting tomatoes”. Describe what the image contributes to the page. If it is purely decorative, leave alternative text empty. To confirm your choice, use the media library Accessibility help or dashboard.": [
+        "Exemple : « Deux bénévoles plantent des tomates ». Décrivez ce que l’image apporte à la page. Si elle ne sert qu’à décorer, laissez le texte alternatif vide. Pour valider votre choix, utilisez l’aide Accessibilité de la médiathèque ou le tableau de bord."
+      ],
+      "For a chart or map, also provide an accessible detailed description on the page. The media library description alone does not ensure that it appears on the page. It does not replace alternative text.": [
+        "Pour un graphique ou une carte, fournissez aussi une description détaillée accessible dans la page. La description de la médiathèque seule ne garantit pas sa présence dans la page. Elle ne remplace pas le texte alternatif."
+      ],
+      "Native field not found. Use the full assistant.": [
+        "Champ natif introuvable. Utilisez l’assistant complet."
+      ],
+      "Saving…": [
+        "Enregistrement en cours…"
+      ],
+      "Specify the purpose of this image.": [
+        "Précisez le rôle de cette image."
+      ],
+      "The caption is displayed below the image. It provides context or credit but does not replace alternative text.": [
+        "La légende est affichée sous l’image. Elle sert à donner du contexte ou un crédit, mais ne remplace pas le texte alternatif."
+      ],
+      "To complete: enter alternative text or explicitly choose the decorative purpose.": [
+        "À compléter : renseignez le texte alternatif ou choisissez explicitement le rôle décoratif."
+      ]
+    }
+  }
+}

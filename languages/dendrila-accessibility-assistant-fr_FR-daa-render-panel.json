@@ -1,0 +1,174 @@
+{
+  "translation-revision-date": "2026-12-25 00:00+0000",
+  "generator": "Dendrila Accessibility Assistant",
+  "source": "assets/render-panel.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "fr_FR",
+        "plural-forms": "nplurals=2; plural=(n > 1);"
+      },
+      "; element may be hidden": [
+        "; élément possiblement masqué"
+      ],
+      "; focus observed in an aria-hidden region": [
+        "; focus observé dans une zone aria-hidden"
+      ],
+      "Accessibility audit": [
+        "Audit accessibilité"
+      ],
+      "All findings": [
+        "Toutes les observations"
+      ],
+      "Analyze / refresh": [
+        "Analyser / actualiser"
+      ],
+      "At 200% and 320 CSS pixels: text, content and features available without loss.": [
+        "À 200 % et à 320 pixels CSS : texte, contenu et fonctionnalités disponibles sans perte."
+      ],
+      "Audit · reading mode": [
+        "Audit · mode de lecture"
+      ],
+      "Checked — satisfactory": [
+        "Vérifié — satisfaisant"
+      ],
+      "Collapse": [
+        "Réduire"
+      ],
+      "Complex backgrounds, hover/focus states, charts and icons: measure contrast.": [
+        "Fonds complexes, états survol/focus, graphiques et icônes : mesurer le contraste."
+      ],
+      "Element located on the page;": [
+        "Élément repéré sur la page ;"
+      ],
+      "Element moved or removed: refresh the review.": [
+        "Élément déplacé ou supprimé : actualisez le diagnostic."
+      ],
+      "End keyboard walkthrough": [
+        "Terminer le parcours clavier"
+      ],
+      "Enter, Space, Escape and arrow keys: menus, dialogs and components usable without a mouse.": [
+        "Entrée, Espace, Échap et flèches : menus, modales et composants utilisables sans souris."
+      ],
+      "Export JSON report": [
+        "Exporter le rapport JSON"
+      ],
+      "Filter findings": [
+        "Filtrer les observations"
+      ],
+      "Forms: clear errors, instructions, labels and accessible announcements.": [
+        "Formulaires : erreurs explicites, instructions, étiquettes et annonces accessibles."
+      ],
+      "Images: meaningful alternatives in context; decorative images ignored.": [
+        "Images : alternatives pertinentes dans leur contexte ; décorations ignorées."
+      ],
+      "Issue found": [
+        "Problème constaté"
+      ],
+      "Local checks in this browser. Compare presentations; the signed-in view may differ from the visitor view. No compliance score.": [
+        "Contrôles locaux dans ce navigateur. Comparez les présentations ; la vue connectée peut différer de celle des visiteurs. Aucun score de conformité."
+      ],
+      "Locate on page": [
+        "Repérer sur la page"
+      ],
+      "Manual checks to perform": [
+        "Vérifications humaines à effectuer"
+      ],
+      "Multimedia: captions, alternatives and controls.": [
+        "Contenus multimédias : sous-titres, alternatives, commandes."
+      ],
+      "Native Dendrila Retro mode: preview of the theme’s actual control.": [
+        "Mode natif Dendrila Retro : aperçu du vrai contrôle du thème."
+      ],
+      "Needs correction": [
+        "À corriger"
+      ],
+      "Needs review": [
+        "À vérifier"
+      ],
+      "No findings for this filter. This does not guarantee compliance.": [
+        "Aucune observation pour ce filtre. Cela ne garantit pas la conformité."
+      ],
+      "Not applicable": [
+        "Non applicable"
+      ],
+      "Original presentation": [
+        "Rendu original"
+      ],
+      "Presentation to audit": [
+        "Présentation à auditer"
+      ],
+      "Preview Dendrila mode even when the public button is disabled.": [
+        "Aperçu du mode Dendrila, même si le bouton public est désactivé."
+      ],
+      "Reading mode": [
+        "Mode de lecture"
+      ],
+      "Ready to analyze.": [
+        "Prêt à analyser."
+      ],
+      "Rendered-page accessibility audit": [
+        "Audit accessibilité du rendu"
+      ],
+      "Rendered-page audit": [
+        "Audit du rendu"
+      ],
+      "Start keyboard walkthrough": [
+        "Démarrer le parcours clavier"
+      ],
+      "Stop / review keyboard walkthrough": [
+        "Arrêter / voir le parcours clavier"
+      ],
+      "Tab and Shift+Tab: logical order, visible focus, no trap.": [
+        "Tab et Maj+Tab : ordre logique, focus visible, aucun piège."
+      ],
+      "Thresholds and WCAG 2.2 / RGAA 4.1.2 references are test guidance. Contrast on solid backgrounds only; frames, encapsulated components, unopened states and exceptions need separate review.": [
+        "Les seuils, références WCAG 2.2 et RGAA 4.1.2 sont des pistes de test. Contraste sur fond uni seulement ; cadres, composants encapsulés, états non ouverts et exceptions à vérifier séparément."
+      ],
+      "Use Tab and Shift+Tab on the page. No typed characters are recorded. Also check order and actions manually.": [
+        "Utilisez Tab et Maj+Tab dans la page. Aucun caractère saisi n’est enregistré. Vérifiez aussi l’ordre et les actions manuellement."
+      ],
+      "WCAG 2.2 / RGAA 4.1.2 (references)": [
+        "WCAG 2.2 / RGAA 4.1.2 (repères)"
+      ],
+      "With a screen reader: understandable names, roles, states, messages and dynamic changes.": [
+        "Avec un lecteur d’écran : noms, rôles, états, messages et changements dynamiques compréhensibles."
+      ],
+      "contrast checks calculated ·": [
+        "contrastes calculés ·"
+      ],
+      "elements inspected ·": [
+        "éléments parcourus ·"
+      ],
+      "finding(s) ·": [
+        "observation(s) ·"
+      ],
+      "focus movement(s) observed in this presentation.": [
+        "déplacement(s) observé(s) dans cette présentation."
+      ],
+      "focus movement(s) observed.": [
+        "déplacement(s) observé(s)."
+      ],
+      "indicator needs review": [
+        "indicateur à vérifier"
+      ],
+      "keyboard movement(s) observed. Detected indicators do not demonstrate compliant focus.": [
+        "déplacement(s) clavier observé(s). Les indices détectés ne démontrent pas un focus conforme."
+      ],
+      "unknown ·": [
+        "indéterminés ·"
+      ],
+      "visual indicator detected": [
+        "indice visuel repéré"
+      ],
+      "· analysis unavailable in this page state. Try again after loading.": [
+        "· analyse impossible dans cet état de la page. Réessayez après chargement."
+      ],
+      "· analyzing DOM…": [
+        "· analyse du DOM en cours…"
+      ]
+    }
+  }
+}

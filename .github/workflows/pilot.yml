@@ -46,12 +46,13 @@ jobs:
           php tests/media.php
           php tests/job.php
           for script in assets/*.js; do node --check "$script"; done
+          python3 tests/i18n.py
           node tests/editor-images.cjs
           node tests/render-unit.cjs
           node tests/retro-persistence.cjs
           mkdir -p dist/dendrila-accessibility-assistant
           cp dendrila-accessibility-assistant.php readme.txt LICENSE dist/dendrila-accessibility-assistant/
-          cp -R includes assets dist/dendrila-accessibility-assistant/
+          cp -R includes assets languages dist/dendrila-accessibility-assistant/
           (cd dist && zip -q -r dendrila-accessibility-assistant.zip dendrila-accessibility-assistant)
       - name: Générer le mot de passe éphémère du pilote local
         run: |
@@ -72,6 +73,9 @@ jobs:
           # WP-CLI must retain network access for the real Elementor installation.
           wp config set WP_HTTP_BLOCK_EXTERNAL '!(defined("WP_CLI") && WP_CLI)' --raw --path="$WP"
           wp plugin install "$GITHUB_WORKSPACE/dist/dendrila-accessibility-assistant.zip" --path="$WP" --activate
+          wp eval 'if (__("Enable accessible reading mode", "dendrila-accessibility-assistant") !== "Enable accessible reading mode") { exit(1); }' --path="$WP"
+          wp language core install fr_FR --activate --path="$WP"
+          wp eval 'if (__("Enable accessible reading mode", "dendrila-accessibility-assistant") !== "Activer le mode de lecture accessible") { exit(1); }' --path="$WP"
           wp core version --path="$WP"
           ID=$(wp post create --path="$WP" --user=pilot --post_type=page --post_status=publish --post_title='DAA fixture' --post_content="$(cat tests/pilot-fixture.html)" --porcelain)
           wp option update show_on_front page --path="$WP"
@@ -158,7 +162,7 @@ jobs:
       - name: ZIP pilote validé
         uses: actions/upload-artifact@v4
         with:
-          name: dendrila-accessibility-assistant-0.2.2-alpha-pilot
+          name: dendrila-accessibility-assistant-0.2.3-alpha-pilot
           path: dist/dendrila-accessibility-assistant.zip
           if-no-files-found: error
           retention-days: 14

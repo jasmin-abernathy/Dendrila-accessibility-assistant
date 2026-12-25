@@ -22,26 +22,26 @@ final class DAA_Scanner
         $fragment = $legacy && strlen($content) <= 1500000 ? DAA_Builders::legacy_html($content) : $content;
         $html = $fragment === null ? array('status' => 'unreadable', 'issues' => array()) : DAA_Analyzer::analyze($fragment);
         if ($html['status'] === 'limited') {
-            $notes[] = 'Contenu WordPress : trop d’observations pour tout afficher. Le résultat est incomplet ; corrigez puis relancez l’analyse.';
+            $notes[] = (__('WordPress content: too many findings to display. The result is incomplete; fix the issues and run the scan again.', 'dendrila-accessibility-assistant'));
         } elseif ($html['status'] !== 'ok') {
-            $notes[] = 'Contenu WordPress : une partie du texte n’a pas pu être examinée. Aucun verdict possible.';
+            $notes[] = (__('WordPress content: some text could not be examined. No conclusion can be drawn.', 'dendrila-accessibility-assistant'));
         }
 
         // Isolate failures: never discard findings already collected by another adapter.
         try {
             $elementor = DAA_Builders::elementor($id);
         } catch (Throwable $error) {
-            $elementor = array('detected' => true, 'issues' => array(), 'notes' => array('Elementor : lecture impossible, vérification manuelle nécessaire.'), 'partial' => true);
+            $elementor = array('detected' => true, 'issues' => array(), 'notes' => array((__('Elementor: unable to read; manual review required.', 'dendrila-accessibility-assistant'))), 'partial' => true);
         }
         try {
             $divi = DAA_Builders::divi($content);
         } catch (Throwable $error) {
-            $divi = array('detected' => true, 'issues' => array(), 'notes' => array('Divi : lecture impossible, vérification manuelle nécessaire.'), 'partial' => true);
+            $divi = array('detected' => true, 'issues' => array(), 'notes' => array((__('Divi: unable to read; manual review required.', 'dendrila-accessibility-assistant'))), 'partial' => true);
         }
         try {
             $blocks = DAA_Blocks::analyze($id, $content);
         } catch (Throwable $error) {
-            $blocks = array('detected' => true, 'issues' => array(), 'notes' => array('Gutenberg : lecture des blocs synchronisés impossible.'), 'partial' => true);
+            $blocks = array('detected' => true, 'issues' => array(), 'notes' => array((__('Gutenberg: unable to read synced patterns.', 'dendrila-accessibility-assistant'))), 'partial' => true);
         }
         $rawIssues = $html['issues'];
         if ($legacy && $divi['detected']) {
@@ -68,11 +68,11 @@ final class DAA_Scanner
             if ($adapter['detected'] || !empty($adapter['partial'])) { $notes = array_merge($notes, $adapter['notes']); }
         }
         if (!$elementor['detected'] && !$divi['detected'] && !$blocks['detected']) {
-            $notes[] = 'Contenu stocké examiné ; le thème, le rendu public et les composants dynamiques ne sont pas couverts.';
+            $notes[] = (__('Stored content reviewed; the theme, public rendering and dynamic components are not covered.', 'dendrila-accessibility-assistant'));
         }
         $capped = count($issues) > 100;
         if ($capped) {
-            array_unshift($notes, 'Observations cumulées limitées à 100 : corrigez puis relancez le diagnostic.');
+            array_unshift($notes, (__('Combined findings limited to 100: fix the issues and run the scan again.', 'dendrila-accessibility-assistant')));
         }
         return array(
             'status' => $html['status'],
@@ -104,7 +104,7 @@ final class DAA_Scanner
             try {
                 $audit = self::post($id);
                 if (!in_array($audit['status'] ?? '', array('ok', 'limited', 'too_large', 'unreadable', 'unsupported'), true)) {
-                    throw new RuntimeException('Contenu non disponible.');
+                    throw new RuntimeException((__('Content unavailable.', 'dendrila-accessibility-assistant')));
                 }
                 if (!empty($audit['incomplete'])) { ++$incomplete; }
             } catch (Throwable $error) {
@@ -115,7 +115,7 @@ final class DAA_Scanner
             try {
                 $title = (string) get_the_title($id);
             } catch (Throwable $error) {
-                $title = 'Contenu #' . $id;
+                $title = (__('Content #', 'dendrila-accessibility-assistant')) . $id;
             }
             $rows[] = array(
                 'id' => $id,

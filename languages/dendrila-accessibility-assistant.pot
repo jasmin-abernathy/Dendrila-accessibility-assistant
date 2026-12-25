@@ -1,0 +1,1798 @@
+msgid ""
+msgstr "Project-Id-Version: Dendrila Accessibility Assistant 0.2.3-alpha\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
+
+#: includes/class-daa-admin.php:280
+msgid "(Untitled)"
+msgstr ""
+
+#: assets/render-audit.js:236
+msgid "(visually hidden)"
+msgstr ""
+
+#: includes/class-daa-builders.php:97
+msgid ". Check this widget in the editor."
+msgstr ""
+
+#: assets/render-audit.js:236
+msgid ". Confirm with the keyboard in this component state; aria-hidden does not remove focus."
+msgstr ""
+
+#: includes/class-daa-admin.php:249
+msgid "100% means the planned work is finished, even if some pages could not be checked. It is not the percentage of accessible pages."
+msgstr ""
+
+#: assets/render-audit.js:315
+msgid ": 1 (reference"
+msgstr ""
+
+#: assets/render-audit.js:315
+msgid ": 1). Check exceptions and the actual background."
+msgstr ""
+
+#: includes/class-daa-builders.php:354
+msgid ": HTML fragment is limited or unreadable."
+msgstr ""
+
+#: includes/class-daa-builders.php:321
+msgid ": check fields, errors and dynamic announcements in the rendered result."
+msgstr ""
+
+#: includes/class-daa-builders.php:44
+msgid ": dynamic template/content; audit the rendered page to inspect its actual elements."
+msgstr ""
+
+#: assets/block-guide.js:35
+msgid ": select"
+msgstr ""
+
+#: includes/class-daa-builders.php:289
+msgid ": setting"
+msgstr ""
+
+#: includes/class-daa-builders.php:316
+msgid ": unrecognized structure."
+msgstr ""
+
+#: includes/class-daa-builders.php:236
+msgid ": unrecognized text structure."
+msgstr ""
+
+#: assets/render-panel.js:84
+msgid "; element may be hidden"
+msgstr ""
+
+#: assets/render-panel.js:84
+msgid "; focus observed in an aria-hidden region"
+msgstr ""
+
+#: includes/class-daa-media.php:95
+msgid "A caption is visible below the image and provides context or credit. It does not replace alternative text."
+msgstr ""
+
+#: assets/builder-guide.js:11
+msgid "A caption provides visible context or credit; it does not replace alternative text."
+msgstr ""
+
+#: assets/media-role.js:13
+msgid "A decorative image must have empty alternative text. Clear the text if this purpose is correct."
+msgstr ""
+
+#: assets/builder-guide.js:12
+msgid "A description can provide detail; do not confuse it with alternative text."
+msgstr ""
+
+#: includes/class-daa-media.php:99
+msgid "A description can provide extra details. It does not replace alternative text."
+msgstr ""
+
+#: includes/class-daa-admin.php:390
+msgid "A page’s review also appears in its “Dendrila · Accessibility help” panel. Save changes before rerunning the checks."
+msgstr ""
+
+#: assets/media-help.js:58
+msgid "A purely decorative image must have an empty alternative."
+msgstr ""
+
+#: assets/block-guide.js:54
+msgid "A visible caption does not replace an alternative."
+msgstr ""
+
+#: includes/class-daa-media.php:186 includes/class-daa-visitor.php:121 includes/class-daa-admin.php:33
+msgid "Access denied"
+msgstr ""
+
+#: includes/class-daa-media.php:156 includes/class-daa-admin.php:50
+msgid "Access denied."
+msgstr ""
+
+#: includes/class-daa-media.php:120 includes/class-daa-admin.php:10
+msgid "Accessibility"
+msgstr ""
+
+#: assets/render-panel.js:15 assets/render-panel.js:77
+msgid "Accessibility audit"
+msgstr ""
+
+#: assets/render-audit.js:252
+msgid "Accessible name detected and possible graphic label; check that the icon and its state are understandable."
+msgstr ""
+
+#: assets/render-audit.js:256
+msgid "Accessible name not detected."
+msgstr ""
+
+#: includes/class-daa-analyzer.php:115
+msgid "Add a label linked to its ID, a wrapping label or a suitable accessible name."
+msgstr ""
+
+#: includes/class-daa-visitor.php:121 includes/class-daa-admin.php:33
+msgid "Administration only."
+msgstr ""
+
+#: assets/render-panel.js:35 assets/render-panel.js:144
+msgid "All findings"
+msgstr ""
+
+#: assets/block-guide.js:38
+msgid "Also check complex images, featured images and dynamic content. Publishing remains possible."
+msgstr ""
+
+#: assets/media-help.js:57
+msgid "Alternative deliberately empty: check that this image is decorative in the page."
+msgstr ""
+
+#: assets/block-guide.js:19
+msgid "Alternative resembles a file name"
+msgstr ""
+
+#: assets/render-audit.js:246
+msgid "Alternative resembles a file name."
+msgstr ""
+
+#: includes/class-daa-analyzer.php:73
+msgid "Alternative resembles a file name:"
+msgstr ""
+
+#: includes/class-daa-media.php:278
+msgid "Alternative text"
+msgstr ""
+
+#: includes/class-daa-media.php:262
+msgid "Alternative text and purpose saved in the media library. Check the detailed description on the page for a complex image."
+msgstr ""
+
+#: includes/class-daa-admin.php:388
+msgid "Alternative text describes the useful information in an image. The caption, visible below the image, provides context or credit. A purely decorative image may have empty alternative text: confirm this deliberately."
+msgstr ""
+
+#: includes/class-daa-media.php:173
+msgid "Alternative text saved."
+msgstr ""
+
+#: includes/class-daa-media.php:179
+msgid "Alternative text saved. Default purpose confirmed. Also check how this image is used on each page."
+msgstr ""
+
+#: includes/class-daa-media.php:170
+msgid "Alternative text saved. You can still specify the purpose."
+msgstr ""
+
+#: includes/class-daa-media.php:206
+msgid "Alternative text was not saved. Return to the form and try again."
+msgstr ""
+
+#: includes/class-daa-media.php:166
+msgid "Alternative text was not saved; try again."
+msgstr ""
+
+#: assets/builder-guide.js:6
+msgid "Alternative text: describe the useful information, for example “Two volunteers planting tomatoes”. A purely decorative image may have an empty alternative. For a chart, add a detailed description to the page."
+msgstr ""
+
+#: includes/class-daa-visitor.php:101
+msgid "An eye button lets visitors choose a more readable presentation: contrast, typography, links, focus and reduced motion. The choice stays in the browser. Recognized Divi columns in the main content are arranged vertically; saved content and layout are unchanged. The audit can preview the mode even when the public button is disabled. When Retro provides its own eye button, no second button is shown and the reading choice is remembered locally, even if the Dendrila eye is disabled."
+msgstr ""
+
+#: assets/block-guide.js:34
+msgid "Analysis limited to 500 blocks."
+msgstr ""
+
+#: includes/class-daa-admin.php:94
+msgid "Analysis unavailable."
+msgstr ""
+
+#: assets/builder-guide.js:64
+msgid "Analysis unavailable. Check images manually."
+msgstr ""
+
+#: assets/render-panel.js:37
+msgid "Analyze / refresh"
+msgstr ""
+
+#: assets/builder-guide.js:55
+msgid "Analyzing…"
+msgstr ""
+
+#: includes/class-daa-job.php:68
+msgid "Another request is already scanning the site. Try again when it finishes."
+msgstr ""
+
+#: assets/render-audit.js:9
+msgid "Associate a label with the field via label and ID or an appropriate ARIA name."
+msgstr ""
+
+#: assets/render-audit.js:14
+msgid "Associate the label with an existing labelable field and use a unique ID."
+msgstr ""
+
+#: assets/render-panel.js:47
+msgid "At 200% and 320 CSS pixels: text, content and features available without loss."
+msgstr ""
+
+#: includes/class-daa-admin.php:213
+msgid "Audit the home page (new tab)"
+msgstr ""
+
+#: includes/class-daa-admin.php:108
+msgid "Audit the published page (new tab)"
+msgstr ""
+
+#: includes/class-daa-admin.php:211
+msgid "Audit the rendered page"
+msgstr ""
+
+#: includes/class-daa-admin.php:299
+msgid "Audit the rendered page (new tab)"
+msgstr ""
+
+#: includes/class-daa-render.php:78
+msgid "Audit this page"
+msgstr ""
+
+#: assets/render-panel.js:77
+msgid "Audit · reading mode"
+msgstr ""
+
+#: assets/render-audit.js:26
+msgid "Avoid reordering focus with positive tabindex; check the logical order."
+msgstr ""
+
+#: includes/class-daa-admin.php:73
+msgid "Batch"
+msgstr ""
+
+#: includes/class-daa-job.php:51
+msgid "Batch result was not saved."
+msgstr ""
+
+#: assets/builder-guide.js:47
+msgid "Before publishing, check alternatives for meaningful images, leave purely decorative images empty, and provide detailed descriptions for charts in the page. Publishing remains possible."
+msgstr ""
+
+#: includes/class-daa-visitor.php:108
+msgid "Bottom left"
+msgstr ""
+
+#: includes/class-daa-visitor.php:109
+msgid "Bottom right"
+msgstr ""
+
+#: includes/class-daa-builders.php:127
+msgid "Button has no visible text in its settings."
+msgstr ""
+
+#: includes/class-daa-builders.php:184
+msgid "Button label is missing from the settings."
+msgstr ""
+
+#: assets/builder-guide.js:9
+msgid "Button: descriptive text should indicate its action or destination. Also check focus and contrast."
+msgstr ""
+
+#: assets/block-guide.js:62
+msgid "Check accessible names, structure, contrast and block interactions in the public rendering."
+msgstr ""
+
+#: assets/render-audit.js:22
+msgid "Check associated headers and the data table’s label."
+msgstr ""
+
+#: assets/block-guide.js:56
+msgid "Check contrast, focus and keyboard activation in the rendered page."
+msgstr ""
+
+#: assets/render-audit.js:18
+msgid "Check for a keyboard-accessible way to jump directly to the main content."
+msgstr ""
+
+#: assets/render-audit.js:31
+msgid "Check for a target of at least 24 × 24 CSS pixels or sufficient spacing, subject to exceptions."
+msgstr ""
+
+#: assets/render-audit.js:29
+msgid "Check for a visible, unobscured focus indicator."
+msgstr ""
+
+#: assets/render-audit.js:23
+msgid "Check for appropriate captions and other required alternatives."
+msgstr ""
+
+#: includes/class-daa-analyzer.php:145
+msgid "Check heading order on the full page; the theme or builder may add other headings."
+msgstr ""
+
+#: assets/render-audit.js:30
+msgid "Check reflow at 320 CSS pixels without unnecessary horizontal scrolling."
+msgstr ""
+
+#: assets/block-guide.js:60
+msgid "Check required captions and alternatives, and access to controls with a keyboard."
+msgstr ""
+
+#: assets/render-audit.js:15
+msgid "Check that IDs referenced by labels and ARIA are unique."
+msgstr ""
+
+#: assets/block-guide.js:54
+msgid "Check that the alternative describes the useful information on this page."
+msgstr ""
+
+#: assets/render-audit.js:16
+msgid "Check that the heading is informative and fits a logical hierarchy."
+msgstr ""
+
+#: assets/render-audit.js:11
+msgid "Check that the icon is understandable and the accessible name describes the control and its state."
+msgstr ""
+
+#: assets/block-guide.js:57
+msgid "Check that the image has an alternative if it conveys useful information."
+msgstr ""
+
+#: includes/class-daa-builders.php:188
+msgid "Check the accessible name and visible field label."
+msgstr ""
+
+#: includes/class-daa-builders.php:80
+msgid "Check the accessible name in the rendered form; a placeholder alone is not enough."
+msgstr ""
+
+#: includes/class-daa-builders.php:128
+msgid "Check the accessible name of the button (text or ARIA label)."
+msgstr ""
+
+#: includes/class-daa-builders.php:184
+msgid "Check the button text and accessible name."
+msgstr ""
+
+#: includes/class-daa-analyzer.php:130
+msgid "Check the name announced by a screen reader; add a label, image alternative or appropriate ARIA attribute."
+msgstr ""
+
+#: includes/class-daa-builders.php:180
+msgid "Check the rendered result and the media used: Divi may retrieve its alternative from WordPress."
+msgstr ""
+
+#: assets/media-help.js:61
+msgid "Check this text in the page context."
+msgstr ""
+
+#: includes/class-daa-builders.php:116
+msgid "Check whether the image is informative; enter its alternative text in the media library or confirm that it is decorative."
+msgstr ""
+
+#: assets/render-panel.js:58
+msgid "Checked — satisfactory"
+msgstr ""
+
+#: assets/render-audit.js:335
+msgid "Choice group needs review: group label not detected."
+msgstr ""
+
+#: includes/class-daa-media.php:108
+msgid "Choose its purpose"
+msgstr ""
+
+#: includes/class-daa-media.php:273
+msgid "Choose purpose"
+msgstr ""
+
+#: includes/class-daa-media.php:249
+msgid "Choose the purpose of this image, then save its alternative."
+msgstr ""
+
+#: assets/render-panel.js:18
+msgid "Collapse"
+msgstr ""
+
+#: assets/builder-guide.js:13
+msgid "Color: check actual contrast in the rendered page (4.5:1 for normal text, 3:1 for large text, subject to exceptions)."
+msgstr ""
+
+#: includes/class-daa-scanner.php:75
+msgid "Combined findings limited to 100: fix the issues and run the scan again."
+msgstr ""
+
+#: includes/class-daa-admin.php:378
+msgid "Complete this image"
+msgstr ""
+
+#: includes/class-daa-media.php:111
+msgid "Complex (chart, map, etc.)"
+msgstr ""
+
+#: assets/render-panel.js:50
+msgid "Complex backgrounds, hover/focus states, charts and icons: measure contrast."
+msgstr ""
+
+#: includes/class-daa-media.php:276
+msgid "Complex image (chart, map, etc.)"
+msgstr ""
+
+#: assets/media-help.js:60
+msgid "Complex image: add an accessible detailed description to the page."
+msgstr ""
+
+#: includes/class-daa-media.php:212
+msgid "Confirmation failed"
+msgstr ""
+
+#: includes/class-daa-media.php:177
+msgid "Confirmation was not saved; try again."
+msgstr ""
+
+#: assets/scan.js:44
+msgid "Connection interrupted. Resume the scan from the last saved batch."
+msgstr ""
+
+#: assets/media-help.js:45
+msgid "Connection interrupted; try again."
+msgstr ""
+
+#: includes/class-daa-admin.php:136
+msgid "Content"
+msgstr ""
+
+#: includes/class-daa-scanner.php:118
+msgid "Content #"
+msgstr ""
+
+#: includes/class-daa-admin.php:71
+msgid "Content batches"
+msgstr ""
+
+#: includes/class-daa-job.php:97
+msgid "Content inventory unavailable."
+msgstr ""
+
+#: includes/class-daa-admin.php:262
+msgid "Content items analyzed"
+msgstr ""
+
+#: includes/class-daa-admin.php:263
+msgid "Content items with findings"
+msgstr ""
+
+#: includes/class-daa-scanner.php:107
+msgid "Content unavailable."
+msgstr ""
+
+#: assets/render-audit.js:315
+msgid "Contrast calculated on solid background:"
+msgstr ""
+
+#: assets/render-audit.js:316
+msgid "Contrast of this text area is unknown: complex or transparent background, or a state that cannot be calculated reliably."
+msgstr ""
+
+#: includes/class-daa-admin.php:340
+msgid "Correct recent images"
+msgstr ""
+
+#: includes/class-daa-admin.php:59
+msgid "Could not continue this batch. Reload the page to resume."
+msgstr ""
+
+#: includes/class-daa-media.php:206
+msgid "Could not save"
+msgstr ""
+
+#: assets/media-help.js:44
+msgid "Could not save. Try again."
+msgstr ""
+
+#: includes/class-daa-media.php:258
+msgid "Could not save: check the text (1,200 characters maximum) and try again."
+msgstr ""
+
+#: assets/block-guide.js:19
+msgid "Cover"
+msgstr ""
+
+#: assets/render-audit.js:304
+msgid "Custom control outside tab order; check keyboard interaction, including composite groups."
+msgstr ""
+
+#: assets/render-audit.js:19
+msgid "Declare the primary language on the html element."
+msgstr ""
+
+#: includes/class-daa-media.php:110
+msgid "Decorative"
+msgstr ""
+
+#: includes/class-daa-media.php:275
+msgid "Decorative image"
+msgstr ""
+
+#: includes/class-daa-media.php:108
+msgid "Default purpose of this image"
+msgstr ""
+
+#: includes/class-daa-admin.php:86
+msgid "Dendrila · Accessibility help"
+msgstr ""
+
+#: includes/class-daa-admin.php:194
+msgid "Dendrila · Editorial accessibility"
+msgstr ""
+
+#: assets/block-guide.js:76
+msgid "Dendrila · Image review"
+msgstr ""
+
+#: assets/builder-guide.js:46
+msgid "Dendrila · Images before publishing"
+msgstr ""
+
+#: assets/block-guide.js:72
+msgid "Dendrila · Images to review"
+msgstr ""
+
+#: assets/block-guide.js:68
+msgid "Dendrila · Selected block"
+msgstr ""
+
+#: includes/class-daa-media.php:90
+msgid "Describe what the image contributes to the content. Do not start with “image of”."
+msgstr ""
+
+#: includes/class-daa-visitor.php:82
+msgid "Disable accessible reading mode"
+msgstr ""
+
+#: includes/class-daa-visitor.php:107
+msgid "Disabled"
+msgstr ""
+
+#: includes/class-daa-builders.php:163
+msgid "Divi 4: Image, Text, Button, Blurb, Toggle, Accordion, Tab and Contact modules (partial detection)."
+msgstr ""
+
+#: includes/class-daa-builders.php:259
+msgid "Divi 5: text, image, button, heading, blurb and contact field checks cover known settings; presets, unknown modules and rendering still need review."
+msgstr ""
+
+#: includes/class-daa-builders.php:155
+msgid "Divi: content is too large."
+msgstr ""
+
+#: includes/class-daa-builders.php:264
+msgid "Divi: incomplete analysis (unsupported modules, structure or processing limit)."
+msgstr ""
+
+#: includes/class-daa-scanner.php:39
+msgid "Divi: unable to read; manual review required."
+msgstr ""
+
+#: assets/block-guide.js:55
+msgid "Do not choose a level solely for its visual size. Check the hierarchy on the full page."
+msgstr ""
+
+#: assets/render-audit.js:27
+msgid "Do not make an element hidden from assistive technology focusable."
+msgstr ""
+
+#: assets/render-audit.js:218
+msgid "Document unavailable."
+msgstr ""
+
+#: includes/class-daa-admin.php:218
+msgid "Each batch’s results remain available for up to seven days. Content added after the scan starts will be examined in a new scan."
+msgstr ""
+
+#: assets/builder-guide.js:62
+msgid "Edit media (new tab)"
+msgstr ""
+
+#: includes/class-daa-editor.php:97
+msgid "Edit with Elementor"
+msgstr ""
+
+#: dendrila-accessibility-assistant.php:4
+msgid "Editorial accessibility diagnostics for WordPress, Elementor and Divi, with guided corrections and an optional reading mode, without rewriting content."
+msgstr ""
+
+#: assets/render-panel.js:110
+msgid "Element located on the page;"
+msgstr ""
+
+#: assets/render-panel.js:104
+msgid "Element moved or removed: refresh the review."
+msgstr ""
+
+#: includes/class-daa-builders.php:142
+msgid "Elementor: analysis is incomplete (unsupported widget or setting, size, findings, depth or element count limit)."
+msgstr ""
+
+#: includes/class-daa-builders.php:18
+msgid "Elementor: data is too large for this analysis."
+msgstr ""
+
+#: includes/class-daa-builders.php:140
+msgid "Elementor: known editorial settings (image, text, heading, button, HTML, blocks, tabs and form). Templates, behavior and dynamic data require a rendered-page check."
+msgstr ""
+
+#: includes/class-daa-scanner.php:34
+msgid "Elementor: unable to read; manual review required."
+msgstr ""
+
+#: includes/class-daa-builders.php:22
+msgid "Elementor: unreadable JSON structure."
+msgstr ""
+
+#: assets/block-guide.js:54
+msgid "Empty alternative: confirm that the image is purely decorative; otherwise enter alternative text in the block settings."
+msgstr ""
+
+#: assets/block-guide.js:19
+msgid "Empty alternative: specify or confirm decoration"
+msgstr ""
+
+#: includes/class-daa-builders.php:313
+msgid "Empty label or title in native settings."
+msgstr ""
+
+#: includes/class-daa-builders.php:61
+msgid "Empty label."
+msgstr ""
+
+#: assets/render-audit.js:216
+msgid "Empty page title."
+msgstr ""
+
+#: assets/block-guide.js:59
+msgid "Enable a header row for data tables. Check associations, labels and behavior at 320 px."
+msgstr ""
+
+#: includes/class-daa-visitor.php:81
+msgid "Enable accessible reading mode"
+msgstr ""
+
+#: assets/render-panel.js:174
+msgid "End keyboard walkthrough"
+msgstr ""
+
+#: includes/class-daa-builders.php:104
+msgid "Enter a useful heading or remove this widget."
+msgstr ""
+
+#: assets/media-role.js:11
+msgid "Enter alternative text for this informative or complex image."
+msgstr ""
+
+#: includes/class-daa-builders.php:70
+msgid "Enter the button text and check the rendered result."
+msgstr ""
+
+#: assets/render-panel.js:45
+msgid "Enter, Space, Escape and arrow keys: menus, dialogs and components usable without a mouse."
+msgstr ""
+
+#: includes/class-daa-admin.php:241
+msgid "Estimated scan progress"
+msgstr ""
+
+#: assets/block-guide.js:37
+msgid "Example: “Two volunteers planting tomatoes”. A purely decorative image may have an empty alternative. A chart also needs an accessible detailed description on the page."
+msgstr ""
+
+#: assets/media-help.js:10
+msgid "Example: “Two volunteers planting tomatoes”. Describe what the image contributes to the page. If it is purely decorative, leave alternative text empty. To confirm your choice, use the media library Accessibility help or dashboard."
+msgstr ""
+
+#: includes/class-daa-builders.php:306
+msgid "Explicit alternative is missing or empty in native settings."
+msgstr ""
+
+#: assets/render-panel.js:36
+msgid "Export JSON report"
+msgstr ""
+
+#: includes/class-daa-builders.php:188
+msgid "Field label is missing from the settings."
+msgstr ""
+
+#: includes/class-daa-builders.php:79
+msgid "Field label is missing or may be hidden in the settings."
+msgstr ""
+
+#: includes/class-daa-media.php:112
+msgid "Fill in the native “Alternative text” field and save it here. Choosing a purpose is optional when saving text. An informative or complex image needs an alternative; a decorative image should have an empty one. For a complex image, also add an accessible detailed description to the page content."
+msgstr ""
+
+#: assets/render-panel.js:34 assets/render-panel.js:61
+msgid "Filter findings"
+msgstr ""
+
+#: assets/render-audit.js:172 assets/render-audit.js:172
+msgid "Finding limit reached."
+msgstr ""
+
+#: includes/class-daa-admin.php:264
+msgid "Findings (not an RGAA score)"
+msgstr ""
+
+#: includes/class-daa-admin.php:261
+msgid "Findings summary"
+msgstr ""
+
+#: includes/class-daa-admin.php:323
+msgid "First scan"
+msgstr ""
+
+#: assets/render-audit.js:13
+msgid "Fix missing or ambiguous ARIA references; check names, descriptions and relationships."
+msgstr ""
+
+#: assets/block-guide.js:57
+msgid "For a chart or map, add an accessible detailed description to the page."
+msgstr ""
+
+#: assets/media-help.js:20
+msgid "For a chart or map, also provide an accessible detailed description on the page. The media library description alone does not ensure that it appears on the page. It does not replace alternative text."
+msgstr ""
+
+#: includes/class-daa-media.php:91
+msgid "For a purely decorative image, deliberately leave alternative text empty. Example: “Two volunteers planting tomatoes”. For a chart, also provide an accessible detailed description on the page."
+msgstr ""
+
+#: includes/class-daa-builders.php:70
+msgid "Form button label is empty."
+msgstr ""
+
+#: includes/class-daa-analyzer.php:114
+msgid "Form field with no accessible name detected in the fragment."
+msgstr ""
+
+#: assets/builder-guide.js:10
+msgid "Form field: provide an understandable label; a placeholder alone is not enough."
+msgstr ""
+
+#: assets/render-panel.js:49
+msgid "Forms: clear errors, instructions, labels and accessible announcements."
+msgstr ""
+
+#: assets/render-audit.js:293
+msgid "Frame has no apparent title."
+msgstr ""
+
+#: includes/class-daa-builders.php:211
+msgid "Give it a descriptive label and check keyboard behavior."
+msgstr ""
+
+#: assets/block-guide.js:55
+msgid "Give it an informative heading; level H"
+msgstr ""
+
+#: assets/render-audit.js:8
+msgid "Give the button or link a descriptive name; check the announced name."
+msgstr ""
+
+#: includes/class-daa-builders.php:61
+msgid "Give this tab or panel a descriptive label."
+msgstr ""
+
+#: assets/render-audit.js:12
+msgid "Group related choices in a fieldset with a legend or a named group."
+msgstr ""
+
+#: assets/block-guide.js:68
+msgid "Guidance for current settings; no content changed."
+msgstr ""
+
+#: includes/class-daa-blocks.php:58
+msgid "Gutenberg · synced pattern #"
+msgstr ""
+
+#: includes/class-daa-blocks.php:15
+msgid "Gutenberg: blocks are too large or analysis is unavailable."
+msgstr ""
+
+#: includes/class-daa-blocks.php:84
+msgid "Gutenberg: dynamic or unrecognized blocks need review in the public rendering."
+msgstr ""
+
+#: includes/class-daa-blocks.php:38
+msgid "Gutenberg: invalid or cyclic synced pattern reference."
+msgstr ""
+
+#: includes/class-daa-blocks.php:85
+msgid "Gutenberg: partial analysis (references, limits or dynamic rendering)."
+msgstr ""
+
+#: includes/class-daa-blocks.php:33
+msgid "Gutenberg: pattern overrides need review in the rendered context."
+msgstr ""
+
+#: includes/class-daa-blocks.php:82
+msgid "Gutenberg: public synced patterns read once per scan, without changing blocks."
+msgstr ""
+
+#: includes/class-daa-blocks.php:49
+msgid "Gutenberg: synced pattern is not public or cannot be found."
+msgstr ""
+
+#: includes/class-daa-scanner.php:44
+msgid "Gutenberg: unable to read synced patterns."
+msgstr ""
+
+#: includes/class-daa-builders.php:94
+msgid "HTML analysis unavailable"
+msgstr ""
+
+#: includes/class-daa-analyzer.php:144
+msgid "Heading jumps from h"
+msgstr ""
+
+#: includes/class-daa-analyzer.php:140
+msgid "Heading level"
+msgstr ""
+
+#: assets/render-audit.js:266
+msgid "Heading level needs review in the structure."
+msgstr ""
+
+#: includes/class-daa-builders.php:104
+msgid "Heading widget has no visible text."
+msgstr ""
+
+#: assets/render-audit.js:265
+msgid "Heading without a label detected."
+msgstr ""
+
+#: assets/builder-guide.js:8
+msgid "Heading: give it an informative label, then choose a level that fits the page structure."
+msgstr ""
+
+#: assets/render-audit.js:342
+msgid "Horizontal scrolling detected at"
+msgstr ""
+
+#: assets/render-audit.js:230
+msgid "ID appears more than once."
+msgstr ""
+
+#: assets/render-audit.js:17
+msgid "Identify the main content and navigation regions."
+msgstr ""
+
+#: assets/block-guide.js:19
+msgid "Image"
+msgstr ""
+
+#: includes/class-daa-builders.php:120
+msgid "Image cannot be matched to the media library."
+msgstr ""
+
+#: includes/class-daa-admin.php:352
+msgid "Image inventory complete"
+msgstr ""
+
+#: includes/class-daa-admin.php:352
+msgid "Image inventory in progress"
+msgstr ""
+
+#: includes/class-daa-builders.php:179
+msgid "Image module has no explicit alternative text in the shortcode."
+msgstr ""
+
+#: includes/class-daa-media.php:271
+msgid "Image purpose (required)"
+msgstr ""
+
+#: includes/class-daa-analyzer.php:69
+msgid "Image without an alt attribute:"
+msgstr ""
+
+#: assets/render-audit.js:245
+msgid "Image without an explicit alternative detected."
+msgstr ""
+
+#: assets/builder-guide.js:7
+msgid "Image: open the media settings and enter an alternative or confirm its decorative purpose. For a chart or map, also provide an accessible detailed description on the page."
+msgstr ""
+
+#: assets/render-panel.js:48
+msgid "Images: meaningful alternatives in context; decorative images ignored."
+msgstr ""
+
+#: includes/class-daa-builders.php:307
+msgid "In Content > Image, check alternative text and associated media. A decorative image may have an empty alternative; check the published DOM."
+msgstr ""
+
+#: includes/class-daa-builders.php:314
+msgid "In Content, enter a descriptive label and check its accessible name in the rendered result."
+msgstr ""
+
+#: assets/block-guide.js:56
+msgid "In the Button block, provide descriptive text and check its destination."
+msgstr ""
+
+#: includes/class-daa-admin.php:111
+msgid "Incomplete analysis:"
+msgstr ""
+
+#: includes/class-daa-admin.php:304
+msgid "Incomplete analysis: some content or builder settings could not be read."
+msgstr ""
+
+#: includes/class-daa-inventory.php:59
+msgid "Inconsistent inventory; a new request is needed to resume."
+msgstr ""
+
+#: assets/render-audit.js:24
+msgid "Increase text contrast against the effective background; check other states."
+msgstr ""
+
+#: includes/class-daa-admin.php:371
+msgid "Information needs review"
+msgstr ""
+
+#: includes/class-daa-media.php:109
+msgid "Informative"
+msgstr ""
+
+#: includes/class-daa-media.php:280
+msgid "Informative example: “Three volunteers planting tomatoes”. Complex example: “Attendance chart from January to June; data in the following table”. Leave text empty for a decorative image. An alternative already embedded in a page may differ from the one in the media library."
+msgstr ""
+
+#: includes/class-daa-media.php:274
+msgid "Informative image"
+msgstr ""
+
+#: includes/class-daa-media.php:277
+msgid "Informative: conveys information or illustrates the content. Decorative: conveys no information. Complex: requires a short alternative and an accessible detailed description on the page (for example, a data table)."
+msgstr ""
+
+#: includes/class-daa-builders.php:121
+msgid "Inspect the widget and manually check its rendered alternative text."
+msgstr ""
+
+#: assets/render-audit.js:339
+msgid "Internal frame content not inspected; open and check separately."
+msgstr ""
+
+#: includes/class-daa-media.php:163
+msgid "Invalid alternative text or purpose."
+msgstr ""
+
+#: includes/class-daa-job.php:99
+msgid "Invalid content cursor."
+msgstr ""
+
+#: includes/class-daa-visitor.php:127
+msgid "Invalid setting"
+msgstr ""
+
+#: includes/class-daa-visitor.php:127
+msgid "Invalid setting."
+msgstr ""
+
+#: includes/class-daa-inventory.php:54
+msgid "Inventory unavailable."
+msgstr ""
+
+#: assets/render-panel.js:58
+msgid "Issue found"
+msgstr ""
+
+#: assets/render-audit.js:324
+msgid "Label association is missing, unlabelable or ambiguous; check the intended field."
+msgstr ""
+
+#: includes/class-daa-admin.php:220
+msgid "Last scan:"
+msgstr ""
+
+#: assets/render-audit.js:227
+msgid "Limit of"
+msgstr ""
+
+#: includes/class-daa-analyzer.php:129
+msgid "Link or button has no apparent accessible name."
+msgstr ""
+
+#: assets/render-panel.js:23
+msgid "Local checks in this browser. Compare presentations; the signed-in view may differ from the visitor view. No compliance score."
+msgstr ""
+
+#: assets/render-panel.js:128
+msgid "Locate on page"
+msgstr ""
+
+#: includes/class-daa-job.php:129
+msgid "Lock lost."
+msgstr ""
+
+#: assets/render-audit.js:343
+msgid "Main content scrolls horizontally in its container at"
+msgstr ""
+
+#: includes/class-daa-media.php:245
+msgid "Make this image understandable"
+msgstr ""
+
+#: assets/render-panel.js:42
+msgid "Manual checks to perform"
+msgstr ""
+
+#: assets/render-audit.js:25
+msgid "Measure contrast manually on complex or uncertain backgrounds."
+msgstr ""
+
+#: assets/block-guide.js:19
+msgid "Media and text"
+msgstr ""
+
+#: includes/class-daa-admin.php:71
+msgid "Media batches"
+msgstr ""
+
+#: includes/class-daa-job.php:117
+msgid "Media inventory unavailable."
+msgstr ""
+
+#: includes/class-daa-builders.php:115
+msgid "Media library image has no alternative text (media #"
+msgstr ""
+
+#: includes/class-daa-admin.php:329
+msgid "Media library: images to complete"
+msgstr ""
+
+#: assets/render-panel.js:51
+msgid "Multimedia: captions, alternatives and controls."
+msgstr ""
+
+#: assets/render-audit.js:21
+msgid "Name the frame and check its content separately."
+msgstr ""
+
+#: assets/render-panel.js:29
+msgid "Native Dendrila Retro mode: preview of the theme’s actual control."
+msgstr ""
+
+#: includes/class-daa-media.php:169
+msgid "Native field not found. Use the full assistant to save the text."
+msgstr ""
+
+#: assets/media-help.js:37
+msgid "Native field not found. Use the full assistant."
+msgstr ""
+
+#: includes/class-daa-admin.php:135 assets/render-panel.js:121
+msgid "Needs correction"
+msgstr ""
+
+#: includes/class-daa-admin.php:135 assets/render-panel.js:58 assets/render-panel.js:121
+msgid "Needs review"
+msgstr ""
+
+#: includes/class-daa-media.php:115
+msgid "Needs review."
+msgstr ""
+
+#: assets/builder-guide.js:37 assets/builder-guide.js:105
+msgid "Needs review: empty alternative."
+msgstr ""
+
+#: includes/class-daa-media.php:248
+msgid "New image to complete"
+msgstr ""
+
+#: includes/class-daa-admin.php:371
+msgid "New image: description needs completion"
+msgstr ""
+
+#: includes/class-daa-admin.php:350
+msgid "New images are marked “to complete” after import. To finish, specify whether the image conveys information, is purely decorative or needs a detailed description. Older images still work, even without alternative text."
+msgstr ""
+
+#: includes/class-daa-admin.php:72
+msgid "Next"
+msgstr ""
+
+#: assets/render-audit.js:249
+msgid "No accessible name detected by simple checks."
+msgstr ""
+
+#: assets/block-guide.js:68
+msgid "No block selected"
+msgstr ""
+
+#: assets/render-audit.js:338
+msgid "No candidate skip link to the main region found before the content (other mechanisms may exist). Check with a keyboard."
+msgstr ""
+
+#: assets/render-audit.js:296
+msgid "No caption track detected; check whether one is needed."
+msgstr ""
+
+#: includes/class-daa-admin.php:274
+msgid "No content batch available yet."
+msgstr ""
+
+#: assets/block-guide.js:33
+msgid "No empty or file-name-like alternatives detected in the examined blocks."
+msgstr ""
+
+#: includes/class-daa-admin.php:123
+msgid "No findings detected in the inspected elements. The rendered page still needs testing."
+msgstr ""
+
+#: assets/render-panel.js:117
+msgid "No findings for this filter. This does not guarantee compliance."
+msgstr ""
+
+#: includes/class-daa-admin.php:306
+msgid "No findings shown within scope; this does not guarantee an accessible page."
+msgstr ""
+
+#: includes/class-daa-admin.php:363
+msgid "No images to complete in this batch."
+msgstr ""
+
+#: includes/class-daa-admin.php:363
+msgid "No media batch available yet."
+msgstr ""
+
+#: includes/class-daa-admin.php:274
+msgid "No public content found within scope."
+msgstr ""
+
+#: includes/class-daa-job.php:146
+msgid "No scan in progress."
+msgstr ""
+
+#: includes/class-daa-admin.php:324
+msgid "No site-wide scan yet. Click “Scan now” for guidance, or open a content item in the editor to see its local review."
+msgstr ""
+
+#: assets/render-audit.js:253
+msgid "No visible textual or graphic label detected; check the presented label."
+msgstr ""
+
+#: assets/render-panel.js:58
+msgid "Not applicable"
+msgstr ""
+
+#: assets/render-audit.js:337
+msgid "Number of visible main regions detected:"
+msgstr ""
+
+#: includes/class-daa-media.php:247
+msgid "Older image to review"
+msgstr ""
+
+#: includes/class-daa-admin.php:370
+msgid "Older image: purpose needs review"
+msgstr ""
+
+#: includes/class-daa-editor.php:101
+msgid "Open Divi Visual Builder"
+msgstr ""
+
+#: includes/class-daa-admin.php:212
+msgid "Open a public page and choose “Audit this page” in the admin bar, or use the link in the results below. The browser measures simple contrast, locates affected elements and offers a keyboard walkthrough and manual checks."
+msgstr ""
+
+#: includes/class-daa-media.php:118
+msgid "Open the full assistant (new tab)"
+msgstr ""
+
+#: includes/class-daa-admin.php:293
+msgid "Open to correct"
+msgstr ""
+
+#: assets/render-panel.js:24
+msgid "Original presentation"
+msgstr ""
+
+#: includes/class-daa-admin.php:310
+msgid "Other findings are available in this content’s editor."
+msgstr ""
+
+#: assets/render-audit.js:65
+msgid "Page / theme"
+msgstr ""
+
+#: includes/class-daa-builders.php:211
+msgid "Panel label is missing from the settings."
+msgstr ""
+
+#: assets/builder-guide.js:60
+msgid "Partial analysis."
+msgstr ""
+
+#: includes/class-daa-admin.php:314
+msgid "Partial analysis: other issues may not have been detected."
+msgstr ""
+
+#: includes/class-daa-admin.php:243 assets/scan.js:16
+msgid "Pause after this batch"
+msgstr ""
+
+#: assets/scan.js:55
+msgid "Pause requested; the current batch is finishing."
+msgstr ""
+
+#: assets/scan.js:41
+msgid "Paused: previous results retained."
+msgstr ""
+
+#: assets/render-audit.js:303
+msgid "Positive tab order ("
+msgstr ""
+
+#: assets/render-audit.js:28
+msgid "Prefer a native element or provide the expected focus and keyboard interactions."
+msgstr ""
+
+#: assets/render-audit.js:10
+msgid "Prefer a visible label and check that it matches the accessible name."
+msgstr ""
+
+#: assets/render-panel.js:25
+msgid "Presentation to audit"
+msgstr ""
+
+#: assets/render-panel.js:29
+msgid "Preview Dendrila mode even when the public button is disabled."
+msgstr ""
+
+#: includes/class-daa-admin.php:72
+msgid "Previous"
+msgstr ""
+
+#: includes/class-daa-admin.php:267
+msgid "Previous partial inventory: only the 100 most recent published content items were scanned."
+msgstr ""
+
+#: assets/render-audit.js:215
+msgid "Primary language is missing."
+msgstr ""
+
+#: includes/class-daa-admin.php:247
+msgid "Progress of this scan"
+msgstr ""
+
+#: includes/class-daa-job.php:43
+msgid "Progress state was not saved."
+msgstr ""
+
+#: assets/render-audit.js:20
+msgid "Provide a descriptive page title."
+msgstr ""
+
+#: assets/render-audit.js:6
+msgid "Provide an alternative appropriate to the image’s purpose, or an empty alt if decorative."
+msgstr ""
+
+#: includes/class-daa-analyzer.php:70
+msgid "Provide its purpose or information. If it is decorative, deliberately use an empty alt attribute."
+msgstr ""
+
+#: includes/class-daa-media.php:115
+msgid "Purpose and alternative confirmed; review each use, especially the detailed description of complex images."
+msgstr ""
+
+#: assets/render-panel.js:24
+msgid "Reading mode"
+msgstr ""
+
+#: includes/class-daa-visitor.php:100
+msgid "Reading mode for visitors"
+msgstr ""
+
+#: includes/class-daa-admin.php:203
+msgid "Reading mode setting saved."
+msgstr ""
+
+#: assets/render-panel.js:31
+msgid "Ready to analyze."
+msgstr ""
+
+#: assets/render-audit.js:326 assets/render-audit.js:328
+msgid "Reference"
+msgstr ""
+
+#: includes/class-daa-admin.php:141
+msgid "References:"
+msgstr ""
+
+#: assets/render-audit.js:345
+msgid "Reflow at 320 px was not tested at this width."
+msgstr ""
+
+#: includes/class-daa-analyzer.php:140
+msgid "Remove the empty heading or give it meaningful text."
+msgstr ""
+
+#: assets/render-panel.js:16
+msgid "Rendered-page accessibility audit"
+msgstr ""
+
+#: assets/render-panel.js:17
+msgid "Rendered-page audit"
+msgstr ""
+
+#: assets/render-audit.js:7
+msgid "Replace the file name with useful information."
+msgstr ""
+
+#: includes/class-daa-admin.php:269
+msgid "Results by content item"
+msgstr ""
+
+#: assets/scan.js:16
+msgid "Resume automatically"
+msgstr ""
+
+#: includes/class-daa-admin.php:228
+msgid "Resume scan"
+msgstr ""
+
+#: includes/class-daa-media.php:282
+msgid "Return to the media library"
+msgstr ""
+
+#: includes/class-daa-media.php:248
+msgid "Review image information"
+msgstr ""
+
+#: assets/builder-guide.js:51
+msgid "Review images in saved content"
+msgstr ""
+
+#: includes/class-daa-admin.php:104
+msgid "Review of the last saved content"
+msgstr ""
+
+#: includes/class-daa-admin.php:386
+msgid "Run a scan to get the list of images to complete."
+msgstr ""
+
+#: includes/class-daa-admin.php:338
+msgid "Run the batch inventory to examine the rest."
+msgstr ""
+
+#: includes/class-daa-media.php:173
+msgid "Save an alternative first if the image is informative or complex, or deliberately clear it if the image is decorative."
+msgstr ""
+
+#: includes/class-daa-media.php:281
+msgid "Save and confirm purpose"
+msgstr ""
+
+#: includes/class-daa-visitor.php:111
+msgid "Save reading mode"
+msgstr ""
+
+#: includes/class-daa-media.php:113
+msgid "Save text and purpose"
+msgstr ""
+
+#: assets/media-help.js:38
+msgid "Saving…"
+msgstr ""
+
+#: includes/class-daa-admin.php:199
+msgid "Scan complete. Results updated."
+msgstr ""
+
+#: includes/class-daa-admin.php:233
+msgid "Scan complete: 100%"
+msgstr ""
+
+#: includes/class-daa-job.php:155
+msgid "Scan complete: 100%."
+msgstr ""
+
+#: assets/scan.js:29
+msgid "Scan interrupted. Resume from the last saved batch."
+msgstr ""
+
+#: includes/class-daa-job.php:132
+msgid "Scan interrupted; reload the page."
+msgstr ""
+
+#: includes/class-daa-admin.php:53
+msgid "Scan not identified."
+msgstr ""
+
+#: includes/class-daa-admin.php:228
+msgid "Scan now"
+msgstr ""
+
+#: assets/scan.js:55
+msgid "Scan paused."
+msgstr ""
+
+#: includes/class-daa-admin.php:201
+msgid "Scan paused. Saved batches remain available. Resume when any other request has finished."
+msgstr ""
+
+#: includes/class-daa-admin.php:233
+msgid "Scan progress"
+msgstr ""
+
+#: includes/class-daa-admin.php:217
+msgid "Scan public published content and media library images in small batches, newest first. The scan can resume after leaving this page."
+msgstr ""
+
+#: includes/class-daa-admin.php:216
+msgid "Scan published content"
+msgstr ""
+
+#: includes/class-daa-job.php:155
+msgid "Scan running or paused."
+msgstr ""
+
+#: assets/block-guide.js:51
+msgid "Select a block to see relevant guidance."
+msgstr ""
+
+#: assets/block-guide.js:58
+msgid "Select each Image block in the gallery and check its alternative."
+msgstr ""
+
+#: assets/render-audit.js:340
+msgid "Shadow DOM components: internal content not inspected."
+msgstr ""
+
+#: includes/class-daa-admin.php:118
+msgid "Show other findings ("
+msgstr ""
+
+#: includes/class-daa-visitor.php:105
+msgid "Show the eye button"
+msgstr ""
+
+#: assets/render-audit.js:308
+msgid "Small target ("
+msgstr ""
+
+#: includes/class-daa-admin.php:196
+msgid "Specific findings, guidance to fix them and cautious checks of Elementor and Divi, without modifying your site for you."
+msgstr ""
+
+#: assets/media-help.js:61
+msgid "Specify the purpose of this image."
+msgstr ""
+
+#: assets/render-panel.js:38 assets/render-panel.js:174
+msgid "Start keyboard walkthrough"
+msgstr ""
+
+#: assets/render-panel.js:182
+msgid "Stop / review keyboard walkthrough"
+msgstr ""
+
+#: includes/class-daa-scanner.php:71
+msgid "Stored content reviewed; the theme, public rendering and dynamic components are not covered."
+msgstr ""
+
+#: assets/render-panel.js:44
+msgid "Tab and Shift+Tab: logical order, visible focus, no trap."
+msgstr ""
+
+#: assets/render-audit.js:236
+msgid "Tab stop candidate in an aria-hidden region"
+msgstr ""
+
+#: assets/render-audit.js:295
+msgid "Table has no detected header; check whether it contains data or is used for layout."
+msgstr ""
+
+#: includes/class-daa-visitor.php:113
+msgid "Test the theme’s pages, menus and forms before enabling this in production; choose a side that does not cover any controls. Clear the page cache after changes. This mode does not replace editorial corrections or an accessibility audit."
+msgstr ""
+
+#: assets/media-help.js:15
+msgid "The caption is displayed below the image. It provides context or credit but does not replace alternative text."
+msgstr ""
+
+#: includes/class-daa-admin.php:207
+msgid "The checks cover stored content and some builder settings. The stored-content scan and rendered-page audit are separate. Open “Audit the rendered page” to inspect the DOM, contrast on solid backgrounds and keyboard navigation; manually check other states and assistive technology."
+msgstr ""
+
+#: assets/block-guide.js:36
+msgid "The first 20 images are shown. Correct them to see the next ones."
+msgstr ""
+
+#: includes/class-daa-admin.php:361
+msgid "The image list could not be loaded. Run the scan again later."
+msgstr ""
+
+#: includes/class-daa-job.php:133
+msgid "The last batch could not finish. Previous results were retained; resume the scan."
+msgstr ""
+
+#: includes/class-daa-admin.php:244
+msgid "The number of items is estimated at the start; counters update with each batch. Without JavaScript, choose “Resume scan” to process the next batch."
+msgstr ""
+
+#: includes/class-daa-admin.php:258
+msgid "The page list could not be loaded. The scan stopped safely: no pages were checked."
+msgstr ""
+
+#: includes/class-daa-admin.php:254
+msgid "The previous report was limited to the 100 most recent content items."
+msgstr ""
+
+#: includes/class-daa-admin.php:354
+msgid "The previous report was limited to the 100 most recent images."
+msgstr ""
+
+#: includes/class-daa-media.php:265
+msgid "The text was saved, but the purpose was not confirmed. Choose an informative or complex image with an alternative, or a decorative image with empty text."
+msgstr ""
+
+#: includes/class-daa-media.php:212
+msgid "The text was saved, but the purpose was not confirmed. Try again."
+msgstr ""
+
+#: includes/class-daa-admin.php:272
+msgid "This batch is no longer available in the cache. Run a new scan to retrieve it."
+msgstr ""
+
+#: includes/class-daa-admin.php:359
+msgid "This batch is no longer available in the cache. Run a new scan."
+msgstr ""
+
+#: includes/class-daa-media.php:239
+msgid "This image cannot be edited here."
+msgstr ""
+
+#: includes/class-daa-admin.php:206
+msgid "This is not a WCAG or RGAA audit."
+msgstr ""
+
+#: includes/class-daa-job.php:84
+msgid "This scan has been replaced. Reload the page."
+msgstr ""
+
+#: assets/render-panel.js:62
+msgid "Thresholds and WCAG 2.2 / RGAA 4.1.2 references are test guidance. Contrast on solid backgrounds only; frames, encapsulated components, unopened states and exceptions need separate review."
+msgstr ""
+
+#: assets/media-help.js:59
+msgid "To complete: enter alternative text or explicitly choose the decorative purpose."
+msgstr ""
+
+#: includes/class-daa-admin.php:100
+msgid "Unable to examine this content right now. You can continue editing the page normally."
+msgstr ""
+
+#: includes/class-daa-media.php:69
+msgid "Unreadable image"
+msgstr ""
+
+#: includes/class-daa-admin.php:345 includes/class-daa-admin.php:368
+msgid "Untitled image"
+msgstr ""
+
+#: assets/render-panel.js:180
+msgid "Use Tab and Shift+Tab on the page. No typed characters are recorded. Also check order and actions manually."
+msgstr ""
+
+#: assets/block-guide.js:61
+msgid "Use descriptive links. Avoid conveying information through color alone."
+msgstr ""
+
+#: assets/render-panel.js:195
+msgid "WCAG 2.2 / RGAA 4.1.2 (references)"
+msgstr ""
+
+#: assets/render-panel.js:46
+msgid "With a screen reader: understandable names, roles, states, messages and dynamic changes."
+msgstr ""
+
+#: includes/class-daa-analyzer.php:25
+msgid "WordPress content"
+msgstr ""
+
+#: includes/class-daa-scanner.php:27
+msgid "WordPress content: some text could not be examined. No conclusion can be drawn."
+msgstr ""
+
+#: includes/class-daa-scanner.php:25
+msgid "WordPress content: too many findings to display. The result is incomplete; fix the issues and run the scan again."
+msgstr ""
+
+#: includes/class-daa-analyzer.php:74
+msgid "Write useful, context-specific alternative text; do not automatically copy the file name."
+msgstr ""
+
+#: includes/class-daa-media.php:186
+msgid "You cannot edit this image."
+msgstr ""
+
+#: assets/render-audit.js:328
+msgid "ambiguous: ID appears more than once."
+msgstr ""
+
+#: includes/class-daa-admin.php:337
+msgid "among the"
+msgstr ""
+
+#: includes/class-daa-admin.php:250
+msgid "content item(s) examined without a blocking error,"
+msgstr ""
+
+#: includes/class-daa-job.php:156
+msgid "content item(s),"
+msgstr ""
+
+#: assets/render-panel.js:143
+msgid "contrast checks calculated ·"
+msgstr ""
+
+#: assets/render-panel.js:143
+msgid "elements inspected ·"
+msgstr ""
+
+#: assets/render-audit.js:227
+msgid "elements reached."
+msgstr ""
+
+#: includes/class-daa-admin.php:251
+msgid "failure(s),"
+msgstr ""
+
+#: assets/builder-guide.js:60
+msgid "finding(s) in the last saved version. Unsaved changes and rendering still need review."
+msgstr ""
+
+#: includes/class-daa-admin.php:282 assets/render-panel.js:143
+msgid "finding(s) ·"
+msgstr ""
+
+#: assets/render-panel.js:96
+msgid "focus movement(s) observed in this presentation."
+msgstr ""
+
+#: assets/render-panel.js:168
+msgid "focus movement(s) observed."
+msgstr ""
+
+#: includes/class-daa-job.php:156
+msgid "image(s) reviewed."
+msgstr ""
+
+#: includes/class-daa-admin.php:336
+msgid "image(s) to complete"
+msgstr ""
+
+#: assets/block-guide.js:33
+msgid "image(s) to review in the current blocks."
+msgstr ""
+
+#: assets/block-guide.js:45
+msgid "image(s) to review: provide useful alternatives or confirm decorations. See Dendrila in the page settings."
+msgstr ""
+
+#: includes/class-daa-admin.php:352
+msgid "images examined,"
+msgstr ""
+
+#: assets/render-panel.js:84
+msgid "indicator needs review"
+msgstr ""
+
+#: includes/class-daa-analyzer.php:140
+msgid "is empty."
+msgstr ""
+
+#: assets/render-panel.js:187
+msgid "keyboard movement(s) observed. Detected indicators do not demonstrate compliant focus."
+msgstr ""
+
+#: includes/class-daa-builders.php:289
+msgid "missing or inherited."
+msgstr ""
+
+#: includes/class-daa-admin.php:337
+msgid "most recent images."
+msgstr ""
+
+#: assets/render-audit.js:326
+msgid "not resolved in this page state."
+msgstr ""
+
+#: includes/class-daa-admin.php:252
+msgid "partial scan(s)."
+msgstr ""
+
+#: assets/render-audit.js:308
+msgid "px); check spacing and exceptions."
+msgstr ""
+
+#: assets/render-audit.js:342 assets/render-audit.js:343
+msgid "px; check exceptions."
+msgstr ""
+
+#: includes/class-daa-admin.php:111
+msgid "some elements could not be examined. Zero findings must not be interpreted as confirmation."
+msgstr ""
+
+#: includes/class-daa-builders.php:92
+msgid "text too long for this check"
+msgstr ""
+
+#: includes/class-daa-analyzer.php:144
+msgid "to h"
+msgstr ""
+
+#: includes/class-daa-admin.php:353
+msgid "to review in this batch."
+msgstr ""
+
+#: includes/class-daa-builders.php:93
+msgid "too many findings to display"
+msgstr ""
+
+#: assets/render-panel.js:143
+msgid "unknown ·"
+msgstr ""
+
+#: includes/class-daa-builders.php:95
+msgid "unreadable HTML content"
+msgstr ""
+
+#: includes/class-daa-admin.php:355
+msgid "unreadable image(s)."
+msgstr ""
+
+#: assets/render-panel.js:84
+msgid "visual indicator detected"
+msgstr ""
+
+#: includes/class-daa-builders.php:70
+msgid "· Submit button"
+msgstr ""
+
+#: assets/render-panel.js:151
+msgid "· analysis unavailable in this page state. Try again after loading."
+msgstr ""
+
+#: assets/render-panel.js:138
+msgid "· analyzing DOM…"
+msgstr ""
+
+#: includes/class-daa-builders.php:78
+msgid "· field"
+msgstr ""
+
+#: includes/class-daa-builders.php:59
+msgid "· item"
+msgstr ""
+
+#: includes/class-daa-admin.php:345
+msgid "— complete"
+msgstr ""
+
+#: includes/class-daa-admin.php:104
+msgid "— unsaved changes are not analyzed here."
+msgstr ""

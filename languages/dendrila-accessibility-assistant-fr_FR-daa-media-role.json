@@ -1,0 +1,21 @@
+{
+  "translation-revision-date": "2026-12-25 00:00+0000",
+  "generator": "Dendrila Accessibility Assistant",
+  "source": "assets/media-role.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "fr_FR",
+        "plural-forms": "nplurals=2; plural=(n > 1);"
+      },
+      "A decorative image must have empty alternative text. Clear the text if this purpose is correct.": [
+        "Une image décorative doit avoir un texte alternatif vide. Effacez le texte si ce rôle est correct."
+      ],
+      "Enter alternative text for this informative or complex image.": [
+        "Renseignez le texte alternatif de cette image informative ou complexe."
+      ]
+    }
+  }
+}

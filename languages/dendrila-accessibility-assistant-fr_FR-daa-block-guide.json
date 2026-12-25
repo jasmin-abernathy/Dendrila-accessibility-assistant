@@ -1,0 +1,114 @@
+{
+  "translation-revision-date": "2026-12-25 00:00+0000",
+  "generator": "Dendrila Accessibility Assistant",
+  "source": "assets/block-guide.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "fr_FR",
+        "plural-forms": "nplurals=2; plural=(n > 1);"
+      },
+      ": select": [
+        ": sélectionner"
+      ],
+      "A visible caption does not replace an alternative.": [
+        "Une légende visible ne remplace pas l’alternative."
+      ],
+      "Also check complex images, featured images and dynamic content. Publishing remains possible.": [
+        "Vérifiez aussi les images complexes, les images mises en avant et les contenus dynamiques. La publication reste possible."
+      ],
+      "Alternative resembles a file name": [
+        "Alternative ressemblant à un nom de fichier"
+      ],
+      "Analysis limited to 500 blocks.": [
+        "Analyse limitée à 500 blocs."
+      ],
+      "Check accessible names, structure, contrast and block interactions in the public rendering.": [
+        "Vérifiez les noms accessibles, la structure, les contrastes et les interactions du bloc dans le rendu public."
+      ],
+      "Check contrast, focus and keyboard activation in the rendered page.": [
+        "Vérifiez contraste, focus et activation au clavier dans le rendu."
+      ],
+      "Check required captions and alternatives, and access to controls with a keyboard.": [
+        "Vérifiez les sous-titres et alternatives nécessaires, ainsi que l’accès aux commandes au clavier."
+      ],
+      "Check that the alternative describes the useful information on this page.": [
+        "Vérifiez que l’alternative décrit l’information utile dans cette page."
+      ],
+      "Check that the image has an alternative if it conveys useful information.": [
+        "Vérifiez que l’image possède une alternative si elle transmet une information utile."
+      ],
+      "Cover": [
+        "Couverture"
+      ],
+      "Dendrila · Image review": [
+        "Dendrila · Vérification des images"
+      ],
+      "Dendrila · Images to review": [
+        "Dendrila · Images à vérifier"
+      ],
+      "Dendrila · Selected block": [
+        "Dendrila · Bloc sélectionné"
+      ],
+      "Do not choose a level solely for its visual size. Check the hierarchy on the full page.": [
+        "Ne choisissez pas le niveau pour sa seule taille visuelle. Vérifiez la hiérarchie dans la page complète."
+      ],
+      "Empty alternative: confirm that the image is purely decorative; otherwise enter alternative text in the block settings.": [
+        "Alternative vide : confirmez que l’image est seulement décorative ; sinon, renseignez le champ Texte alternatif dans les réglages du bloc."
+      ],
+      "Empty alternative: specify or confirm decoration": [
+        "Alternative vide : préciser ou confirmer la décoration"
+      ],
+      "Enable a header row for data tables. Check associations, labels and behavior at 320 px.": [
+        "Activez une ligne d’en-tête pour les tableaux de données. Vérifiez les associations, intitulés et le comportement à 320 px."
+      ],
+      "Example: “Two volunteers planting tomatoes”. A purely decorative image may have an empty alternative. A chart also needs an accessible detailed description on the page.": [
+        "Exemple : « Deux bénévoles plantent des tomates ». Une décoration pure peut avoir une alternative vide. Un graphique exige aussi une description détaillée accessible dans la page."
+      ],
+      "For a chart or map, add an accessible detailed description to the page.": [
+        "Pour un graphique ou une carte, ajoutez une description détaillée accessible dans la page."
+      ],
+      "Give it an informative heading; level H": [
+        "Donnez un intitulé informatif ; niveau H"
+      ],
+      "Guidance for current settings; no content changed.": [
+        "Conseils sur les réglages en cours ; aucun contenu modifié."
+      ],
+      "Image": [
+        "Image"
+      ],
+      "In the Button block, provide descriptive text and check its destination.": [
+        "Dans le bloc Bouton, donnez un texte explicite et vérifiez sa destination."
+      ],
+      "Media and text": [
+        "Média et texte"
+      ],
+      "No block selected": [
+        "Aucun bloc sélectionné"
+      ],
+      "No empty or file-name-like alternatives detected in the examined blocks.": [
+        "Aucune alternative vide ou ressemblant à un nom de fichier détectée dans les blocs examinés."
+      ],
+      "Select a block to see relevant guidance.": [
+        "Sélectionnez un bloc pour afficher les conseils adaptés."
+      ],
+      "Select each Image block in the gallery and check its alternative.": [
+        "Sélectionnez chaque bloc Image de la galerie et vérifiez son alternative."
+      ],
+      "The first 20 images are shown. Correct them to see the next ones.": [
+        "Les 20 premières images sont affichées. Corrigez-les pour afficher les suivantes."
+      ],
+      "Use descriptive links. Avoid conveying information through color alone.": [
+        "Utilisez des liens descriptifs. Évitez les informations communiquées par la seule couleur."
+      ],
+      "image(s) to review in the current blocks.": [
+        "image(s) à vérifier dans les blocs courants."
+      ],
+      "image(s) to review: provide useful alternatives or confirm decorations. See Dendrila in the page settings.": [
+        "image(s) à vérifier : renseignez les alternatives utiles ou confirmez les décorations. Voir Dendrila dans les réglages de la page."
+      ]
+    }
+  }
+}

@@ -1,22 +1,23 @@
 (function () {
   'use strict';
+  const __ = globalThis.wp?.i18n?.__ || ((text) => text);
   // Give a short, plain-language explanation next to the normal WP media fields.
   // Never intercept uploads or overwrite any existing information.
   const entries = [
     {
       selector: '.media-modal .setting[data-setting="alt"], .attachment-details .setting[data-setting="alt"]',
       marker: 'daa-alt-explained',
-      message: 'Exemple : « Deux bénévoles plantent des tomates ». Décrivez ce que l’image apporte à la page. Si elle ne sert qu’à décorer, laissez le texte alternatif vide. Pour valider votre choix, utilisez l’aide Accessibilité de la médiathèque ou le tableau de bord.'
+      message: (__('Example: “Two volunteers planting tomatoes”. Describe what the image contributes to the page. If it is purely decorative, leave alternative text empty. To confirm your choice, use the media library Accessibility help or dashboard.', 'dendrila-accessibility-assistant'))
     },
     {
       selector: '.media-modal .setting[data-setting="caption"]',
       marker: 'daa-caption-explained',
-      message: 'La légende est affichée sous l’image. Elle sert à donner du contexte ou un crédit, mais ne remplace pas le texte alternatif.'
+      message: (__('The caption is displayed below the image. It provides context or credit but does not replace alternative text.', 'dendrila-accessibility-assistant'))
     },
     {
       selector: '.media-modal .setting[data-setting="description"]',
       marker: 'daa-description-explained',
-      message: 'Pour un graphique ou une carte, fournissez aussi une description détaillée accessible dans la page. La description de la médiathèque seule ne garantit pas sa présence dans la page. Elle ne remplace pas le texte alternatif.'
+      message: (__('For a chart or map, also provide an accessible detailed description on the page. The media library description alone does not ensure that it appears on the page. It does not replace alternative text.', 'dendrila-accessibility-assistant'))
     }
   ];
   // Delegated action survives the media modal's rerenders. No native form submission intercepted.
@@ -33,15 +34,15 @@
     const id = box.dataset.id;
     const field = scope && (scope.querySelector('[name="attachments['+id+'][image_alt]"]') ||
       scope.querySelector('.setting[data-setting="alt"] textarea, .setting[data-setting="alt"] input, #attachment_alt'));
-    if (!field && !select.value) { status.textContent = 'Champ natif introuvable. Utilisez l’assistant complet.'; return; }
-    button.disabled = true; status.textContent = 'Enregistrement en cours…';
+    if (!field && !select.value) { status.textContent = (__('Native field not found. Use the full assistant.', 'dendrila-accessibility-assistant')); return; }
+    button.disabled = true; status.textContent = (__('Saving…', 'dendrila-accessibility-assistant'));
     try {
       const body = new URLSearchParams({action:'daa_native_media_review',id:box.dataset.id,nonce:box.dataset.nonce,purpose:select.value});
       if (field) body.set('alt', field.value);
       const response = await fetch(box.dataset.url, {method:'POST', credentials:'same-origin', body});
       const data = await response.json();
-      status.textContent = data && data.data && data.data.message || 'Enregistrement impossible. Réessayez.';
-    } catch (error) { status.textContent = 'Connexion interrompue ; réessayez.'; }
+      status.textContent = data && data.data && data.data.message || (__('Could not save. Try again.', 'dendrila-accessibility-assistant'));
+    } catch (error) { status.textContent = (__('Connection interrupted; try again.', 'dendrila-accessibility-assistant')); }
     finally { button.disabled = false; }
   });
   function warnMissing() {
@@ -53,11 +54,11 @@
       let note=box.querySelector('.daa-image-warning');
       if(!note){note=document.createElement('p');note.className='daa-image-warning';note.setAttribute('role','status');box.prepend(note);}
       const alt=field.value.trim();
-      const message=role.value==='decorative'&&!alt?'Alternative vide volontairement : vérifiez que cette image est décorative dans la page.'
-        :role.value==='decorative'?'Une décoration pure doit avoir une alternative vide.'
-        :!alt?'À compléter : renseignez le texte alternatif ou choisissez explicitement le rôle décoratif.'
-        :role.value==='complex'?'Image complexe : ajoutez une description détaillée accessible dans la page.'
-        :!role.value?'Précisez le rôle de cette image.':'Vérifiez ce texte dans le contexte de la page.';
+      const message=role.value==='decorative'&&!alt?(__('Alternative deliberately empty: check that this image is decorative in the page.', 'dendrila-accessibility-assistant'))
+        :role.value==='decorative'?(__('A purely decorative image must have an empty alternative.', 'dendrila-accessibility-assistant'))
+        :!alt?(__('To complete: enter alternative text or explicitly choose the decorative purpose.', 'dendrila-accessibility-assistant'))
+        :role.value==='complex'?(__('Complex image: add an accessible detailed description to the page.', 'dendrila-accessibility-assistant'))
+        :!role.value?(__('Specify the purpose of this image.', 'dendrila-accessibility-assistant')):(__('Check this text in the page context.', 'dendrila-accessibility-assistant'));
       if(note.textContent!==message)note.textContent=message;
     });
   }

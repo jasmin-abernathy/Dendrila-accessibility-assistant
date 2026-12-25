@@ -1,0 +1,66 @@
+{
+  "translation-revision-date": "2026-12-25 00:00+0000",
+  "generator": "Dendrila Accessibility Assistant",
+  "source": "assets/builder-guide.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "fr_FR",
+        "plural-forms": "nplurals=2; plural=(n > 1);"
+      },
+      "A caption provides visible context or credit; it does not replace alternative text.": [
+        "La légende donne un contexte ou un crédit visible ; elle ne remplace pas le texte alternatif."
+      ],
+      "A description can provide detail; do not confuse it with alternative text.": [
+        "La description peut apporter des précisions ; ne la confondez pas avec le texte alternatif."
+      ],
+      "Alternative text: describe the useful information, for example “Two volunteers planting tomatoes”. A purely decorative image may have an empty alternative. For a chart, add a detailed description to the page.": [
+        "Texte alternatif : décrivez l’information utile, par exemple « Deux bénévoles plantent des tomates ». Une décoration pure peut rester vide. Pour un graphique, ajoutez une description détaillée dans la page."
+      ],
+      "Analysis unavailable. Check images manually.": [
+        "Analyse indisponible. Vérifiez les images manuellement."
+      ],
+      "Analyzing…": [
+        "Analyse…"
+      ],
+      "Before publishing, check alternatives for meaningful images, leave purely decorative images empty, and provide detailed descriptions for charts in the page. Publishing remains possible.": [
+        "Avant de publier, vérifiez les alternatives des images utiles, laissez les décorations pures vides et donnez une description détaillée des graphiques dans la page. La publication reste possible."
+      ],
+      "Button: descriptive text should indicate its action or destination. Also check focus and contrast.": [
+        "Bouton : un texte explicite doit indiquer son action ou sa destination. Vérifiez aussi le focus et le contraste."
+      ],
+      "Color: check actual contrast in the rendered page (4.5:1 for normal text, 3:1 for large text, subject to exceptions).": [
+        "Couleur : vérifiez le contraste réel dans le rendu (4,5:1 pour le texte courant, 3:1 pour le grand texte, hors exceptions)."
+      ],
+      "Dendrila · Images before publishing": [
+        "Dendrila · Images avant publication"
+      ],
+      "Edit media (new tab)": [
+        "Modifier le média (nouvel onglet)"
+      ],
+      "Form field: provide an understandable label; a placeholder alone is not enough.": [
+        "Champ de formulaire : fournissez une étiquette compréhensible ; un texte indicatif (placeholder) seul ne suffit pas."
+      ],
+      "Heading: give it an informative label, then choose a level that fits the page structure.": [
+        "Titre : donnez un intitulé informatif, puis choisissez un niveau cohérent avec la structure de la page."
+      ],
+      "Image: open the media settings and enter an alternative or confirm its decorative purpose. For a chart or map, also provide an accessible detailed description on the page.": [
+        "Image : ouvrez les réglages du média et renseignez son alternative ou confirmez son rôle décoratif. Pour un graphique ou une carte, prévoyez aussi une description détaillée accessible dans la page."
+      ],
+      "Needs review: empty alternative.": [
+        "À vérifier : alternative vide."
+      ],
+      "Partial analysis.": [
+        "Analyse partielle."
+      ],
+      "Review images in saved content": [
+        "Examiner les images du contenu enregistré"
+      ],
+      "finding(s) in the last saved version. Unsaved changes and rendering still need review.": [
+        "observation(s) dans la dernière version enregistrée. Les changements non enregistrés et le rendu restent à vérifier."
+      ]
+    }
+  }
+}

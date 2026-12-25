@@ -1,20 +1,26 @@
 <?php
 /**
  * Plugin Name: Dendrila Accessibility Assistant
- * Description: Diagnostics éditoriaux d'accessibilité dans WordPress, Elementor et Divi, avec corrections guidées et mode de lecture facultatif, sans réécriture des contenus.
- * Version: 0.2.2-alpha
+ * Description: Editorial accessibility diagnostics for WordPress, Elementor and Divi, with guided corrections and an optional reading mode, without rewriting content.
+ * Version: 0.2.3-alpha
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Author: Le Potager du Web
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
  * Text Domain: dendrila-accessibility-assistant
+ * Domain Path: /languages
  */
 defined('ABSPATH') || exit;
 
-define('DAA_VERSION', '0.2.2-alpha');
+define('DAA_VERSION', '0.2.3-alpha');
 define('DAA_FILE', __FILE__);
 define('DAA_DIR', plugin_dir_path(__FILE__));
+
+// Bundled fallback catalogs also support installations without WordPress.org language packs.
+add_action('init', static function (): void {
+    load_plugin_textdomain('dendrila-accessibility-assistant', false, dirname(plugin_basename(DAA_FILE)) . '/languages');
+});
 
 require_once DAA_DIR . 'includes/class-daa-rules.php';
 require_once DAA_DIR . 'includes/class-daa-analyzer.php';

@@ -3,7 +3,7 @@ Contributors: juliane16
 Tags: accessibility, alt text, elementor, divi, content
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 0.2.2-alpha
+Stable tag: 0.2.3-alpha
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
@@ -27,7 +27,7 @@ Dendrila Accessibility Assistant is an experimental, read-only editorial accessi
 * Save and confirm the image role and alternative together from a single action in the guided dashboard, with a native role selector and checked metadata. Existing alt attributes stored inside individual page layouts may need separate edits.
 * Export the browser report locally as JSON. No external service, telemetry, automatic transmission, remote audit server or automatic content changes are required.
 
-The interface is currently in French. This is an alpha intended for isolated test installations. Browser findings are heuristic and depend on the viewport, login state and visible page state. Complex backgrounds, iframes, shadow roots and interaction states require additional checks. No global compliance score is provided.
+The interface is available in English and French. The French translation is bundled and follows the WordPress locale, independently of WordPress.org translation pack approval. This is an alpha intended for isolated test installations. Browser findings are heuristic and depend on the viewport, login state and visible page state. Complex backgrounds, iframes, shadow roots and interaction states require additional checks. No global compliance score is provided.
 
 == Installation ==
 
@@ -48,6 +48,9 @@ No. Only explicit media review actions modify accessibility metadata; the assist
 No. Stored checks run locally on WordPress. Rendered checks and exports run in the current administrator's browser.
 
 == Changelog ==
+
+= 0.2.3-alpha =
+* Native English and French localization of administrative, editor and browser interfaces, including bundled translation catalogs.
 
 = 0.2.2-alpha =
 * Non-blocking Gutenberg image reminders and pre-publication checklist with direct block selection.

@@ -1,0 +1,222 @@
+{
+  "translation-revision-date": "2026-12-25 00:00+0000",
+  "generator": "Dendrila Accessibility Assistant",
+  "source": "assets/render-audit.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "fr_FR",
+        "plural-forms": "nplurals=2; plural=(n > 1);"
+      },
+      "(visually hidden)": [
+        "(visuellement masqué)"
+      ],
+      ". Confirm with the keyboard in this component state; aria-hidden does not remove focus.": [
+        ". Confirmer au clavier dans cet état du composant ; aria-hidden ne retire pas le focus."
+      ],
+      ": 1 (reference": [
+        ": 1 (repère"
+      ],
+      ": 1). Check exceptions and the actual background.": [
+        ": 1). Vérifier les exceptions et le fond réel."
+      ],
+      "Accessible name detected and possible graphic label; check that the icon and its state are understandable.": [
+        "Nom accessible repéré et étiquette graphique possible ; vérifier la compréhension du pictogramme et de son état."
+      ],
+      "Accessible name not detected.": [
+        "Nom accessible non repéré."
+      ],
+      "Alternative resembles a file name.": [
+        "Alternative ressemblant à un fichier."
+      ],
+      "Associate a label with the field via label and ID or an appropriate ARIA name.": [
+        "Associer une étiquette au champ, via label et id ou un nom ARIA pertinent."
+      ],
+      "Associate the label with an existing labelable field and use a unique ID.": [
+        "Associer le libellé à un champ étiquetable existant et utiliser un identifiant unique."
+      ],
+      "Avoid reordering focus with positive tabindex; check the logical order.": [
+        "Éviter de réordonner le focus avec tabindex positif ; vérifier l’ordre logique."
+      ],
+      "Check associated headers and the data table’s label.": [
+        "Vérifier les en-têtes associés et l’intitulé du tableau de données."
+      ],
+      "Check for a keyboard-accessible way to jump directly to the main content.": [
+        "Vérifier un moyen clavier de rejoindre directement le contenu principal."
+      ],
+      "Check for a target of at least 24 × 24 CSS pixels or sufficient spacing, subject to exceptions.": [
+        "Vérifier une cible d’au moins 24 × 24 pixels CSS ou un espacement suffisant, hors exceptions."
+      ],
+      "Check for a visible, unobscured focus indicator.": [
+        "Vérifier un indicateur de focus perceptible et non masqué."
+      ],
+      "Check for appropriate captions and other required alternatives.": [
+        "Vérifier la présence de sous-titres appropriés et les autres alternatives requises."
+      ],
+      "Check reflow at 320 CSS pixels without unnecessary horizontal scrolling.": [
+        "Vérifier la redistribution à 320 pixels CSS sans défilement horizontal injustifié."
+      ],
+      "Check that IDs referenced by labels and ARIA are unique.": [
+        "Vérifier que les identifiants référencés par les labels et ARIA sont uniques."
+      ],
+      "Check that the heading is informative and fits a logical hierarchy.": [
+        "Vérifier que le titre est informatif et s’insère dans une hiérarchie logique."
+      ],
+      "Check that the icon is understandable and the accessible name describes the control and its state.": [
+        "Vérifier que le pictogramme est compréhensible et que le nom accessible décrit le contrôle et son état."
+      ],
+      "Choice group needs review: group label not detected.": [
+        "Groupe de choix à vérifier : intitulé de groupe non repéré."
+      ],
+      "Contrast calculated on solid background:": [
+        "Contraste calculé sur fond uni :"
+      ],
+      "Contrast of this text area is unknown: complex or transparent background, or a state that cannot be calculated reliably.": [
+        "Contraste de cette zone de texte indéterminé : fond complexe, transparent ou état non calculable avec prudence."
+      ],
+      "Custom control outside tab order; check keyboard interaction, including composite groups.": [
+        "Contrôle personnalisé hors tabulation ; vérifier le clavier, y compris les groupes composites."
+      ],
+      "Declare the primary language on the html element.": [
+        "Déclarer la langue principale sur html."
+      ],
+      "Do not make an element hidden from assistive technology focusable.": [
+        "Ne pas rendre focalisable un élément masqué aux aides techniques."
+      ],
+      "Document unavailable.": [
+        "Document non disponible."
+      ],
+      "Empty page title.": [
+        "Titre de page vide."
+      ],
+      "Finding limit reached.": [
+        "Plafond des observations atteint."
+      ],
+      "Fix missing or ambiguous ARIA references; check names, descriptions and relationships.": [
+        "Corriger les références ARIA inexistantes ou ambiguës ; vérifier le nom, les descriptions et les relations."
+      ],
+      "Frame has no apparent title.": [
+        "Cadre sans intitulé apparent."
+      ],
+      "Give the button or link a descriptive name; check the announced name.": [
+        "Donner un nom explicite au bouton ou au lien ; vérifier le nom annoncé."
+      ],
+      "Group related choices in a fieldset with a legend or a named group.": [
+        "Regrouper les choix liés dans un fieldset avec legend ou un groupe nommé."
+      ],
+      "Heading level needs review in the structure.": [
+        "Niveau de titre à vérifier dans la structure."
+      ],
+      "Heading without a label detected.": [
+        "Titre sans intitulé détecté."
+      ],
+      "Horizontal scrolling detected at": [
+        "Défilement horizontal détecté à"
+      ],
+      "ID appears more than once.": [
+        "Identifiant présent plusieurs fois."
+      ],
+      "Identify the main content and navigation regions.": [
+        "Identifier le contenu principal et les zones de navigation."
+      ],
+      "Image without an explicit alternative detected.": [
+        "Image sans alternative explicite détectée."
+      ],
+      "Increase text contrast against the effective background; check other states.": [
+        "Augmenter le contraste du texte par rapport au fond effectif ; contrôler les autres états."
+      ],
+      "Internal frame content not inspected; open and check separately.": [
+        "Contenu interne des cadres non inspecté ; ouvrir et vérifier séparément."
+      ],
+      "Label association is missing, unlabelable or ambiguous; check the intended field.": [
+        "Association du libellé absente, non étiquetable ou ambiguë ; vérifier le champ visé."
+      ],
+      "Limit of": [
+        "Plafond de"
+      ],
+      "Main content scrolls horizontally in its container at": [
+        "Le contenu principal défile horizontalement dans son conteneur à"
+      ],
+      "Measure contrast manually on complex or uncertain backgrounds.": [
+        "Mesurer manuellement le contraste sur les fonds complexes ou non déterminés."
+      ],
+      "Name the frame and check its content separately.": [
+        "Nommer le cadre et vérifier son contenu séparément."
+      ],
+      "No accessible name detected by simple checks.": [
+        "Aucun nom accessible détecté par les contrôles simples."
+      ],
+      "No candidate skip link to the main region found before the content (other mechanisms may exist). Check with a keyboard.": [
+        "Lien d’évitement candidat vers la zone principale non repéré avant le contenu (d’autres mécanismes peuvent exister). Vérifier au clavier."
+      ],
+      "No caption track detected; check whether one is needed.": [
+        "Aucune piste de sous-titres détectée ; vérifier si nécessaire."
+      ],
+      "No visible textual or graphic label detected; check the presented label.": [
+        "Aucun libellé visuel textuel ou graphique repéré ; vérifier le libellé présenté."
+      ],
+      "Number of visible main regions detected:": [
+        "Nombre de zones principales visibles repérées :"
+      ],
+      "Page / theme": [
+        "Page / thème"
+      ],
+      "Positive tab order (": [
+        "Ordre de tabulation positif ("
+      ],
+      "Prefer a native element or provide the expected focus and keyboard interactions.": [
+        "Préférer un élément natif ou assurer le focus et les interactions clavier attendues."
+      ],
+      "Prefer a visible label and check that it matches the accessible name.": [
+        "Préférer un libellé visible et vérifier la concordance avec le nom accessible."
+      ],
+      "Primary language is missing.": [
+        "Langue principale absente."
+      ],
+      "Provide a descriptive page title.": [
+        "Renseigner un titre de page descriptif."
+      ],
+      "Provide an alternative appropriate to the image’s purpose, or an empty alt if decorative.": [
+        "Renseigner une alternative adaptée à l’usage, ou alt vide si décorative."
+      ],
+      "Reference": [
+        "Référence"
+      ],
+      "Reflow at 320 px was not tested at this width.": [
+        "Redistribution à 320 px non testée à cette largeur."
+      ],
+      "Replace the file name with useful information.": [
+        "Remplacer le nom de fichier par l’information utile."
+      ],
+      "Shadow DOM components: internal content not inspected.": [
+        "Composants Shadow DOM : contenu interne non inspecté."
+      ],
+      "Small target (": [
+        "Petite cible ("
+      ],
+      "Tab stop candidate in an aria-hidden region": [
+        "Candidat à la tabulation dans une zone aria-hidden"
+      ],
+      "Table has no detected header; check whether it contains data or is used for layout.": [
+        "Tableau sans en-tête repéré ; vérifier s’il s’agit de données ou de mise en page."
+      ],
+      "ambiguous: ID appears more than once.": [
+        "ambiguë : identifiant présent plusieurs fois."
+      ],
+      "elements reached.": [
+        "éléments atteint."
+      ],
+      "not resolved in this page state.": [
+        "non résolue dans cet état de la page."
+      ],
+      "px); check spacing and exceptions.": [
+        "px) ; vérifier espacement et exceptions."
+      ],
+      "px; check exceptions.": [
+        "px ; contrôler les exceptions."
+      ]
+    }
+  }
+}

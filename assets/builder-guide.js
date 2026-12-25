@@ -1,15 +1,16 @@
 /* Contextual helper for known builder controls, with no writes to the builder state. */
 (function(){
   'use strict';
+  const __ = globalThis.wp?.i18n?.__ || ((text) => text);
   const hints={
-    alt:'Texte alternatif : décrivez l’information utile, par exemple « Deux bénévoles plantent des tomates ». Une décoration pure peut rester vide. Pour un graphique, ajoutez une description détaillée dans la page.',
-    image:'Image : ouvrez les réglages du média et renseignez son alternative ou confirmez son rôle décoratif. Pour un graphique ou une carte, prévoyez aussi une description détaillée accessible dans la page.',
-    heading:'Titre : donnez un intitulé informatif, puis choisissez un niveau cohérent avec la structure de la page.',
-    button:'Bouton : un texte explicite doit indiquer son action ou sa destination. Vérifiez aussi le focus et le contraste.',
-    field:'Champ de formulaire : fournissez une étiquette compréhensible ; un texte indicatif (placeholder) seul ne suffit pas.',
-    caption:'La légende donne un contexte ou un crédit visible ; elle ne remplace pas le texte alternatif.',
-    description:'La description peut apporter des précisions ; ne la confondez pas avec le texte alternatif.',
-    color:'Couleur : vérifiez le contraste réel dans le rendu (4,5:1 pour le texte courant, 3:1 pour le grand texte, hors exceptions).'
+    alt:(__('Alternative text: describe the useful information, for example “Two volunteers planting tomatoes”. A purely decorative image may have an empty alternative. For a chart, add a detailed description to the page.', 'dendrila-accessibility-assistant')),
+    image:(__('Image: open the media settings and enter an alternative or confirm its decorative purpose. For a chart or map, also provide an accessible detailed description on the page.', 'dendrila-accessibility-assistant')),
+    heading:(__('Heading: give it an informative label, then choose a level that fits the page structure.', 'dendrila-accessibility-assistant')),
+    button:(__('Button: descriptive text should indicate its action or destination. Also check focus and contrast.', 'dendrila-accessibility-assistant')),
+    field:(__('Form field: provide an understandable label; a placeholder alone is not enough.', 'dendrila-accessibility-assistant')),
+    caption:(__('A caption provides visible context or credit; it does not replace alternative text.', 'dendrila-accessibility-assistant')),
+    description:(__('A description can provide detail; do not confuse it with alternative text.', 'dendrila-accessibility-assistant')),
+    color:(__('Color: check actual contrast in the rendered page (4.5:1 for normal text, 3:1 for large text, subject to exceptions).', 'dendrila-accessibility-assistant'))
   };
   const exact=[
     ['.elementor-control-image','image'],['.elementor-control-title','heading'],['.elementor-control-header_size','heading'],
@@ -33,7 +34,7 @@
     if(control.closest('.media-modal,.attachment-details'))return;
     const hint=document.createElement('p');hint.className='daa-builder-hint';hint.id='daa-builder-hint-'+(++serial);hint.dataset.kind=kind;
     hint.textContent=hints[kind];control.appendChild(hint);
-    if(kind==='alt'&&field){hint.classList.add('daa-live-alt');hint.dataset.kind='alt';if(!field.value.trim())hint.textContent='À vérifier : alternative vide. '+hints.alt;}
+    if(kind==='alt'&&field){hint.classList.add('daa-live-alt');hint.dataset.kind='alt';if(!field.value.trim())hint.textContent=(__('Needs review: empty alternative.', 'dendrila-accessibility-assistant')+' ')+hints.alt;}
     if(field&&field.matches('input,textarea,select')){
       const ids=(field.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean);
       if(!ids.includes(hint.id)){ids.push(hint.id);field.setAttribute('aria-describedby',ids.join(' '));}
@@ -42,25 +43,25 @@
   function recap(panel){
     if(panel.querySelector('.daa-builder-recap'))return;
     const details=document.createElement('details');details.className='daa-builder-recap';
-    const title=document.createElement('summary');title.textContent='Dendrila · Images avant publication';
-    const intro=document.createElement('p');intro.textContent='Avant de publier, vérifiez les alternatives des images utiles, laissez les décorations pures vides et donnez une description détaillée des graphiques dans la page. La publication reste possible.';
+    const title=document.createElement('summary');title.textContent=(__('Dendrila · Images before publishing', 'dendrila-accessibility-assistant'));
+    const intro=document.createElement('p');intro.textContent=(__('Before publishing, check alternatives for meaningful images, leave purely decorative images empty, and provide detailed descriptions for charts in the page. Publishing remains possible.', 'dendrila-accessibility-assistant'));
     details.append(title,intro);
     const config=window.DAAEditorImages;
     if(config){
-      const button=document.createElement('button');button.type='button';button.textContent='Examiner les images du contenu enregistré';
+      const button=document.createElement('button');button.type='button';button.textContent=(__('Review images in saved content', 'dendrila-accessibility-assistant'));
       const status=document.createElement('p');status.setAttribute('role','status');
       const list=document.createElement('ul');
       button.addEventListener('click',async()=>{
-        button.disabled=true;status.textContent='Analyse…';list.replaceChildren();
+        button.disabled=true;status.textContent=(__('Analyzing…', 'dendrila-accessibility-assistant'));list.replaceChildren();
         try{
           const body=new URLSearchParams({action:'daa_editor_images',nonce:config.nonce,id:String(config.id)});
           const res=await fetch(config.url,{method:'POST',credentials:'same-origin',body});
           const data=await res.json();if(!res.ok||!data.success)throw Error('audit');
-          status.textContent=data.data.count+' observation(s) dans la dernière version enregistrée. Les changements non enregistrés et le rendu restent à vérifier.'+(data.data.partial?' Analyse partielle.':'');
+          status.textContent=data.data.count+(' '+__('finding(s) in the last saved version. Unsaved changes and rendering still need review.', 'dendrila-accessibility-assistant'))+(data.data.partial?(' '+__('Partial analysis.', 'dendrila-accessibility-assistant')):'');
           for(const issue of data.data.issues){
-            const li=document.createElement('li');li.textContent=issue.source+' : '+issue.detail+' '+issue.help;if(issue.edit_url){const a=document.createElement('a');a.textContent=' Modifier le média (nouvel onglet)';a.href=issue.edit_url;a.target='_blank';a.rel='noopener';li.append(a);}list.append(li);
+            const li=document.createElement('li');li.textContent=issue.source+' : '+issue.detail+' '+issue.help;if(issue.edit_url){const a=document.createElement('a');a.textContent=(' '+__('Edit media (new tab)', 'dendrila-accessibility-assistant'));a.href=issue.edit_url;a.target='_blank';a.rel='noopener';li.append(a);}list.append(li);
           }
-        }catch(error){status.textContent='Analyse indisponible. Vérifiez les images manuellement.';}
+        }catch(error){status.textContent=(__('Analysis unavailable. Check images manually.', 'dendrila-accessibility-assistant'));}
         finally{button.disabled=false;}
       });
       details.append(button,status,list);
@@ -101,7 +102,7 @@
       if(!id.startsWith('daa-builder-hint-'))continue;
       const hint=document.getElementById(id);
       if(hint?.dataset.kind==='alt'){
-        const message=(f.value.trim()?'':'À vérifier : alternative vide. ')+hints.alt;
+        const message=(f.value.trim()?'':(__('Needs review: empty alternative.', 'dendrila-accessibility-assistant')+' '))+hints.alt;
         if(hint.textContent!==message)hint.textContent=message;
       }
     }

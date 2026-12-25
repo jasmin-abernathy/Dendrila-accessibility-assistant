@@ -1,0 +1,36 @@
+{
+  "translation-revision-date": "2026-12-25 00:00+0000",
+  "generator": "Dendrila Accessibility Assistant",
+  "source": "assets/scan.js",
+  "domain": "messages",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "messages",
+        "lang": "fr_FR",
+        "plural-forms": "nplurals=2; plural=(n > 1);"
+      },
+      "Connection interrupted. Resume the scan from the last saved batch.": [
+        "Connexion interrompue. Reprenez l’analyse depuis le dernier lot enregistré."
+      ],
+      "Pause after this batch": [
+        "Mettre en pause après ce lot"
+      ],
+      "Pause requested; the current batch is finishing.": [
+        "Pause demandée ; le lot actuel se termine."
+      ],
+      "Paused: previous results retained.": [
+        "Pause : les résultats précédents sont conservés."
+      ],
+      "Resume automatically": [
+        "Reprendre automatiquement"
+      ],
+      "Scan interrupted. Resume from the last saved batch.": [
+        "Analyse interrompue. Reprenez depuis le dernier lot enregistré."
+      ],
+      "Scan paused.": [
+        "Analyse en pause."
+      ]
+    }
+  }
+}
