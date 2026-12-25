@@ -43,5 +43,7 @@ Stable (et Development si nécessaire), puis faire approuver les chaînes par
 un éditeur de traduction français (PTE/GTE). Le paquet linguistique officiel
 requiert au moins 90 % de chaînes approuvées. Traduire également le projet
 Stable Readme à partir des chaînes exactes extraites du readme anglais.
+Une traduction de travail est fournie dans `docs/wordpress-org/readme-fr_FR.txt`
+et `readme-fr_FR-draft.po` ; vérifier les correspondances après l’import SVN.
 La présence du MO/JSON dans SVN ne suffit pas à modifier l'indicateur de langue
 du répertoire. Ne pas modifier un ancien tag SVN pour contourner ce processus.

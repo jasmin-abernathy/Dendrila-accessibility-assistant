@@ -40,7 +40,7 @@ final class DAA_Job
     private static function store(array $state): void
     {
         if (!update_option(self::STATE, $state, false) && self::state() !== $state) {
-            throw new RuntimeException((__('Progress state was not saved.', 'dendrila-accessibility-assistant')));
+            throw new RuntimeException((esc_html__('Progress state was not saved.', 'dendrila-accessibility-assistant')));
         }
     }
 
@@ -48,7 +48,7 @@ final class DAA_Job
     {
         $key = self::key($state, $kind, $page);
         if (!set_transient($key, $report, self::REPORT_TTL) && get_transient($key) !== $report) {
-            throw new RuntimeException((__('Batch result was not saved.', 'dendrila-accessibility-assistant')));
+            throw new RuntimeException((esc_html__('Batch result was not saved.', 'dendrila-accessibility-assistant')));
         }
     }
 
@@ -65,7 +65,7 @@ final class DAA_Job
             delete_option(self::LOCK);
             if (add_option(self::LOCK, $lease, '', false)) { return $token; }
         }
-        throw new RuntimeException((__('Another request is already scanning the site. Try again when it finishes.', 'dendrila-accessibility-assistant')));
+        throw new RuntimeException((esc_html__('Another request is already scanning the site. Try again when it finishes.', 'dendrila-accessibility-assistant')));
     }
 
     private static function owns(string $token): bool
@@ -81,7 +81,7 @@ final class DAA_Job
         try {
             $state = self::state();
             if ($expected_id !== '' && ($state['id'] ?? '') !== $expected_id) {
-                throw new RuntimeException((__('This scan has been replaced. Reload the page.', 'dendrila-accessibility-assistant')));
+                throw new RuntimeException((esc_html__('This scan has been replaced. Reload the page.', 'dendrila-accessibility-assistant')));
             }
             if (!$state || $state['phase'] === 'done') {
                 if (!$allow_start) { return self::summary($state); }
@@ -94,9 +94,9 @@ final class DAA_Job
             try {
                 if ($state['phase'] === 'posts') {
                     $report = DAA_Scanner::batch((int) $state['post_cursor'], self::POST_LOT);
-                    if (!empty($report['scan_error'])) { throw new RuntimeException((__('Content inventory unavailable.', 'dendrila-accessibility-assistant'))); }
+                    if (!empty($report['scan_error'])) { throw new RuntimeException((esc_html__('Content inventory unavailable.', 'dendrila-accessibility-assistant'))); }
                     if (!empty($report['partial']) && (int) ($report['next_cursor'] ?? 0) <= 0) {
-                        throw new RuntimeException((__('Invalid content cursor.', 'dendrila-accessibility-assistant')));
+                        throw new RuntimeException((esc_html__('Invalid content cursor.', 'dendrila-accessibility-assistant')));
                     }
                     if (!empty($report['posts'])) {
                         ++$next['post_pages'];
@@ -114,7 +114,7 @@ final class DAA_Job
                 } elseif ($state['phase'] === 'media') {
                     $report = DAA_Media::library((int) $state['media_cursor'], self::MEDIA_LOT);
                     if (!empty($report['scan_error']) || (!empty($report['partial']) && (int) ($report['next_cursor'] ?? 0) <= 0)) {
-                        throw new RuntimeException((__('Media inventory unavailable.', 'dendrila-accessibility-assistant')));
+                        throw new RuntimeException((esc_html__('Media inventory unavailable.', 'dendrila-accessibility-assistant')));
                     }
                     if (!empty($report['items'])) {
                         ++$next['media_pages'];
@@ -126,10 +126,10 @@ final class DAA_Job
                     if (empty($report['partial'])) { $next['phase'] = 'done'; }
                 }
                 $next['updated_at'] = gmdate('c');
-                if (!self::owns($token)) { throw new RuntimeException((__('Lock lost.', 'dendrila-accessibility-assistant'))); }
+                if (!self::owns($token)) { throw new RuntimeException((esc_html__('Lock lost.', 'dendrila-accessibility-assistant'))); }
                 self::store($next);
             } catch (Throwable $error) {
-                if (!self::owns($token)) { throw new RuntimeException((__('Scan interrupted; reload the page.', 'dendrila-accessibility-assistant'))); }
+                if (!self::owns($token)) { throw new RuntimeException((esc_html__('Scan interrupted; reload the page.', 'dendrila-accessibility-assistant'))); }
                 $state['error'] = (__('The last batch could not finish. Previous results were retained; resume the scan.', 'dendrila-accessibility-assistant'));
                 $state['updated_at'] = gmdate('c');
                 self::store($state);

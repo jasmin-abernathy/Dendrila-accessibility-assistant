@@ -20,9 +20,9 @@ final class DAA_Admin
             wp_enqueue_style('daa-admin', plugins_url('assets/admin.css', DAA_FILE), array(), DAA_VERSION . '-render2');
             if ($hook === 'toplevel_page_dendrila-accessibility-assistant') {
                 wp_enqueue_script('daa-scan', plugins_url('assets/scan.js', DAA_FILE), array(), DAA_VERSION . '-scan1', true);
-        wp_set_script_translations('daa-scan', 'dendrila-accessibility-assistant', DAA_DIR . 'languages');
+                wp_set_script_translations('daa-scan', 'dendrila-accessibility-assistant', DAA_DIR . 'languages');
                 wp_enqueue_script('daa-media-role', plugins_url('assets/media-role.js', DAA_FILE), array(), DAA_VERSION . '-media3', true);
-        wp_set_script_translations('daa-media-role', 'dendrila-accessibility-assistant', DAA_DIR . 'languages');
+                wp_set_script_translations('daa-media-role', 'dendrila-accessibility-assistant', DAA_DIR . 'languages');
             }
         }
     }
@@ -30,7 +30,7 @@ final class DAA_Admin
     public static function scan(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die((__('Administration only.', 'dendrila-accessibility-assistant')), (__('Access denied', 'dendrila-accessibility-assistant')), array('response' => 403));
+            wp_die((esc_html__('Administration only.', 'dendrila-accessibility-assistant')), (esc_html__('Access denied', 'dendrila-accessibility-assistant')), array('response' => 403));
         }
         check_admin_referer('daa_scan');
         try {
@@ -229,7 +229,7 @@ final class DAA_Admin
                 </form>
             </section>
             <?php if (!empty($last['scanned_at'])) : ?>
-                <section class="daa-panel" aria-label="<?php echo esc_htmlesc_html__('Scan progress', 'dendrila-accessibility-assistant'); ?>">
+                <section class="daa-panel" aria-label="<?php echo esc_attr__('Scan progress', 'dendrila-accessibility-assistant'); ?>">
                     <h2><?php echo $job && !$summary['done'] ? (esc_html__('Scan progress', 'dendrila-accessibility-assistant')) : (esc_html__('Scan complete: 100%', 'dendrila-accessibility-assistant')); ?></h2>
                     <?php if ($job) : ?>
                         <div id="daa-scan-state" data-run="<?php echo esc_attr($job['id']); ?>"
@@ -349,7 +349,7 @@ final class DAA_Admin
                 <?php endif; ?>
                 <p><?php echo esc_html__('New images are marked “to complete” after import. To finish, specify whether the image conveys information, is purely decorative or needs a detailed description. Older images still work, even without alternative text.', 'dendrila-accessibility-assistant'); ?></p>
                 <?php if (!empty($media['scanned_at'])) : ?>
-                    <p><strong><?php echo $job && !$summary['done'] ? (__('Image inventory in progress', 'dendrila-accessibility-assistant')) : (__('Image inventory complete', 'dendrila-accessibility-assistant')); ?></strong> — <?php echo esc_html((string) ($job ? $job['images'] : ($media['scanned'] ?? 0))); ?> <?php echo esc_html__('images examined,', 'dendrila-accessibility-assistant'); ?>
+                    <p><strong><?php echo $job && !$summary['done'] ? (esc_html__('Image inventory in progress', 'dendrila-accessibility-assistant')) : (esc_html__('Image inventory complete', 'dendrila-accessibility-assistant')); ?></strong> — <?php echo esc_html((string) ($job ? $job['images'] : ($media['scanned'] ?? 0))); ?> <?php echo esc_html__('images examined,', 'dendrila-accessibility-assistant'); ?>
                         <?php echo esc_html((string) count($mediaToReview)); ?> <?php echo esc_html__('to review in this batch.', 'dendrila-accessibility-assistant'); ?>
                         <?php if (!$job && !empty($media['partial'])) : ?><?php echo esc_html__('The previous report was limited to the 100 most recent images.', 'dendrila-accessibility-assistant'); ?><?php endif; ?>
                         <?php if ($job && !empty($job['media_errors'])) : ?><?php echo esc_html((string) $job['media_errors']); ?> <?php echo esc_html__('unreadable image(s).', 'dendrila-accessibility-assistant'); ?><?php endif; ?>
@@ -367,8 +367,8 @@ final class DAA_Admin
                             <div class="daa-media-item">
                                 <div><strong><?php echo esc_html($item['title'] ?: (__('Untitled image', 'dendrila-accessibility-assistant'))); ?></strong>
                                     <p class="daa-meta"><?php echo $item['status'] === 'legacy_missing'
-                                        ? (__('Older image: purpose needs review', 'dendrila-accessibility-assistant'))
-                                        : ($item['status'] === 'pending' ? (__('New image: description needs completion', 'dendrila-accessibility-assistant')) : (__('Information needs review', 'dendrila-accessibility-assistant'))); ?></p></div>
+                                        ? (esc_html__('Older image: purpose needs review', 'dendrila-accessibility-assistant'))
+                                        : ($item['status'] === 'pending' ? (esc_html__('New image: description needs completion', 'dendrila-accessibility-assistant')) : (esc_html__('Information needs review', 'dendrila-accessibility-assistant'))); ?></p></div>
                                 <?php if (current_user_can('edit_post', (int) $item['id'])) : ?>
                                 <a class="button" href="<?php echo esc_url(add_query_arg(array(
                                     'page' => 'dendrila-accessibility-assistant',

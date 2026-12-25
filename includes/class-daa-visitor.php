@@ -118,13 +118,13 @@ final class DAA_Visitor
     public static function save(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die((__('Administration only.', 'dendrila-accessibility-assistant')), (__('Access denied', 'dendrila-accessibility-assistant')), array('response' => 403));
+            wp_die((esc_html__('Administration only.', 'dendrila-accessibility-assistant')), (esc_html__('Access denied', 'dendrila-accessibility-assistant')), array('response' => 403));
         }
         check_admin_referer('daa_visitor_settings');
         $position = isset($_POST['daa_visitor_position']) && is_string($_POST['daa_visitor_position'])
             ? sanitize_key(wp_unslash($_POST['daa_visitor_position'])) : '';
         if (!in_array($position, array('off', 'left', 'right'), true)) {
-            wp_die((__('Invalid setting.', 'dendrila-accessibility-assistant')), (__('Invalid setting', 'dendrila-accessibility-assistant')), array('response' => 400));
+            wp_die((esc_html__('Invalid setting.', 'dendrila-accessibility-assistant')), (esc_html__('Invalid setting', 'dendrila-accessibility-assistant')), array('response' => 400));
         }
         update_option(self::OPTION, $position, false);
         wp_safe_redirect(add_query_arg(array('page' => 'dendrila-accessibility-assistant', 'daa_notice' => 'visitor_saved'), admin_url('admin.php')));

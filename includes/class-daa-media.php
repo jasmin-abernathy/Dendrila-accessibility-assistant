@@ -131,7 +131,7 @@ final class DAA_Media
                 plugins_url('assets/media-help.js', DAA_FILE),
                 array(), DAA_VERSION . '-native4', true
             );
-        wp_set_script_translations('daa-media-help', 'dendrila-accessibility-assistant', DAA_DIR . 'languages');
+            wp_set_script_translations('daa-media-help', 'dendrila-accessibility-assistant', DAA_DIR . 'languages');
         }
     }
 
@@ -183,7 +183,7 @@ final class DAA_Media
     {
         $id = isset($_POST['daa_id']) ? absint($_POST['daa_id']) : 0;
         if (!$id || !self::is_image($id) || !current_user_can('edit_post', $id)) {
-            wp_die((__('You cannot edit this image.', 'dendrila-accessibility-assistant')), (__('Access denied', 'dendrila-accessibility-assistant')), array('response' => 403));
+            wp_die((esc_html__('You cannot edit this image.', 'dendrila-accessibility-assistant')), (esc_html__('Access denied', 'dendrila-accessibility-assistant')), array('response' => 403));
         }
         check_admin_referer('daa_media_review_' . $id);
         $mediaPage = isset($_POST['daa_media_page']) && is_scalar($_POST['daa_media_page']) ? max(1, absint($_POST['daa_media_page'])) : 1;
@@ -203,13 +203,13 @@ final class DAA_Media
         // Media itself is never deleted, replaced, or modified beyond its
         // explicitly requested accessibility metadata.
         if (!self::persist_alt($id, $alt)) {
-            wp_die((__('Alternative text was not saved. Return to the form and try again.', 'dendrila-accessibility-assistant')), (__('Could not save', 'dendrila-accessibility-assistant')), array('response' => 409, 'back_link' => true));
+            wp_die((esc_html__('Alternative text was not saved. Return to the form and try again.', 'dendrila-accessibility-assistant')), (esc_html__('Could not save', 'dendrila-accessibility-assistant')), array('response' => 409, 'back_link' => true));
         }
         $invalidRole = !self::reviewed($purpose, $alt);
         if (!$invalidRole) {
             update_post_meta($id, self::META, $purpose);
             if (self::status($id) !== $purpose) {
-                wp_die((__('The text was saved, but the purpose was not confirmed. Try again.', 'dendrila-accessibility-assistant')), (__('Confirmation failed', 'dendrila-accessibility-assistant')), array('response' => 409, 'back_link' => true));
+                wp_die((esc_html__('The text was saved, but the purpose was not confirmed. Try again.', 'dendrila-accessibility-assistant')), (esc_html__('Confirmation failed', 'dendrila-accessibility-assistant')), array('response' => 409, 'back_link' => true));
             }
         }
         // Keep the latest inventory consistent with the explicit review.

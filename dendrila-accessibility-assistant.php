@@ -19,6 +19,7 @@ define('DAA_DIR', plugin_dir_path(__FILE__));
 
 // Bundled fallback catalogs also support installations without WordPress.org language packs.
 add_action('init', static function (): void {
+    // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Explicit bundled fallback for offline and pre-directory installations.
     load_plugin_textdomain('dendrila-accessibility-assistant', false, dirname(plugin_basename(DAA_FILE)) . '/languages');
 });
 

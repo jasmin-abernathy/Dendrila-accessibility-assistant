@@ -51,12 +51,12 @@ final class DAA_Inventory
         } finally {
             if ($before > 0) { remove_filter('posts_where', $where, 10); }
         }
-        if (!is_array($raw)) { throw new RuntimeException((__('Inventory unavailable.', 'dendrila-accessibility-assistant'))); }
+        if (!is_array($raw)) { throw new RuntimeException((esc_html__('Inventory unavailable.', 'dendrila-accessibility-assistant'))); }
         $ids = array();
         foreach ($raw as $value) {
             $id = filter_var($value, FILTER_VALIDATE_INT);
             if (!$id || $id < 1 || ($before > 0 && $id >= $before) || isset($ids[$id])) {
-                throw new RuntimeException((__('Inconsistent inventory; a new request is needed to resume.', 'dendrila-accessibility-assistant')));
+                throw new RuntimeException((esc_html__('Inconsistent inventory; a new request is needed to resume.', 'dendrila-accessibility-assistant')));
             }
             $ids[$id] = $id;
         }
