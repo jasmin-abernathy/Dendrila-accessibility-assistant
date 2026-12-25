@@ -366,9 +366,9 @@ final class DAA_Admin
                         <?php foreach ($mediaToReview as $item) : ?>
                             <div class="daa-media-item">
                                 <div><strong><?php echo esc_html($item['title'] ?: (__('Untitled image', 'dendrila-accessibility-assistant'))); ?></strong>
-                                    <p class="daa-meta"><?php echo $item['status'] === 'legacy_missing'
-                                        ? (esc_html__('Older image: purpose needs review', 'dendrila-accessibility-assistant'))
-                                        : ($item['status'] === 'pending' ? (esc_html__('New image: description needs completion', 'dendrila-accessibility-assistant')) : (esc_html__('Information needs review', 'dendrila-accessibility-assistant'))); ?></p></div>
+                                    <p class="daa-meta"><?php echo esc_html($item['status'] === 'legacy_missing'
+                                        ? __('Older image: purpose needs review', 'dendrila-accessibility-assistant')
+                                        : ($item['status'] === 'pending' ? __('New image: description needs completion', 'dendrila-accessibility-assistant') : __('Information needs review', 'dendrila-accessibility-assistant'))); ?></p></div>
                                 <?php if (current_user_can('edit_post', (int) $item['id'])) : ?>
                                 <a class="button" href="<?php echo esc_url(add_query_arg(array(
                                     'page' => 'dendrila-accessibility-assistant',
