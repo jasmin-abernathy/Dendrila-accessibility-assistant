@@ -28,3 +28,22 @@ Le mode visiteur est facultatif, désactivé par défaut, sans collecte ni servi
 ## Pilote local et confidentialité
 
 Le navigateur est lancé sur une page explicitement autorisée par une capacité administrateur et un nonce. Aucun envoi de rapport, collecte de saisie, service externe, serveur d'audit ou hébergement HDS n'est nécessaire. L'export est local. Le workflow de pilote doit utiliser une instance WordPress éphémère, des comptes et contenus entièrement fictifs, et produire le ZIP après tests. La fiche anglaise indique Tested up to: 7.2 sur la base du pilote WordPress 7.2 (run 51402677242, 23 décembre 2026) et Stable tag: 0.2.1-alpha correspondant au paquet ; l'alpha n'est pas déclarée stable pour la production. L'en-tête Update URI a été retiré pour la préparation aux règles du répertoire ; aucune publication ni système de mise à jour personnalisé n'est configuré. Les tests de licences Elementor Pro et Divi restent distincts.
+
+## Traductions WordPress.org
+
+La version 0.2.3-alpha utilise l'anglais comme langue source. Les fichiers
+`languages/dendrila-accessibility-assistant-fr_FR.po`, `.mo` et les sept
+catalogues JSON fournissent le français dans le ZIP, même sans paquet distant.
+Les valeurs techniques (rôles, règles, actions, identifiants) ne sont pas traduites.
+Le test `python3 tests/i18n.py` vérifie la correspondance des catalogues et du code.
+
+Après acceptation de l'extension par WordPress.org et import du premier tag SVN,
+ouvrir le projet sur translate.wordpress.org. Importer le PO dans le projet
+Stable (et Development si nécessaire), puis faire approuver les chaînes par
+un éditeur de traduction français (PTE/GTE). Le paquet linguistique officiel
+requiert au moins 90 % de chaînes approuvées. Traduire également le projet
+Stable Readme à partir des chaînes exactes extraites du readme anglais.
+Une traduction de travail est fournie dans `docs/wordpress-org/readme-fr_FR.txt`
+et `readme-fr_FR-draft.po` ; vérifier les correspondances après l’import SVN.
+La présence du MO/JSON dans SVN ne suffit pas à modifier l'indicateur de langue
+du répertoire. Ne pas modifier un ancien tag SVN pour contourner ce processus.

@@ -1,33 +1,34 @@
 /* Local, read-only browser checks. No request, storage, form values or page text exported. */
 (function (global) {
   'use strict';
+  const __ = globalThis.wp?.i18n?.__ || ((text) => text);
   const RULES = {
-    image_alt: ['1.1.1','1.1','Renseigner une alternative adaptée à l’usage, ou alt vide si décorative.'],
-    image_filename: ['1.1.1','1.3','Remplacer le nom de fichier par l’information utile.'],
-    control_name: ['4.1.2 / 2.4.4','6.1 / 7.1','Donner un nom explicite au bouton ou au lien ; vérifier le nom annoncé.'],
-    field_label: ['3.3.2 / 4.1.2','11.1','Associer une étiquette au champ, via label et id ou un nom ARIA pertinent.'],
-    field_visible_label: ['3.3.2','11.2','Préférer un libellé visible et vérifier la concordance avec le nom accessible.'],
-    icon_control_label: ['3.3.2 / 4.1.2','11.2 / 11.1','Vérifier que le pictogramme est compréhensible et que le nom accessible décrit le contrôle et son état.'],
-    group_label: ['1.3.1 / 3.3.2','11.5 / 11.6','Regrouper les choix liés dans un fieldset avec legend ou un groupe nommé.'],
-    aria_ref: ['4.1.2','7.1','Corriger les références ARIA inexistantes ou ambiguës ; vérifier le nom, les descriptions et les relations.'],
-    label_ref: ['1.3.1 / 3.3.2','11.1','Associer le libellé à un champ étiquetable existant et utiliser un identifiant unique.'],
-    duplicate_id: ['4.1.2','8.2','Vérifier que les identifiants référencés par les labels et ARIA sont uniques.'],
-    heading: ['1.3.1 / 2.4.6','9.1','Vérifier que le titre est informatif et s’insère dans une hiérarchie logique.'],
-    landmark: ['1.3.1 / 2.4.1','9.2 / 12.6','Identifier le contenu principal et les zones de navigation.'],
-    skip: ['2.4.1','12.7','Vérifier un moyen clavier de rejoindre directement le contenu principal.'],
-    lang: ['3.1.1','8.3','Déclarer la langue principale sur html.'],
-    title: ['2.4.2','8.5 / 8.6','Renseigner un titre de page descriptif.'],
-    frame: ['4.1.2','2.1 / 2.2','Nommer le cadre et vérifier son contenu séparément.'],
-    table: ['1.3.1','5.4 / 5.6 / 5.7','Vérifier les en-têtes associés et l’intitulé du tableau de données.'],
-    media: ['1.2.2','4.3','Vérifier la présence de sous-titres appropriés et les autres alternatives requises.'],
-    contrast: ['1.4.3','3.2','Augmenter le contraste du texte par rapport au fond effectif ; contrôler les autres états.'],
-    contrast_unknown: ['1.4.3','3.2','Mesurer manuellement le contraste sur les fonds complexes ou non déterminés.'],
-    tabindex: ['2.4.3','12.8','Éviter de réordonner le focus avec tabindex positif ; vérifier l’ordre logique.'],
-    hidden_focus: ['2.1.1 / 4.1.2','7.1 / 12.8','Ne pas rendre focalisable un élément masqué aux aides techniques.'],
-    keyboard_role: ['2.1.1 / 4.1.2','7.1 / 7.3','Préférer un élément natif ou assurer le focus et les interactions clavier attendues.'],
-    focus: ['2.4.7 / 2.4.11','10.7','Vérifier un indicateur de focus perceptible et non masqué.'],
-    reflow: ['1.4.10','10.11','Vérifier la redistribution à 320 pixels CSS sans défilement horizontal injustifié.'],
-    target: ['2.5.8','','Vérifier une cible d’au moins 24 × 24 pixels CSS ou un espacement suffisant, hors exceptions.']
+    image_alt: ['1.1.1','1.1',(__('Provide an alternative appropriate to the image’s purpose, or an empty alt if decorative.', 'dendrila-accessibility-assistant'))],
+    image_filename: ['1.1.1','1.3',(__('Replace the file name with useful information.', 'dendrila-accessibility-assistant'))],
+    control_name: ['4.1.2 / 2.4.4','6.1 / 7.1',(__('Give the button or link a descriptive name; check the announced name.', 'dendrila-accessibility-assistant'))],
+    field_label: ['3.3.2 / 4.1.2','11.1',(__('Associate a label with the field via label and ID or an appropriate ARIA name.', 'dendrila-accessibility-assistant'))],
+    field_visible_label: ['3.3.2','11.2',(__('Prefer a visible label and check that it matches the accessible name.', 'dendrila-accessibility-assistant'))],
+    icon_control_label: ['3.3.2 / 4.1.2','11.2 / 11.1',(__('Check that the icon is understandable and the accessible name describes the control and its state.', 'dendrila-accessibility-assistant'))],
+    group_label: ['1.3.1 / 3.3.2','11.5 / 11.6',(__('Group related choices in a fieldset with a legend or a named group.', 'dendrila-accessibility-assistant'))],
+    aria_ref: ['4.1.2','7.1',(__('Fix missing or ambiguous ARIA references; check names, descriptions and relationships.', 'dendrila-accessibility-assistant'))],
+    label_ref: ['1.3.1 / 3.3.2','11.1',(__('Associate the label with an existing labelable field and use a unique ID.', 'dendrila-accessibility-assistant'))],
+    duplicate_id: ['4.1.2','8.2',(__('Check that IDs referenced by labels and ARIA are unique.', 'dendrila-accessibility-assistant'))],
+    heading: ['1.3.1 / 2.4.6','9.1',(__('Check that the heading is informative and fits a logical hierarchy.', 'dendrila-accessibility-assistant'))],
+    landmark: ['1.3.1 / 2.4.1','9.2 / 12.6',(__('Identify the main content and navigation regions.', 'dendrila-accessibility-assistant'))],
+    skip: ['2.4.1','12.7',(__('Check for a keyboard-accessible way to jump directly to the main content.', 'dendrila-accessibility-assistant'))],
+    lang: ['3.1.1','8.3',(__('Declare the primary language on the html element.', 'dendrila-accessibility-assistant'))],
+    title: ['2.4.2','8.5 / 8.6',(__('Provide a descriptive page title.', 'dendrila-accessibility-assistant'))],
+    frame: ['4.1.2','2.1 / 2.2',(__('Name the frame and check its content separately.', 'dendrila-accessibility-assistant'))],
+    table: ['1.3.1','5.4 / 5.6 / 5.7',(__('Check associated headers and the data table’s label.', 'dendrila-accessibility-assistant'))],
+    media: ['1.2.2','4.3',(__('Check for appropriate captions and other required alternatives.', 'dendrila-accessibility-assistant'))],
+    contrast: ['1.4.3','3.2',(__('Increase text contrast against the effective background; check other states.', 'dendrila-accessibility-assistant'))],
+    contrast_unknown: ['1.4.3','3.2',(__('Measure contrast manually on complex or uncertain backgrounds.', 'dendrila-accessibility-assistant'))],
+    tabindex: ['2.4.3','12.8',(__('Avoid reordering focus with positive tabindex; check the logical order.', 'dendrila-accessibility-assistant'))],
+    hidden_focus: ['2.1.1 / 4.1.2','7.1 / 12.8',(__('Do not make an element hidden from assistive technology focusable.', 'dendrila-accessibility-assistant'))],
+    keyboard_role: ['2.1.1 / 4.1.2','7.1 / 7.3',(__('Prefer a native element or provide the expected focus and keyboard interactions.', 'dendrila-accessibility-assistant'))],
+    focus: ['2.4.7 / 2.4.11','10.7',(__('Check for a visible, unobscured focus indicator.', 'dendrila-accessibility-assistant'))],
+    reflow: ['1.4.10','10.11',(__('Check reflow at 320 CSS pixels without unnecessary horizontal scrolling.', 'dendrila-accessibility-assistant'))],
+    target: ['2.5.8','',(__('Check for a target of at least 24 × 24 CSS pixels or sufficient spacing, subject to exceptions.', 'dendrila-accessibility-assistant'))]
   };
   const clean = value => String(value || '').replace(/\s+/g,' ').trim();
   const bounded = (value, n=100) => clean(value).slice(0,n);
@@ -61,7 +62,7 @@
     if (divi) return 'Divi · ' + bounded(Array.from(divi.classList).filter(x=>/^et_pb_[a-z0-9_]+$/.test(x)).slice(0,3).join(' '),100);
     const block=el && el.closest && el.closest('[data-block], [class*="wp-block-"]');
     if (block) return 'WordPress · ' + bounded(Array.from(block.classList).find(x=>x.startsWith('wp-block-')) || block.localName);
-    return 'Page / thème';
+    return (__('Page / theme', 'dendrila-accessibility-assistant'));
   }
   function issue(rule, severity, el, detail) {
     const r=RULES[rule];
@@ -168,7 +169,7 @@
     const ariaHidden=el=>!!el.closest('[aria-hidden="true"]');
     const add=(rule,severity,el,detail)=>{
       if(findings.length<maxIssues)findings.push(issue(rule,severity,el,detail));
-      else if(!partial.includes('Plafond des observations atteint.'))partial.push('Plafond des observations atteint.');
+      else if(!partial.includes((__('Finding limit reached.', 'dendrila-accessibility-assistant'))))partial.push((__('Finding limit reached.', 'dendrila-accessibility-assistant')));
     };
     // Conservative name heuristic, not the browser accessibility tree algorithm.
     function hiddenNameNode(el) {
@@ -211,10 +212,10 @@
       if(clean(el.getAttribute('title')))return 'title';
       return '';
     }
-    if(!clean(doc.documentElement.lang))add('lang','problem',doc.documentElement,'Langue principale absente.');
-    if(!clean(doc.title))add('title','problem',doc.documentElement,'Titre de page vide.');
+    if(!clean(doc.documentElement.lang))add('lang','problem',doc.documentElement,(__('Primary language is missing.', 'dendrila-accessibility-assistant')));
+    if(!clean(doc.title))add('title','problem',doc.documentElement,(__('Empty page title.', 'dendrila-accessibility-assistant')));
     const body=doc.body;
-    if(!body)return {findings,counts,partial:['Document non disponible.'],viewport:{width:win.innerWidth,height:win.innerHeight}};
+    if(!body)return {findings,counts,partial:[(__('Document unavailable.', 'dendrila-accessibility-assistant'))],viewport:{width:win.innerWidth,height:win.innerHeight}};
     let lastHeading=0,mainCount=0,skipFound=false;
     const relationChecks=[];
     const width=doc.documentElement.clientWidth;
@@ -223,16 +224,16 @@
     let el;
     while((el=walker.nextNode())){
       if(ignored(el))continue;
-      if(++counts.nodes>maxNodes){partial.push('Plafond de '+maxNodes+' éléments atteint.');break;}
+      if(++counts.nodes>maxNodes){partial.push((__('Limit of', 'dendrila-accessibility-assistant')+' ')+maxNodes+(' '+__('elements reached.', 'dendrila-accessibility-assistant')));break;}
       if(el.shadowRoot){counts.shadowRoots++;} // Shadow-root internals need a distinct pass.
       if(el.id){
-        if(ids.has(el.id)){duplicateIds.add(el.id);add('duplicate_id','review',el,'Identifiant présent plusieurs fois.');}
+        if(ids.has(el.id)){duplicateIds.add(el.id);add('duplicate_id','review',el,(__('ID appears more than once.', 'dendrila-accessibility-assistant')));}
         else ids.set(el.id,el);
       }
       const hidden=ariaHidden(el),nativeDisabled=el.matches(':disabled');
       // ARIA-disabled does not automatically remove an element from the tab order.
       if(hidden&&!nativeDisabled&&el.tabIndex>=0&&rendered(el)){
-        add('hidden_focus','review',el,'Candidat à la tabulation dans une zone aria-hidden'+(visuallyPresent(el)?'':' (visuellement masqué)')+'. Confirmer au clavier dans cet état du composant ; aria-hidden ne retire pas le focus.');
+        add('hidden_focus','review',el,(__('Tab stop candidate in an aria-hidden region', 'dendrila-accessibility-assistant'))+(visuallyPresent(el)?'':(' '+__('(visually hidden)', 'dendrila-accessibility-assistant')))+(__('. Confirm with the keyboard in this component state; aria-hidden does not remove focus.', 'dendrila-accessibility-assistant')));
       }
       if(!visuallyPresent(el))continue;
       const tag=el.localName,role=clean(el.getAttribute('role')).split(' ')[0];
@@ -241,18 +242,18 @@
       const disabled=el.matches(':disabled,[aria-disabled="true"]');
       if(!hidden){
         if(tag==='img'&&!['none','presentation'].includes(role)){
-          if(!el.hasAttribute('alt')&&!clean(el.getAttribute('aria-label'))&&!clean(el.getAttribute('aria-labelledby')))add('image_alt','review',el,'Image sans alternative explicite détectée.');
-          else if(/\.(jpe?g|png|gif|webp|svg|avif)$/i.test(clean(el.getAttribute('alt'))))add('image_filename','review',el,'Alternative ressemblant à un fichier.');
+          if(!el.hasAttribute('alt')&&!clean(el.getAttribute('aria-label'))&&!clean(el.getAttribute('aria-labelledby')))add('image_alt','review',el,(__('Image without an explicit alternative detected.', 'dendrila-accessibility-assistant')));
+          else if(/\.(jpe?g|png|gif|webp|svg|avif)$/i.test(clean(el.getAttribute('alt'))))add('image_filename','review',el,(__('Alternative resembles a file name.', 'dendrila-accessibility-assistant')));
         }
         if(isField&&!disabled){
-          if(!name(el,true))add('field_label','review',el,'Aucun nom accessible détecté par les contrôles simples.');
+          if(!name(el,true))add('field_label','review',el,(__('No accessible name detected by simple checks.', 'dendrila-accessibility-assistant')));
           else {
             const kind=labelKind(el);
-            if(kind==='icon')add('icon_control_label','review',el,'Nom accessible repéré et étiquette graphique possible ; vérifier la compréhension du pictogramme et de son état.');
-            else if(kind==='unknown')add('field_visible_label','review',el,'Aucun libellé visuel textuel ou graphique repéré ; vérifier le libellé présenté.');
+            if(kind==='icon')add('icon_control_label','review',el,(__('Accessible name detected and possible graphic label; check that the icon and its state are understandable.', 'dendrila-accessibility-assistant')));
+            else if(kind==='unknown')add('field_visible_label','review',el,(__('No visible textual or graphic label detected; check the presented label.', 'dendrila-accessibility-assistant')));
           }
         }
-        if(control&&!disabled&&!name(el,false))add('control_name','review',el,'Nom accessible non repéré.');
+        if(control&&!disabled&&!name(el,false))add('control_name','review',el,(__('Accessible name not detected.', 'dendrila-accessibility-assistant')));
         if(el.matches('input[type="radio"],input[type="checkbox"]')&&el.name){
           const group=el.closest('fieldset,[role="group"],[role="radiogroup"]');
           const parent=group||el.form||body;
@@ -261,8 +262,8 @@
         }
         if(/^h[1-6]$/.test(tag)||role==='heading'){
           const level=role==='heading'?Number(el.getAttribute('aria-level')):Number(tag.slice(1));
-          if(!contentName(el)&&!name(el,false))add('heading','review',el,'Titre sans intitulé détecté.');
-          if(!level||level<1||level>6||lastHeading&&level>lastHeading+1)add('heading','review',el,'Niveau de titre à vérifier dans la structure.');
+          if(!contentName(el)&&!name(el,false))add('heading','review',el,(__('Heading without a label detected.', 'dendrila-accessibility-assistant')));
+          if(!level||level<1||level>6||lastHeading&&level>lastHeading+1)add('heading','review',el,(__('Heading level needs review in the structure.', 'dendrila-accessibility-assistant')));
           if(level>=1&&level<=6)lastHeading=level;
         }
         if(tag==='main'||role==='main'){
@@ -289,30 +290,30 @@
         }
         if(tag==='iframe'){
           counts.frames++;
-          if(!clean(el.getAttribute('title'))&&!clean(el.getAttribute('aria-label'))&&!clean(el.getAttribute('aria-labelledby')))add('frame','review',el,'Cadre sans intitulé apparent.');
+          if(!clean(el.getAttribute('title'))&&!clean(el.getAttribute('aria-label'))&&!clean(el.getAttribute('aria-labelledby')))add('frame','review',el,(__('Frame has no apparent title.', 'dendrila-accessibility-assistant')));
         }
-        if(tag==='table'&&role!=='presentation'&&role!=='none'&&!el.querySelector('th,[role="columnheader"],[role="rowheader"]'))add('table','review',el,'Tableau sans en-tête repéré ; vérifier s’il s’agit de données ou de mise en page.');
-        if(tag==='video'&&!el.querySelector('track[kind="captions"]'))add('media','review',el,'Aucune piste de sous-titres détectée ; vérifier si nécessaire.');
+        if(tag==='table'&&role!=='presentation'&&role!=='none'&&!el.querySelector('th,[role="columnheader"],[role="rowheader"]'))add('table','review',el,(__('Table has no detected header; check whether it contains data or is used for layout.', 'dendrila-accessibility-assistant')));
+        if(tag==='video'&&!el.querySelector('track[kind="captions"]'))add('media','review',el,(__('No caption track detected; check whether one is needed.', 'dendrila-accessibility-assistant')));
       }
       for(const attr of ['aria-labelledby','aria-describedby','aria-controls','aria-errormessage','aria-activedescendant','aria-details','aria-owns','aria-flowto']){
         const v=clean(el.getAttribute(attr));
         if(v)relationChecks.push({el,attr,refs:v.split(' ')});
       }
       if(!disabled){
-        if(el.tabIndex>0)add('tabindex','review',el,'Ordre de tabulation positif ('+el.tabIndex+').');
-        if(control&&!hidden&&el.tabIndex<0&&!el.matches('input,button,summary')&&!(tag==='a'&&el.hasAttribute('href')))add('keyboard_role','review',el,'Contrôle personnalisé hors tabulation ; vérifier le clavier, y compris les groupes composites.');
+        if(el.tabIndex>0)add('tabindex','review',el,(__('Positive tab order (', 'dendrila-accessibility-assistant'))+el.tabIndex+').');
+        if(control&&!hidden&&el.tabIndex<0&&!el.matches('input,button,summary')&&!(tag==='a'&&el.hasAttribute('href')))add('keyboard_role','review',el,(__('Custom control outside tab order; check keyboard interaction, including composite groups.', 'dendrila-accessibility-assistant')));
         if((control||isField)&&!hidden){
           const r=el.getBoundingClientRect();
           // Screen-reader-only skip links may be clipped to 1px until focused.
-          if(r.width>1&&r.height>1&&(r.width<24||r.height<24)&&!el.closest('p,li,label'))add('target','review',el,'Petite cible ('+Math.round(r.width)+' × '+Math.round(r.height)+' px) ; vérifier espacement et exceptions.');
+          if(r.width>1&&r.height>1&&(r.width<24||r.height<24)&&!el.closest('p,li,label'))add('target','review',el,(__('Small target (', 'dendrila-accessibility-assistant'))+Math.round(r.width)+' × '+Math.round(r.height)+(' '+__('px); check spacing and exceptions.', 'dendrila-accessibility-assistant')));
         }
       }
       if(!disabled&&visibleBox(el)&&!el.matches('script,style,svg,option,textarea,input,select')&&Array.from(el.childNodes).some(n=>n.nodeType===3&&clean(n.nodeValue))){
         const value=contrast(el,style);
         if(value){
           counts.contrastTested++;
-          if(value.ratio<value.limit)add('contrast','review',el,'Contraste calculé sur fond uni : '+value.ratio.toFixed(2)+' : 1 (repère '+value.limit+' : 1). Vérifier les exceptions et le fond réel.');
-        }else{counts.contrastUnknown++;add('contrast_unknown','review',el,'Contraste de cette zone de texte indéterminé : fond complexe, transparent ou état non calculable avec prudence.');}
+          if(value.ratio<value.limit)add('contrast','review',el,(__('Contrast calculated on solid background:', 'dendrila-accessibility-assistant')+' ')+value.ratio.toFixed(2)+(' '+__(': 1 (reference', 'dendrila-accessibility-assistant')+' ')+value.limit+(' '+__(': 1). Check exceptions and the actual background.', 'dendrila-accessibility-assistant')));
+        }else{counts.contrastUnknown++;add('contrast_unknown','review',el,(__('Contrast of this text area is unknown: complex or transparent background, or a state that cannot be calculated reliably.', 'dendrila-accessibility-assistant')));}
       }
     }
     // Resolve relations after scanning IDs, including targets declared later in the DOM.
@@ -320,28 +321,28 @@
     // ambiguity is only reported for duplicates actually visited.
     for(const {el,attr,refs} of relationChecks){
       if(attr==='for'){
-        if(!el.control||duplicateIds.has(refs[0]))add('label_ref','review',el,'Association du libellé absente, non étiquetable ou ambiguë ; vérifier le champ visé.');
+        if(!el.control||duplicateIds.has(refs[0]))add('label_ref','review',el,(__('Label association is missing, unlabelable or ambiguous; check the intended field.', 'dendrila-accessibility-assistant')));
       }else if(refs.some(id=>!doc.getElementById(id))){
-        add('aria_ref','review',el,'Référence '+attr+' non résolue dans cet état de la page.');
+        add('aria_ref','review',el,(__('Reference', 'dendrila-accessibility-assistant')+' ')+attr+(' '+__('not resolved in this page state.', 'dendrila-accessibility-assistant')));
       }else if(refs.some(id=>duplicateIds.has(id))){
-        add('aria_ref','review',el,'Référence '+attr+' ambiguë : identifiant présent plusieurs fois.');
+        add('aria_ref','review',el,(__('Reference', 'dendrila-accessibility-assistant')+' ')+attr+(' '+__('ambiguous: ID appears more than once.', 'dendrila-accessibility-assistant')));
       }
     }
     for(const map of groups.values())for(const list of map.values()){
       if(list.length<2)continue;
       const group=list[0].closest('fieldset,[role="group"],[role="radiogroup"]');
       const legend=group?.localName==='fieldset'?Array.from(group.children).find(child=>child.localName==='legend'):null;
-      if(!group||!(name(group,true)||legend&&!hiddenNameNode(legend)&&contentName(legend)))add('group_label','review',list[0],'Groupe de choix à vérifier : intitulé de groupe non repéré.');
+      if(!group||!(name(group,true)||legend&&!hiddenNameNode(legend)&&contentName(legend)))add('group_label','review',list[0],(__('Choice group needs review: group label not detected.', 'dendrila-accessibility-assistant')));
     }
-    if(mainCount!==1)add('landmark','review',body,'Nombre de zones principales visibles repérées : '+mainCount+'.');
-    if(!skipFound)add('skip','review',body,'Lien d’évitement candidat vers la zone principale non repéré avant le contenu (d’autres mécanismes peuvent exister). Vérifier au clavier.');
-    if(counts.frames)partial.push('Contenu interne des cadres non inspecté ; ouvrir et vérifier séparément.');
-    if(counts.shadowRoots)partial.push('Composants Shadow DOM : contenu interne non inspecté.');
+    if(mainCount!==1)add('landmark','review',body,(__('Number of visible main regions detected:', 'dendrila-accessibility-assistant')+' ')+mainCount+'.');
+    if(!skipFound)add('skip','review',body,(__('No candidate skip link to the main region found before the content (other mechanisms may exist). Check with a keyboard.', 'dendrila-accessibility-assistant')));
+    if(counts.frames)partial.push((__('Internal frame content not inspected; open and check separately.', 'dendrila-accessibility-assistant')));
+    if(counts.shadowRoots)partial.push((__('Shadow DOM components: internal content not inspected.', 'dendrila-accessibility-assistant')));
     if(width<=330){
-      if(Math.max(doc.documentElement.scrollWidth,body.scrollWidth)>width+2)add('reflow','review',body,'Défilement horizontal détecté à '+width+' px ; contrôler les exceptions.');
-      for(const container of mainScrollers)add('reflow','review',container,'Le contenu principal défile horizontalement dans son conteneur à '+width+' px ; contrôler les exceptions.');
+      if(Math.max(doc.documentElement.scrollWidth,body.scrollWidth)>width+2)add('reflow','review',body,(__('Horizontal scrolling detected at', 'dendrila-accessibility-assistant')+' ')+width+(' '+__('px; check exceptions.', 'dendrila-accessibility-assistant')));
+      for(const container of mainScrollers)add('reflow','review',container,(__('Main content scrolls horizontally in its container at', 'dendrila-accessibility-assistant')+' ')+width+(' '+__('px; check exceptions.', 'dendrila-accessibility-assistant')));
     }
-    if(width>330)partial.push('Redistribution à 320 px non testée à cette largeur.');
+    if(width>330)partial.push((__('Reflow at 320 px was not tested at this width.', 'dendrila-accessibility-assistant')));
     return {findings,counts,partial,viewport:{width,height:win.innerHeight}};
   }
   function focusSignature(el) {

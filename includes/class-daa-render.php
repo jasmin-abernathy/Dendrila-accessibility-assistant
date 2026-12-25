@@ -55,8 +55,10 @@ final class DAA_Render
     {
         if (!self::$active) { return; }
         wp_enqueue_script('daa-render-engine', plugins_url('assets/render-audit.js', DAA_FILE), array(), DAA_VERSION . '-render3', true);
+        wp_set_script_translations('daa-render-engine', 'dendrila-accessibility-assistant', DAA_DIR . 'languages');
         DAA_Visitor::enqueue_provider();
         wp_enqueue_script('daa-render-panel', plugins_url('assets/render-panel.js', DAA_FILE), array('daa-render-engine', 'daa-reading-provider'), DAA_VERSION . '-render3', true);
+        wp_set_script_translations('daa-render-panel', 'dendrila-accessibility-assistant', DAA_DIR . 'languages');
     }
 
     public static function toolbar($bar): void
@@ -73,6 +75,6 @@ final class DAA_Render
         }
         if (!is_string($url) || $url === '') { return; }
         $audit = self::url($url);
-        if ($audit !== '') { $bar->add_node(array('id'=>'daa_render', 'title'=>'Auditer ce rendu', 'href'=>$audit)); }
+        if ($audit !== '') { $bar->add_node(array('id'=>'daa_render', 'title'=>(__('Audit this page', 'dendrila-accessibility-assistant')), 'href'=>$audit)); }
     }
 }

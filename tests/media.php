@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 define('ABSPATH', __DIR__ . '/');
+require __DIR__ . '/i18n-test-bootstrap.php';
 $GLOBALS['mimes'] = array(10 => 'image/jpeg', 11 => 'image/png', 12 => 'image/webp', 13 => 'image/jpeg', 14 => 'image/jpeg', 15 => 'application/pdf');
 $GLOBALS['alts'] = array(11 => '', 12 => '', 13 => 'Graphique présentant la répartition', 14 => 'Portrait du jardinier');
 $GLOBALS['purpose'] = array(12 => 'decorative', 13 => 'informative');

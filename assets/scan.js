@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  const __ = globalThis.wp?.i18n?.__ || ((text) => text);
   const state = document.getElementById('daa-scan-state');
   if (!state || state.dataset.done === '1') { return; }
   const message = document.getElementById('daa-scan-message');
@@ -12,7 +13,7 @@
   let completed = false;
   button.hidden = false;
   function label() {
-    button.textContent = running ? 'Mettre en pause après ce lot' : 'Reprendre automatiquement';
+    button.textContent = running ? (__('Pause after this batch', 'dendrila-accessibility-assistant')) : (__('Resume automatically', 'dendrila-accessibility-assistant'));
     button.disabled = completed;
   }
   async function step() {
@@ -25,7 +26,7 @@
       const data = json && json.data;
       if (!response.ok || !json.success || !data) {
         running = false;
-        message.textContent = (data && (data.error || data.message)) || 'Analyse interrompue. Reprenez depuis le dernier lot enregistré.';
+        message.textContent = (data && (data.error || data.message)) || (__('Scan interrupted. Resume from the last saved batch.', 'dendrila-accessibility-assistant'));
         return;
       }
       if (typeof data.progress === 'number') { progress.value = data.progress; }
@@ -37,10 +38,10 @@
         window.location.replace(state.dataset.return);
         return;
       }
-      if (!running) { message.textContent += ' Pause : les résultats précédents sont conservés.'; }
+      if (!running) { message.textContent += (' '+__('Paused: previous results retained.', 'dendrila-accessibility-assistant')); }
     } catch (error) {
       running = false;
-      message.textContent = 'Connexion interrompue. Reprenez l’analyse depuis le dernier lot enregistré.';
+      message.textContent = (__('Connection interrupted. Resume the scan from the last saved batch.', 'dendrila-accessibility-assistant'));
     } finally {
       inFlight = false;
       label();
@@ -51,7 +52,7 @@
     running = !running;
     label();
     if (running) { step(); }
-    else { message.textContent = inFlight ? 'Pause demandée ; le lot actuel se termine.' : 'Analyse en pause.'; }
+    else { message.textContent = inFlight ? (__('Pause requested; the current batch is finishing.', 'dendrila-accessibility-assistant')) : (__('Scan paused.', 'dendrila-accessibility-assistant')); }
   });
   label();
   if (running) { step(); }

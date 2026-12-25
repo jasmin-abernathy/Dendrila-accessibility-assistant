@@ -5,7 +5,9 @@ const vm=require('node:vm');
 const registered={};
 let blocks=[], notice=null, selected=null;
 const panel=()=>{};
+const catalog=JSON.parse(fs.readFileSync('languages/dendrila-accessibility-assistant-fr_FR-daa-block-guide.json','utf8')).locale_data.messages;
 const wp={
+  i18n:{__:(text)=>catalog[text]?.[0]||text},
   plugins:{registerPlugin:(name,plugin)=>{registered[name]=plugin;}},
   editor:{PluginDocumentSettingPanel:panel,PluginPrePublishPanel:panel},
   element:{createElement:(type,props,...children)=>({type,props:props||{},children}),useMemo:fn=>fn(),useEffect:fn=>fn()},

@@ -17,6 +17,7 @@ final class DAA_Editor
         if (!current_user_can('edit_posts') && !current_user_can('edit_pages')) { return; }
         wp_enqueue_script('daa-block-guide', plugins_url('assets/block-guide.js', DAA_FILE),
             array('wp-plugins','wp-edit-post','wp-editor','wp-element','wp-data','wp-notices'), DAA_VERSION . '-guide2', true);
+        wp_set_script_translations('daa-block-guide', 'dendrila-accessibility-assistant', DAA_DIR . 'languages');
         wp_enqueue_style('daa-builder-guide', plugins_url('assets/builder-guide.css', DAA_FILE), array(), DAA_VERSION . '-guide2');
     }
 
@@ -52,6 +53,7 @@ final class DAA_Editor
     {
         wp_enqueue_script('daa-builder-guide', plugins_url('assets/builder-guide.js', DAA_FILE),
             array(), DAA_VERSION . '-guide2', true);
+        wp_set_script_translations('daa-builder-guide', 'dendrila-accessibility-assistant', DAA_DIR . 'languages');
         wp_enqueue_style('daa-builder-guide', plugins_url('assets/builder-guide.css', DAA_FILE),
             array(), DAA_VERSION . '-guide2');
         if ($id && current_user_can('edit_post', $id)) {
@@ -73,8 +75,8 @@ final class DAA_Editor
                 str_contains((string) ($issue['rule'] ?? ''), 'image') || str_starts_with((string) ($issue['rule'] ?? ''), 'img_')));
             $rows = array_slice($images, 0, 20);
             foreach ($rows as &$row) {
-                if (preg_match('/média #(\d+)/u', (string) ($row['detail'] ?? ''), $match)) {
-                    $media = (int) $match[1];
+                if (!empty($row['media_id'])) {
+                    $media = (int) $row['media_id'];
                     if (DAA_Media::is_image($media) && current_user_can('edit_post', $media)) {
                         $row['edit_url'] = get_edit_post_link($media, 'raw');
                     }
@@ -92,11 +94,11 @@ final class DAA_Editor
     {
         if (!current_user_can('edit_post', $id)) { return array(); }
         if (!empty($builders['elementor']) && did_action('elementor/loaded')) {
-            return array('label' => 'Modifier avec Elementor', 'url' => add_query_arg(array('post'=>$id, 'action'=>'elementor'), admin_url('post.php')));
+            return array('label' => (__('Edit with Elementor', 'dendrila-accessibility-assistant')), 'url' => add_query_arg(array('post'=>$id, 'action'=>'elementor'), admin_url('post.php')));
         }
         if (!empty($builders['divi']) && (function_exists('et_fb_is_enabled') || function_exists('et_builder_init'))) {
             $url = get_permalink($id);
-            if (is_string($url) && $url !== '') { return array('label'=>'Ouvrir Divi Visual Builder', 'url'=>add_query_arg('et_fb','1',$url)); }
+            if (is_string($url) && $url !== '') { return array('label'=>(__('Open Divi Visual Builder', 'dendrila-accessibility-assistant')), 'url'=>add_query_arg('et_fb','1',$url)); }
         }
         return array();
     }

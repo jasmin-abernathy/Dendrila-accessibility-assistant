@@ -1,6 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const path=require('node:path');
+const fs=require('node:fs');
+const builderFrench=JSON.parse(fs.readFileSync(path.resolve('languages/dendrila-accessibility-assistant-fr_FR-daa-builder-guide.json'),'utf8')).locale_data.messages;
 const {chromium}=require('playwright');
 (async()=>{
   const browser=await chromium.launch();
@@ -30,6 +32,14 @@ const {chromium}=require('playwright');
     ]){
       await page.goto('about:blank');
       await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1">'+markup);
+      // The fixture is outside WordPress, so assert the original English fallback first.
+      await page.addScriptTag({path:path.resolve('assets/builder-guide.js')});
+      await page.locator('.daa-builder-recap summary').click();
+      assert.match(await page.locator('.daa-builder-recap').innerText(),/Publishing remains possible/);
+      await page.goto('about:blank');
+      await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1">'+markup);
+      // Emulate wp.i18n with the actual bundled French script catalog.
+      await page.evaluate(catalog=>{window.wp={i18n:{__:(text)=>catalog[text]?.[0]||text}};},builderFrench);
       await page.addStyleTag({path:path.resolve('assets/builder-guide.css')});
       await page.addScriptTag({path:path.resolve('assets/builder-guide.js')});
       await page.locator('.daa-builder-recap summary').click();

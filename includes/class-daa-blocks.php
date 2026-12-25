@@ -12,7 +12,7 @@ final class DAA_Blocks
         $result['detected'] = true;
         if (strlen($content) > 1500000 || !function_exists('parse_blocks')) {
             $result['partial'] = true;
-            $result['notes'][] = 'Gutenberg : blocs trop volumineux ou analyse indisponible.';
+            $result['notes'][] = (__('Gutenberg: blocks are too large or analysis is unavailable.', 'dendrila-accessibility-assistant'));
             return $result;
         }
         $stack = array(array(parse_blocks($content), 0, array($postId => true)));
@@ -30,12 +30,12 @@ final class DAA_Blocks
                 if ($name === 'core/block') {
                     if (!empty($node['attrs']['content'])) {
                         $result['partial'] = true;
-                        $result['notes'][] = 'Gutenberg : surcharges de composition à vérifier dans le contexte rendu.';
+                        $result['notes'][] = (__('Gutenberg: pattern overrides need review in the rendered context.', 'dendrila-accessibility-assistant'));
                     }
                     $ref = filter_var($node['attrs']['ref'] ?? null, FILTER_VALIDATE_INT);
                     if (!$ref || $ref < 1 || isset($ancestors[$ref])) {
                         $result['partial'] = true;
-                        $result['notes'][] = 'Gutenberg : référence de composition synchronisée invalide ou cyclique.';
+                        $result['notes'][] = (__('Gutenberg: invalid or cyclic synced pattern reference.', 'dendrila-accessibility-assistant'));
                         continue;
                     }
                     if (isset($seen[$ref])) { continue; }
@@ -46,7 +46,7 @@ final class DAA_Blocks
                         || ($target->post_status ?? '') !== 'publish' || !empty($target->post_password)
                         || !is_string($target->post_content ?? null)) {
                         $result['partial'] = true;
-                        $result['notes'][] = 'Gutenberg : composition synchronisée non publique ou introuvable.';
+                        $result['notes'][] = (__('Gutenberg: synced pattern is not public or cannot be found.', 'dendrila-accessibility-assistant'));
                         continue;
                     }
                     $size = strlen($target->post_content);
@@ -55,7 +55,7 @@ final class DAA_Blocks
                         continue;
                     }
                     $bytes += $size;
-                    $source = 'Gutenberg · composition synchronisée #' . $ref;
+                    $source = (__('Gutenberg · synced pattern #', 'dendrila-accessibility-assistant')) . $ref;
                     $fragment = DAA_Analyzer::analyze($target->post_content, $source);
                     if ($fragment['status'] !== 'ok' || count($result['issues']) + count($fragment['issues']) > 60) {
                         $result['partial'] = true;
@@ -79,10 +79,10 @@ final class DAA_Blocks
         }
         if ($stack || $visited > 500 || count($result['issues']) >= 60 || $dynamic) { $result['partial'] = true; }
         if ($seen) {
-            array_unshift($result['notes'], 'Gutenberg : compositions synchronisées publiques lues une seule fois par diagnostic, sans modifier les blocs.');
+            array_unshift($result['notes'], (__('Gutenberg: public synced patterns read once per scan, without changing blocks.', 'dendrila-accessibility-assistant')));
         }
-        if ($dynamic) { $result['notes'][] = 'Gutenberg : blocs dynamiques ou non reconnus à vérifier dans le rendu public.'; }
-        if ($result['partial']) { array_unshift($result['notes'], 'Gutenberg : analyse partielle (références, limites ou rendu dynamique).'); }
+        if ($dynamic) { $result['notes'][] = (__('Gutenberg: dynamic or unrecognized blocks need review in the public rendering.', 'dendrila-accessibility-assistant')); }
+        if ($result['partial']) { array_unshift($result['notes'], (__('Gutenberg: partial analysis (references, limits or dynamic rendering).', 'dendrila-accessibility-assistant'))); }
         $result['notes'] = array_slice(array_values(array_unique($result['notes'])), 0, 8);
         return $result;
     }

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 define('ABSPATH', __DIR__ . '/');
+require __DIR__ . '/i18n-test-bootstrap.php';
 
 function verify_job(bool $condition, string $message): void
 {

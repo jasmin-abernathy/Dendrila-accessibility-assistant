@@ -20,8 +20,9 @@ final class DAA_Analyzer
         return compact('rule', 'severity', 'source', 'detail', 'help', 'references');
     }
 
-    public static function analyze(string $html, string $source = 'Contenu WordPress'): array
+    public static function analyze(string $html, string $source = ''): array
     {
+        if ($source === '') { $source = __('WordPress content', 'dendrila-accessibility-assistant'); }
         if (!self::available()) {
             return array('status' => 'unsupported', 'issues' => array());
         }
@@ -65,12 +66,12 @@ final class DAA_Analyzer
             }
             $url = self::excerpt($image->getAttribute('src'));
             if (!$image->hasAttribute('alt')) {
-                $add(self::issue('img_alt', 'problem', $source, 'Image sans attribut alt : ' . $url,
-                    'Renseigner sa fonction ou son information. Si elle est décorative, saisir volontairement un attribut alt vide.'));
+                $add(self::issue('img_alt', 'problem', $source, (__('Image without an alt attribute:', 'dendrila-accessibility-assistant') . ' ') . $url,
+                    (__('Provide its purpose or information. If it is decorative, deliberately use an empty alt attribute.', 'dendrila-accessibility-assistant'))));
             } elseif (trim($image->getAttribute('alt')) !== '' &&
                 preg_match('/\.(jpe?g|png|gif|webp|svg)$/i', trim($image->getAttribute('alt')))) {
-                $add(self::issue('img_filename', 'review', $source, 'Alternative semblable à un nom de fichier : ' . $url,
-                    'Rédiger un texte alternatif utile et contextualisé ; ne pas recopier automatiquement le nom du fichier.'));
+                $add(self::issue('img_filename', 'review', $source, (__('Alternative resembles a file name:', 'dendrila-accessibility-assistant') . ' ') . $url,
+                    (__('Write useful, context-specific alternative text; do not automatically copy the file name.', 'dendrila-accessibility-assistant'))));
             }
         }
 
@@ -110,8 +111,8 @@ final class DAA_Analyzer
             if (!$nested && ($id === '' || !isset($labels[$id]))
                 && !$hasAriaName($field)) {
                 $add(self::issue('field_label', $field->hasAttribute('aria-labelledby') ? 'review' : 'problem', $source,
-                    'Champ de formulaire sans nom accessible détecté dans le fragment.',
-                    'Ajouter un label associé à son id, un label englobant ou un nom accessible pertinent.'));
+                    (__('Form field with no accessible name detected in the fragment.', 'dendrila-accessibility-assistant')),
+                    (__('Add a label linked to its ID, a wrapping label or a suitable accessible name.', 'dendrila-accessibility-assistant'))));
             }
         }
 
@@ -125,8 +126,8 @@ final class DAA_Analyzer
             }
             if ($name === '' && !$aria && $imageName === '') {
                 $add(self::issue('control_name', 'review', $source,
-                    'Lien ou bouton sans nom accessible apparent.',
-                    'Vérifier le nom annoncé au lecteur d’écran ; ajouter un libellé, une alternative d’image ou un attribut ARIA adapté.'));
+                    (__('Link or button has no apparent accessible name.', 'dendrila-accessibility-assistant')),
+                    (__('Check the name announced by a screen reader; add a label, image alternative or appropriate ARIA attribute.', 'dendrila-accessibility-assistant'))));
             }
         }
 
@@ -136,12 +137,12 @@ final class DAA_Analyzer
             $level = (int) substr($heading->tagName, 1);
             if (trim($heading->textContent ?? '') === '') {
                 $add(self::issue('empty_heading', 'problem', $source,
-                    'Titre de niveau ' . $level . ' vide.', 'Supprimer le titre vide ou lui donner un texte pertinent.'));
+                    (__('Heading level', 'dendrila-accessibility-assistant') . ' ') . $level . (' ' . __('is empty.', 'dendrila-accessibility-assistant')), (__('Remove the empty heading or give it meaningful text.', 'dendrila-accessibility-assistant'))));
             }
             if ($lastHeading && $level > $lastHeading + 1) {
                 $add(self::issue('heading_jump', 'review', $source,
-                    'Passage de h' . $lastHeading . ' à h' . $level . '.',
-                    'Vérifier l’ordre des titres dans la page complète ; le thème ou le constructeur peut ajouter d’autres titres.'));
+                    (__('Heading jumps from h', 'dendrila-accessibility-assistant')) . $lastHeading . (' ' . __('to h', 'dendrila-accessibility-assistant')) . $level . '.',
+                    (__('Check heading order on the full page; the theme or builder may add other headings.', 'dendrila-accessibility-assistant'))));
             }
             $lastHeading = $level;
         }

@@ -1,0 +1,114 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: fr_FR\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Editorial accessibility guidance and local browser checks for WordPress, Elementor and Divi."
+msgstr "Conseils d’accessibilité éditoriale et vérifications locales dans le navigateur pour WordPress, Elementor et Divi."
+
+msgid "Dendrila Accessibility Assistant is an experimental, read-only editorial accessibility assistant. It helps authors find issues, understand their impact, and correct the original content. It does not certify WCAG or RGAA compliance."
+msgstr "Dendrila Accessibility Assistant est un assistant expérimental d’accessibilité éditoriale qui analyse les contenus en lecture seule. Il aide les auteurs à repérer les problèmes, à comprendre leurs conséquences et à corriger le contenu d’origine. Il ne certifie pas la conformité aux WCAG ou au RGAA."
+
+msgid "Review stored HTML for missing image alternatives, file-name-like alternatives, empty headings, heading order, apparent missing form labels and accessible control names."
+msgstr "Examinez le HTML enregistré pour repérer les alternatives d’images manquantes ou ressemblant à des noms de fichiers, les titres vides, leur hiérarchie, les libellés de formulaires apparemment manquants et les noms accessibles des commandes."
+
+msgid "Scan published content and eligible media in resumable batches of 10 posts and 40 images, with estimated progress, pause/resume and paginated reports. Reports may expire after seven days or earlier in an external cache. 100% indicates completion of the planned pass, not accessibility."
+msgstr "Analysez les contenus publiés et les médias éligibles par lots de 10 publications et 40 images, avec une progression estimée, une possibilité de pause et de reprise et des rapports paginés. Les rapports peuvent expirer après sept jours, ou plus tôt avec un cache externe. 100 % indique l’achèvement de l’analyse prévue, et non l’accessibilité du contenu."
+
+msgid "Inspect known Elementor settings, including images, headings, buttons, rich text, HTML, tabs and form labels. Inspect Divi 4 shortcodes and known Divi 5 native text, image, button, heading, blurb and contact-field settings. Follow public synced Gutenberg patterns within explicit limits. Builder data is never rewritten."
+msgstr "Examinez les réglages Elementor connus, dont les images, titres, boutons, textes enrichis, HTML, onglets et libellés de formulaires. Examinez les codes courts Divi 4 et les réglages natifs connus de Divi 5 pour le texte, les images, boutons, titres, présentations et champs de contact. Suivez les compositions Gutenberg synchronisées publiques dans les limites prévues. Les données des constructeurs ne sont jamais réécrites."
+
+msgid "See non-blocking image reminders during Gutenberg editing and before publication, select affected image blocks, and review the last saved content from recognized Elementor and Divi editor panels. A bounded recent-media count and direct correction links appear in the accessibility dashboard. Complex images need a short alternative and a detailed description accessible in the page; the role confirmation does not verify that contextual description."
+msgstr "Consultez les rappels non bloquants concernant les images pendant l’édition Gutenberg et avant la publication, sélectionnez les blocs d’images concernés et consultez le dernier contenu enregistré depuis les panneaux d’édition Elementor et Divi reconnus. Le tableau de bord d’accessibilité affiche un décompte limité des médias récents et des liens de correction directs. Les images complexes nécessitent une alternative courte et une description détaillée accessible sur la page ; la validation du rôle ne vérifie pas cette description contextuelle."
+
+msgid "Receive contextual guidance on selected Gutenberg blocks and recognized Elementor or Divi editor fields. Open the appropriate editor from the report."
+msgstr "Recevez des conseils contextuels sur les blocs Gutenberg sélectionnés et les champs d’édition Elementor ou Divi reconnus. Ouvrez l’éditeur approprié depuis le rapport."
+
+msgid "Review image alt text, captions and descriptions. Explicitly confirm an informative, decorative or complex default role in supported media interfaces after saving the native alternative; existing media and imports are not blocked. An image's role depends on its use."
+msgstr "Examinez les textes alternatifs, les légendes et les descriptions des images. Confirmez explicitement un rôle par défaut informatif, décoratif ou complexe dans les interfaces de médias prises en charge après l’enregistrement de l’alternative native ; les médias existants et les importations ne sont pas bloqués. Le rôle d’une image dépend de son utilisation."
+
+msgid "Open an authenticated, explicit browser audit of the rendered page. Review images, headings, links, controls, labels (including broken or ambiguous label associations), missing or ambiguous ARIA references, candidate skip links, landmarks, frames, tables, media, simple computed text contrast, small targets and narrow-screen overflow. Locate findings on the page and rerun after changes."
+msgstr "Ouvrez explicitement, en tant qu’utilisateur authentifié, un audit dans le navigateur de la page réellement affichée. Examinez les images, titres, liens, commandes, libellés (dont les associations de libellés rompues ou ambiguës), références ARIA manquantes ou ambiguës, liens d’évitement potentiels, régions, cadres, tableaux, médias, contrastes de texte calculables, petites cibles et débordements sur écran étroit. Repérez les constats dans la page et relancez l’audit après correction."
+
+msgid "Observe actual keyboard focus transitions during a guided pass. Complete the manual checklist for keyboard operation, assistive technology, zoom, complex contrast and dynamic behavior. Findings link to relevant WCAG 2.2 and RGAA 4.1.2 test families."
+msgstr "Observez les transitions réelles du focus clavier pendant un parcours guidé. Complétez la liste de vérifications manuelles concernant le clavier, les technologies d’assistance, le zoom, les contrastes complexes et les comportements dynamiques. Les constats renvoient aux familles de tests WCAG 2.2 et RGAA 4.1.2 pertinentes."
+
+msgid "Optionally enable a compact eye button on public pages in Accessibility settings. Visitors can switch to a reversible reading style with clearer text, strong contrast on supported content surfaces, decorative gradient removal, larger controls, underlined text links, visible focus and reduced motion. Recognized standard Divi content rows and columns are displayed vertically without removing links, images or forms. The reading presentation reflows supported block headers and WooCommerce product catalogues at narrow widths, styles supported classic archives as cards, and improves the contrast of monochrome decorative SVG command icons without recoloring multicolor artwork. The Events Calendar controls receive targeted reading styles. The preference is stored in their browser, not sent to a server. Administrators choose the lower left or right position; off by default. This is a supplementary reading aid, not a substitute for correcting accessibility issues."
+msgstr "Activez facultativement un bouton compact en forme d’œil sur les pages publiques dans les réglages d’accessibilité. Les visiteurs peuvent choisir un style de lecture réversible avec un texte plus lisible, un contraste renforcé sur les surfaces prises en charge, la suppression des dégradés décoratifs, des commandes plus grandes, des liens textuels soulignés, un focus visible et des animations réduites. Les rangées et colonnes standard de contenu Divi reconnues sont disposées verticalement sans supprimer de liens, d’images ni de formulaires. La présentation de lecture adapte les en-têtes de blocs et les catalogues WooCommerce pris en charge aux petits écrans, présente les archives classiques prises en charge sous forme de cartes et améliore le contraste des icônes de commande SVG monochromes décoratives sans recolorer les illustrations multicolores. Les commandes de The Events Calendar bénéficient de styles de lecture ciblés. La préférence est mémorisée dans le navigateur, sans être envoyée à un serveur. Les administrateurs choisissent une position en bas à gauche ou à droite ; le bouton est désactivé par défaut. Il s’agit d’une aide à la lecture complémentaire, et non d’un substitut à la correction des problèmes d’accessibilité."
+
+msgid "Preview and audit the reading presentation from the administrator's audit panel, without changing public settings or visitor preferences. Dendrila Retro's native reading mode takes precedence when available; the plugin avoids a duplicate public eye. Reports identify the presentation and provider."
+msgstr "Prévisualisez et auditez la présentation de lecture depuis le panneau d’audit administrateur, sans modifier les réglages publics ou les préférences des visiteurs. Le mode de lecture natif de Dendrila Retro a la priorité lorsqu’il est disponible ; l’extension évite de dupliquer le bouton public. Les rapports identifient la présentation et son fournisseur."
+
+msgid "Save and confirm the image role and alternative together from a single action in the guided dashboard, with a native role selector and checked metadata. Existing alt attributes stored inside individual page layouts may need separate edits."
+msgstr "Enregistrez et confirmez ensemble le rôle et l’alternative de l’image dans le tableau de bord guidé, en une seule action, avec un sélecteur natif de rôle et des métadonnées vérifiées. Les attributs alt déjà enregistrés dans des mises en page individuelles peuvent nécessiter des corrections distinctes."
+
+msgid "Export the browser report locally as JSON. No external service, telemetry, automatic transmission, remote audit server or automatic content changes are required."
+msgstr "Exportez localement le rapport du navigateur au format JSON. Aucun service externe, aucune télémétrie, aucune transmission automatique, aucun serveur d’audit distant ni aucune modification automatique des contenus ne sont nécessaires."
+
+msgid "The interface is available in English and French. The French translation is bundled and follows the WordPress locale, independently of WordPress.org translation pack approval. This is an alpha intended for isolated test installations. Browser findings are heuristic and depend on the viewport, login state and visible page state. Complex backgrounds, iframes, shadow roots and interaction states require additional checks. No global compliance score is provided."
+msgstr "L’interface est disponible en anglais et en français. La traduction française est incluse et suit la langue WordPress, indépendamment de la validation des paquets linguistiques par WordPress.org. Cette version alpha est destinée à des installations de test isolées. Les constats du navigateur sont heuristiques et dépendent de la taille de l’écran, de l’état de connexion et de l’état visible de la page. Les arrière-plans complexes, les iframes, les racines Shadow DOM et les états d’interaction nécessitent des vérifications supplémentaires. Aucun score global de conformité n’est fourni."
+
+msgid "Install the plugin ZIP on a test WordPress site. Activate it, open Accessibility in the administration menu, and start the stored-content scan. Use the editor guidance and the explicit rendered-page audit links to review and verify corrections."
+msgstr "Installez le ZIP de l’extension sur un site WordPress de test. Activez-la, ouvrez Accessibilité dans le menu d’administration et lancez l’analyse des contenus enregistrés. Utilisez les conseils dans l’éditeur et les liens explicites d’audit de la page affichée pour examiner et vérifier les corrections."
+
+msgid "Does this certify WCAG or RGAA compliance?"
+msgstr "L’extension certifie-t-elle la conformité aux WCAG ou au RGAA ?"
+
+msgid "No. Automated and guided checks cover only part of the relevant criteria."
+msgstr "Non. Les vérifications automatisées et guidées ne couvrent qu’une partie des critères concernés."
+
+msgid "Does it rewrite builder layouts?"
+msgstr "Réécrit-elle les mises en page des constructeurs ?"
+
+msgid "No. Only explicit media review actions modify accessibility metadata; the assistant never rewrites builder data or stored page content."
+msgstr "Non. Seules les actions explicites de vérification des médias modifient les métadonnées d’accessibilité ; l’assistant ne réécrit jamais les données des constructeurs ni le contenu enregistré des pages."
+
+msgid "Does it use an external service?"
+msgstr "Utilise-t-elle un service externe ?"
+
+msgid "No. Stored checks run locally on WordPress. Rendered checks and exports run in the current administrator's browser."
+msgstr "Non. Les vérifications des contenus enregistrés s’exécutent localement sur WordPress. Les vérifications du rendu et les exports s’effectuent dans le navigateur de l’administrateur."
+
+msgid "Native English and French localization of administrative, editor and browser interfaces, including bundled translation catalogs."
+msgstr "Internationalisation native en anglais et français des interfaces d’administration, d’édition et du navigateur, avec catalogues de traduction inclus."
+
+msgid "Non-blocking Gutenberg image reminders and pre-publication checklist with direct block selection."
+msgstr "Rappels non bloquants sur les images Gutenberg et liste de vérification avant publication, avec sélection directe des blocs."
+
+msgid "Media review guidance for informative, decorative and complex images; recent-media review count and direct correction links."
+msgstr "Aide à la vérification des médias informatifs, décoratifs et complexes ; décompte des médias récents à vérifier et liens de correction directs."
+
+msgid "Contextual builder reminders and on-demand review of saved Elementor and Divi content."
+msgstr "Rappels contextuels dans les constructeurs et vérification à la demande du contenu Elementor et Divi enregistré."
+
+msgid "Restore visual hierarchy in supported classic archives and improve monochrome command icon contrast, including The Events Calendar controls."
+msgstr "Restauration de la hiérarchie visuelle dans les archives classiques prises en charge et amélioration du contraste des icônes de commande monochromes, notamment les commandes de The Events Calendar."
+
+msgid "Refine rendered checks for broken and ambiguous label/ARIA associations, composite controls and candidate bypass links."
+msgstr "Affinement des contrôles du rendu pour les associations de libellés et les références ARIA rompues ou ambiguës, les commandes composites et les liens d’évitement potentiels."
+
+msgid "Refine the same test version: native, labelled media role selector and one save action; improved responsive block header, catalogues, continuous multiline button backgrounds and reading typography."
+msgstr "Affinement de la même version de test : sélecteur natif et libellé du rôle du média, sauvegarde unique ; amélioration de l’en-tête de blocs adaptatif, des catalogues, des fonds continus de boutons sur plusieurs lignes et de la typographie de lecture."
+
+msgid "Compare original and reading views directly in the authenticated audit, even with the public eye disabled; separate manual and keyboard observations and identify the current view and provider in JSON."
+msgstr "Comparaison des vues originale et de lecture directement dans l’audit authentifié, même lorsque le bouton public est désactivé ; séparation des observations manuelles et au clavier, identification de la vue et du fournisseur dans le JSON."
+
+msgid "Recognize native Dendrila Retro reading controls, defer to themes with native preference persistence, preserve the visitor's explicit local choice on older compatible versions without another eye, and preview the theme's own mode without changing the saved choice."
+msgstr "Reconnaissance des commandes de lecture natives de Dendrila Retro, priorité aux thèmes qui mémorisent nativement la préférence, conservation du choix local explicite sur les anciennes versions compatibles sans bouton supplémentaire et prévisualisation du mode du thème sans modifier le choix enregistré."
+
+msgid "Improve visual field-label checks, potential and observed hidden focus, individual unknown contrasts, and precise DOM locators."
+msgstr "Amélioration des vérifications visuelles des libellés de champs, du focus masqué potentiel et observé, des contrastes inconnus individuels et des repères DOM précis."
+
+msgid "Explicitly save and verify media alternative text and role, without losing the text when validation is incomplete."
+msgstr "Enregistrement et vérification explicites du texte alternatif et du rôle des médias, sans perdre le texte si la validation est incomplète."
+
+msgid "Optional public reading mode and eye button, linear standard Divi content, stronger text and button contrast, larger controls, responsive block-theme title and navigation wrapping; safer read-only query handling and nonce-protected scan continuation."
+msgstr "Mode de lecture public facultatif et bouton en forme d’œil, disposition linéaire du contenu standard Divi, contraste renforcé du texte et des boutons, commandes agrandies, titres et navigation adaptatifs pour les thèmes de blocs ; gestion plus sûre des requêtes en lecture seule et protection de la reprise des analyses par nonce."
+
+msgid "Read-only stored-content and builder diagnostics; resumable scan and image review."
+msgstr "Diagnostics en lecture seule du contenu enregistré et des constructeurs ; analyse avec reprise et vérification des images."
+
+msgid "Browser DOM and contrast checks, keyboard observation, manual checklist and local export."
+msgstr "Vérifications du DOM et des contrastes dans le navigateur, observation du clavier, liste de vérifications manuelles et export local."
+
+msgid "Contextual editor guidance and WCAG/RGAA references."
+msgstr "Conseils contextuels dans l’éditeur et références WCAG/RGAA."
+
